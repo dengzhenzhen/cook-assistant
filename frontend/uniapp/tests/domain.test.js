@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { setAccount, selected, get, set, getGlobal } from '../src/lib/storage.js'
 import { queueEdit, pendingEdits, flushEdits } from '../src/lib/outbox.js'
 import { api, auth, ApiError, setBaseUrl } from '../src/lib/client.js'
-import { createSession, tick, completeTask, buildReplan, finished } from '../src/lib/session.js'
+import { createSession, tick, startTask, startNext, completeTask, buildReplan, finished, hasCountdown } from '../src/lib/session.js'
 import { cacheRecipes, cachedRecipes, overlayPending } from '../src/catalog-cache.js'
 
 const at = seconds => new Date(1700000000000 + seconds * 1000)
@@ -14,17 +14,32 @@ function snapshot() {
       { id: 'bake', recipe_id: 'r', name: 'bake', duration_seconds: 20, attention_type: 'passive', resources: { oven: 1 }, dependencies: ['setup'] },
     ] }, plan: { tasks: [{ task_id: 'setup', start_seconds: 0 }, { task_id: 'bake', start_seconds: 100 }] } }
 }
-test('session handoff, automatic appliance completion, and replan facts', () => {
+test('passive appliance countdown only starts after an explicit start', () => {
   const session = createSession(snapshot(), 's1', at(0))
   assert.equal(tick(session, at(0)), true)
   assert.equal(session.states.setup.status, 'running')
   assert.equal(completeTask(session, 'setup', at(10)), true)
+  assert.equal(session.states.bake, undefined)
+  tick(session, at(150))
+  assert.equal(session.states.bake, undefined)
+  assert.equal(startTask(session, 'bake', at(150)), true)
   assert.equal(session.states.bake.status, 'running')
-  assert.equal(session.states.bake.started, 10)
-  assert.equal(tick(session, at(89)), false)
-  assert.equal(tick(session, at(90)), true)
+  assert.equal(session.states.bake.started, 150)
+  assert.equal(tick(session, at(229)), false)
+  assert.equal(tick(session, at(230)), true)
   assert.equal(finished(session), true)
-  assert.deepEqual(buildReplan(session, at(90)).execution.map(row => row.actual_end), [10, 90])
+  assert.deepEqual(buildReplan(session, at(230)).execution.map(row => row.actual_end), [10, 230])
+})
+test('background countdown includes boiling water; human steps never have countdowns', () => {
+  assert.equal(hasCountdown({ attention_type: 'passive', resources: { burner: 1 } }), true)
+  assert.equal(hasCountdown({ attention_type: 'active' }), false)
+  assert.equal(hasCountdown({ attention_type: 'intermittent' }), false)
+  const session = createSession(snapshot(), 'exited', at(0))
+  session.status = 'exited'
+  assert.equal(tick(session, at(0)), false)
+  assert.equal(startTask(session, 'setup', at(0)), false)
+  assert.equal(startNext(session, at(0)), false)
+  assert.deepEqual(session.states, {})
 })
 test('storage and selected recipes are scoped per account', () => {
   setAccount('one'); selected.set(['r1']); assert.deepEqual(selected.get(), ['r1'])

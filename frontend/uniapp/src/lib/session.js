@@ -28,6 +28,7 @@ export function automatic(session, task) {
   }
   return resources.size > 0 && [...resources].every(resource => ['rice_cooker', 'oven', 'microwave', 'air_fryer'].includes(resource))
 }
+export function hasCountdown(task) { return task.attention_type === 'passive' }
 export function canStart(session, candidate) {
   const demand = {}
   const add = (key, count) => { demand[key] = (demand[key] || 0) + count }
@@ -44,7 +45,7 @@ export function canStart(session, candidate) {
 }
 function dependenciesDone(session, task) { return (task.dependencies || []).every(id => session.states[id]?.status === 'completed') }
 export function readyToStart(session, id, now = new Date(), allowEarly = false) {
-  if (session.paused || session.states[id]) return false
+  if (session.status === 'exited' || session.paused || session.states[id]) return false
   const row = rowsOf(session).find(row => row.task_id === id)
   const task = taskOf(session, id)
   return Boolean(row && task && (allowEarly || row.start_seconds <= elapsed(session, now)) && dependenciesDone(session, task) && canStart(session, task))
@@ -56,11 +57,12 @@ export function startTask(session, id, now = new Date(), allowEarly = false) {
   return true
 }
 export function startNext(session, now = new Date(), afterTask = null) {
-  if (session.paused || (session.resting && !afterTask)) return false
+  if (session.status === 'exited' || session.paused || (session.resting && !afterTask)) return false
   const previous = taskOf(session, afterTask)
   for (const row of rowsOf(session)) {
     const task = taskOf(session, row.task_id)
-    if (!task || session.states[task.id]) continue
+    // Passive steps require explicit confirmation that the appliance/pot is on.
+    if (!task || hasCountdown(task) || session.states[task.id]) continue
     const handoff = previous && task.recipe_id === previous.recipe_id && task.attention_type === 'passive' && (task.dependencies || []).includes(afterTask)
     if (session.snapshot.request.target_finish_seconds != null && elapsed(session, now) < row.start_seconds && !handoff) continue
     if (dependenciesDone(session, task) && canStart(session, task)) {
@@ -72,6 +74,7 @@ export function startNext(session, now = new Date(), afterTask = null) {
   return false
 }
 export function completeTask(session, id, now = new Date(), advance = true) {
+  if (session.status === 'exited') return false
   const state = session.states[id]
   if (!state || state.status !== 'running') return false
   state.status = 'completed'
@@ -86,6 +89,7 @@ export function enterRest(session) {
   return true
 }
 export function tick(session, now = new Date()) {
+  if (session.status === 'exited') return false
   const seconds = elapsed(session, now)
   let changed = false
   for (const task of tasksOf(session)) {
@@ -100,7 +104,7 @@ export function tick(session, now = new Date()) {
   if (changed) startNext(session, now)
   for (const row of rowsOf(session)) {
     const task = taskOf(session, row.task_id)
-    if (task && !session.states[task.id] && seconds >= row.start_seconds && dependenciesDone(session, task) && canStart(session, task)) {
+    if (task && !hasCountdown(task) && !session.states[task.id] && seconds >= row.start_seconds && dependenciesDone(session, task) && canStart(session, task)) {
       session.states[task.id] = { status: 'running', started: seconds }
       changed = true
     }
