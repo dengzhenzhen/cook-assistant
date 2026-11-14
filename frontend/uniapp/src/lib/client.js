@@ -128,6 +128,7 @@ export const api = {
   recalculate: (scheduleRequest) => request('/api/v1/plans/recalculate', { method: 'POST', data: scheduleRequest }),
   listSessions: () => request('/api/v1/sessions'),
   getSession: (id) => request(`/api/v1/sessions/${encode(id)}`),
+  exitSession: (id) => request(`/api/v1/sessions/${encode(id)}/exit`, { method: 'POST' }),
   syncSession: (session, baseVersion = 0, mutationId = cryptoId()) => request(`/api/v1/sessions/${encode(session.id || session.session_id)}`, { method: 'PUT', data: { session_id: session.id || session.session_id, base_version: baseVersion, mutation_id: mutationId, document: session } }),
   syncEdit: (edit) => request('/api/v1/sync/edit', { method: 'POST', data: edit }),
 }

@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { storage } from '../lib/storage.js'
-import { createSession } from '../lib/session.js'
+import { createSession, finished } from '../lib/session.js'
 import { uid, formatSeconds, go, toast } from '../utils.js'
 import MealIngredients from '../components/MealIngredients.vue'
 import MenuAssessment from '../components/MenuAssessment.vue'
@@ -15,7 +15,7 @@ onShow(() => { snapshot.value = storage.get('latest_plan') })
 async function start() {
   if (!snapshot.value) return
   const active = storage.get('active_session')
-  if (active && !Object.values(active.document?.states || {}).every(s => s.status === 'completed')) {
+  if (active?.document && active.document.status !== 'exited' && !finished(active.document)) {
     const result = await uni.showModal({ title: '已有烹饪会话', content: '开始新计划会替换本机当前会话。请先完成或恢复原会话。', showCancel: false })
     if (result) go('execute')
     return

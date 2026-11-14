@@ -1,4 +1,5 @@
 """Versioned session snapshots: offline retries are idempotent, conflicts explicit."""
+from datetime import datetime, timezone
 from typing import Annotated
 from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException
@@ -42,7 +43,8 @@ def validate_document(doc):
 @router.get('')
 async def listing(db: DB, user: Owner):
     rows = (await db.scalars(select(SessionRow).where(SessionRow.user_id == user))).all()
-    return [{'session_id': r.id, 'version': r.version, 'document': r.document} for r in rows]
+    return [{'session_id': r.id, 'version': r.version, 'document': r.document}
+            for r in rows if r.document.get('status') != 'exited']
 
 
 @router.get('/{session_id}')
@@ -52,12 +54,37 @@ async def get_session(session_id: str, db: DB, user: Owner):
     return {'session_id': row.id, 'version': row.version, 'document': row.document}
 
 
+@router.post('/{session_id}/exit')
+async def exit_session(session_id: str, db: DB, user: Owner):
+    for _ in range(3):
+        row = await db.get(SessionRow, session_id)
+        if row is None or row.user_id != user: raise HTTPException(404, '会话不存在。')
+        if row.document.get('status') == 'exited':
+            return {'version': row.version, 'document': row.document}
+        base_version = row.version
+        document = {**row.document, 'status': 'exited',
+                    'exited_at': datetime.now(timezone.utc).isoformat()}
+        result = await db.execute(update(SessionRow).where(
+            SessionRow.id == session_id, SessionRow.user_id == user,
+            SessionRow.version == base_version).values(
+                document=document, version=base_version + 1))
+        if result.rowcount == 1:
+            await db.commit()
+            return {'version': base_version + 1, 'document': document}
+        await db.rollback()
+        db.expire_all()
+    raise HTTPException(409, '会话版本冲突，请重新加载。')
+
+
 @router.put('/{session_id}')
 async def sync(session_id: str, payload: Snapshot, db: DB, user: Owner):
     if session_id != payload.session_id: raise HTTPException(422, '会话 ID 不一致。')
     validate_document(payload.document)
     row = await db.get(SessionRow, session_id)
     if row is not None and row.user_id != user: raise HTTPException(404, '会话不存在。')
+    if row is not None and row.document.get('status') == 'exited':
+        raise HTTPException(409, {'message': '会话已退出。', 'version': row.version,
+                                  'document': row.document})
     if row is not None and row.document.get('_mutation_id') == payload.mutation_id:
         return {'version': row.version}
     if (row.version if row else 0) != payload.base_version:
