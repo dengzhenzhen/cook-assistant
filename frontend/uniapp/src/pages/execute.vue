@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
 import { api, auth } from '../lib/client.js'
 import { storage } from '../lib/storage.js'
-import { tick, startTask, startNext, completeTask, readyToStart, elapsed, finished, needsWatching, buildReplan, applyReplan, automatic, hasCountdown } from '../lib/session.js'
+import { tick, startTask, completeTask, readyToStart, elapsed, finished, needsWatching, buildReplan, applyReplan, automatic, hasCountdown, executionStatus } from '../lib/session.js'
 import { uid, errorText, formatSeconds, go, tab, toast } from '../utils.js'
 import MealIngredients from '../components/MealIngredients.vue'
 import MenuAssessment from '../components/MenuAssessment.vue'
@@ -27,6 +27,7 @@ const planRows = computed(() => session.value?.snapshot?.plan?.tasks || [])
 const running = computed(() => tasks.value.filter(t => session.value?.states?.[t.id]?.status === 'running'))
 const upcoming = computed(() => planRows.value.filter(row => !session.value?.states?.[row.task_id]).map(row => ({ ...row, task: tasks.value.find(t => t.id === row.task_id) })).filter(row => row.task))
 const completed = computed(() => tasks.value.filter(t => session.value?.states?.[t.id]?.status === 'completed').length)
+const activity = computed(() => session.value ? executionStatus(session.value, new Date(now.value)) : null)
 
 function save() {
   if (!record.value) return
@@ -111,13 +112,6 @@ async function complete(task) {
   const state = session.value?.states?.[task.id]
   if (!state) return
   if (!completeTask(session.value, task.id)) return
-  save(); await sync(); await replan()
-}
-async function resume() {
-  if (!session.value || exiting.value) return
-  session.value.resting = false
-  startNext(session.value)
-  tick(session.value)
   save(); await sync(); await replan()
 }
 async function togglePause() {
@@ -205,7 +199,7 @@ function recipeName(task) { return session.value?.snapshot?.recipes?.[task.recip
     <text class="title">正在烹饪</text>
     <view v-if="!session" class="card"><text class="subtitle">本机没有正在执行的计划。</text><button class="secondary" :disabled="restoring" @click="restore">恢复云端会话</button><button class="secondary" @click="go('timeline')">查看上次计划</button></view>
     <template v-else>
-      <text class="subtitle">已完成 {{ completed }} / {{ tasks.length }} 步 · {{ session.paused ? '已暂停' : session.resting ? '正在休息' : '按计划进行' }}</text>
+      <text class="subtitle">已完成 {{ completed }} / {{ tasks.length }} 步 · {{ activity.title }}</text>
       <MealIngredients :snapshots="session.snapshot.recipe_snapshots" />
       <MenuAssessment :assessment="session.snapshot.menu_assessment" />
       <text v-if="needsWatching(session)" class="error">明火或手动步骤正在进行，请留意锅灶。</text>
@@ -213,7 +207,7 @@ function recipeName(task) { return session.value?.snapshot?.recipes?.[task.recip
       <text v-else-if="message" class="muted">{{ message }}</text>
       <view v-if="finished(session)" class="card"><text class="section">开饭啦！</text><text class="subtitle">全部步骤已完成。</text><button class="primary" @click="finishAndExit">完成并返回菜谱</button></view>
       <template v-else>
-        <view v-if="session.resting" class="card"><text class="section">稍作休息</text><text class="subtitle">返回后可继续安排下一步。设备运行会按时间更新。</text><button class="primary" :disabled="session.paused" @click="resume">继续做下一步</button></view>
+        <view v-if="activity.description" class="card"><text class="section">{{ activity.title }}</text><text class="subtitle">{{ activity.description }}</text></view>
         <text class="section">正在进行</text>
         <view v-for="task in running" :key="task.id" class="card">
           <view class="row"><text class="step-name">{{ task.name }}</text><text class="muted">{{ recipeName(task) }}</text></view>

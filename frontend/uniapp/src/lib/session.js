@@ -56,15 +56,13 @@ export function startTask(session, id, now = new Date(), allowEarly = false) {
   session.states[id] = { status: 'running', started: elapsed(session, now) }
   return true
 }
-export function startNext(session, now = new Date(), afterTask = null) {
-  if (session.status === 'exited' || session.paused || (session.resting && !afterTask)) return false
-  const previous = taskOf(session, afterTask)
+export function startNext(session, now = new Date()) {
+  if (session.status === 'exited' || session.paused) return false
   for (const row of rowsOf(session)) {
     const task = taskOf(session, row.task_id)
     // Passive steps require explicit confirmation that the appliance/pot is on.
     if (!task || hasCountdown(task) || session.states[task.id]) continue
-    const handoff = previous && task.recipe_id === previous.recipe_id && task.attention_type === 'passive' && (task.dependencies || []).includes(afterTask)
-    if (session.snapshot.request.target_finish_seconds != null && elapsed(session, now) < row.start_seconds && !handoff) continue
+    if (session.snapshot.request.target_finish_seconds != null && elapsed(session, now) < row.start_seconds) continue
     if (dependenciesDone(session, task) && canStart(session, task)) {
       session.resting = false
       session.states[task.id] = { status: 'running', started: elapsed(session, now) }
@@ -79,19 +77,33 @@ export function completeTask(session, id, now = new Date(), advance = true) {
   if (!state || state.status !== 'running') return false
   state.status = 'completed'
   state.ended = Math.max(state.started, elapsed(session, now))
-  if (advance) startNext(session, now, id)
-  enterRest(session)
+  session.resting = false
+  if (advance) startNext(session, now)
   return true
 }
-export function enterRest(session) {
-  if (finished(session) || tasksOf(session).some(task => session.states[task.id]?.status === 'running' && task.attention_type !== 'passive') || tasksOf(session).every(task => session.states[task.id]) || session.resting) return false
-  session.resting = true
-  return true
+// Waiting is derived from tasks, not a persistent flag that can block scheduling.
+export function executionStatus(session, now = new Date()) {
+  if (session.status === 'exited') return { kind: 'exited', title: '已退出' }
+  if (finished(session)) return { kind: 'completed', title: '全部完成' }
+  if (session.paused) return { kind: 'paused', title: '已暂停', description: '点击“恢复安排新步骤”继续；已启动的后台任务仍会计时。' }
+  const tasks = tasksOf(session)
+  const running = tasks.filter(task => session.states[task.id]?.status === 'running')
+  if (running.some(task => !hasCountdown(task))) return { kind: 'running', title: '按计划进行' }
+  const pending = upcoming(session).map(row => taskOf(session, row.task_id)).filter(Boolean)
+  const available = pending.filter(task => dependenciesDone(session, task) && canStart(session, task))
+  if (available.some(hasCountdown)) return { kind: 'manual_start', title: '等待启动后台步骤', description: '请在“接下来”点击对应步骤的“开始并计时”，实际启动后才开始倒计时。' }
+  if (available.some(task => readyToStart(session, task.id, now))) return { kind: 'ready', title: '有步骤可以开始', description: '请在“接下来”选择要开始的步骤。' }
+  if (available.length) return { kind: 'waiting_time', title: '等待计划开始时间', description: '到达计划时间后会自动安排人工步骤，也可在“接下来”手动提前开始。' }
+  if (running.length) return { kind: 'background', title: '等待后台步骤完成', description: '后台任务正在计时，结束后继续安排；需要手动确认的步骤请长按确认完成。' }
+  const dependenciesReady = pending.some(task => dependenciesDone(session, task))
+  return { kind: 'blocked', title: dependenciesReady ? '等待设备可用' : '等待前置步骤完成', description: '请检查前置步骤及设备占用情况，必要时重新安排剩余步骤。' }
 }
 export function tick(session, now = new Date()) {
   if (session.status === 'exited') return false
   const seconds = elapsed(session, now)
-  let changed = false
+  // Migrate saved sessions stuck in the old automatically-entered rest state.
+  let changed = Boolean(session.resting)
+  session.resting = false
   for (const task of tasksOf(session)) {
     const state = session.states[task.id]
     if (state?.status === 'running' && automatic(session, task) && seconds >= state.started + task.duration_seconds + (session.auto_seconds ?? 60)) {
@@ -100,7 +112,7 @@ export function tick(session, now = new Date()) {
       changed = true
     }
   }
-  if (session.paused || session.resting) return changed
+  if (session.paused) return changed
   if (changed) startNext(session, now)
   for (const row of rowsOf(session)) {
     const task = taskOf(session, row.task_id)
@@ -109,7 +121,7 @@ export function tick(session, now = new Date()) {
       changed = true
     }
   }
-  return enterRest(session) || changed
+  return changed
 }
 export function buildReplan(session, now = new Date()) {
   const request = clone(session.snapshot.request)
