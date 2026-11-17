@@ -46,6 +46,9 @@ function removeTask(index) {
   if ((draft.value.holds || []).some(h => h.start_task === task.id || h.end_task === task.id)) { toast('该步骤被厨具持续占用引用，不能删除'); return }
   draft.value.tasks.splice(index, 1)
   draft.value.tasks.forEach(t => { t.dependencies = (t.dependencies || []).filter(id => id !== task.id) })
+  draft.value.continuous_groups = (draft.value.continuous_groups || [])
+    .map(group => ({ ...group, task_ids: group.task_ids.filter(id => id !== task.id) }))
+    .filter(group => group.task_ids.length >= 2)
 }
 function toggleDep(task, id) {
   const values = task.dependencies || []

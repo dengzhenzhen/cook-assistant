@@ -12,7 +12,8 @@ export function createSession(snapshot, id, now = new Date()) {
 }
 export function elapsed(session, now = new Date()) { return secondsAt(session, now) }
 export function finished(session) { return tasksOf(session).every(task => session.states[task.id]?.status === 'completed') }
-export function upcoming(session) { return rowsOf(session).filter(row => !session.states[row.task_id]).sort((a, b) => a.start_seconds - b.start_seconds) }
+export function upcoming(session) { return rowsOf(session).filter(row => !session.states[row.task_id]).sort((a, b) => a.start_seconds - b.start_seconds ||
+    Number(hasCountdown(taskOf(session, b.task_id))) - Number(hasCountdown(taskOf(session, a.task_id)))) }
 export function needsWatching(session) {
   return tasksOf(session).some(task => session.states[task.id]?.status === 'running' && (task.attention_type !== 'passive' || task.resources?.burner)) ||
     (session.snapshot.request.holds || []).some(hold => hold.resource === 'burner' && session.states[hold.start_task] && !(hold.end_task && session.states[hold.end_task]?.status === 'completed'))
@@ -43,7 +44,24 @@ export function canStart(session, candidate) {
   const capacities = { ...session.snapshot.request.capacities, cook: session.snapshot.request.cook_count || 1 }
   return Object.entries(demand).every(([key, count]) => count <= (capacities[key] || 0))
 }
-function dependenciesDone(session, task) { return (task.dependencies || []).every(id => session.states[id]?.status === 'completed') }
+function dependenciesDone(session, task) {
+  const groups = session.snapshot.request.continuous_groups || []
+  const group = groups.find(item => item.task_ids.includes(task.id))
+  const dependencies = new Set(task.dependencies || [])
+  if (group) {
+    const index = group.task_ids.indexOf(task.id)
+    if (index > 0) dependencies.add(group.task_ids[index - 1])
+    else {
+      const members = new Set(group.task_ids)
+      for (const member of group.task_ids) {
+        for (const dependency of taskOf(session, member)?.dependencies || []) {
+          if (!members.has(dependency)) dependencies.add(dependency)
+        }
+      }
+    }
+  }
+  return [...dependencies].every(id => session.states[id]?.status === 'completed')
+}
 export function readyToStart(session, id, now = new Date(), allowEarly = false) {
   if (session.status === 'exited' || session.paused || session.states[id]) return false
   const row = rowsOf(session).find(row => row.task_id === id)
@@ -56,8 +74,14 @@ export function startTask(session, id, now = new Date(), allowEarly = false) {
   session.states[id] = { status: 'running', started: elapsed(session, now) }
   return true
 }
+function pendingBackground(session, now) {
+  return upcoming(session).some(row => {
+    const task = taskOf(session, row.task_id)
+    return task && hasCountdown(task) && readyToStart(session, task.id, now)
+  })
+}
 export function startNext(session, now = new Date()) {
-  if (session.status === 'exited' || session.paused) return false
+  if (session.status === 'exited' || session.paused || pendingBackground(session, now)) return false
   for (const row of rowsOf(session)) {
     const task = taskOf(session, row.task_id)
     // Passive steps require explicit confirmation that the appliance/pot is on.
@@ -113,6 +137,7 @@ export function tick(session, now = new Date()) {
     }
   }
   if (session.paused) return changed
+  if (pendingBackground(session, now)) return changed
   if (changed) startNext(session, now)
   for (const row of rowsOf(session)) {
     const task = taskOf(session, row.task_id)

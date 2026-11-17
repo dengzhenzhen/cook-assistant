@@ -8,12 +8,28 @@
   const confirmationSeconds = session => session.confirmation_seconds ?? 60;
   const confirmationDeadline = (session, entry) => entry.estimated_end + confirmationSeconds(session);
 
+  function dependenciesFor(session, task, templates) {
+    const dependencies = new Set(task.dependencies || []);
+    const group = (session.request.continuous_groups || []).find(item => item.task_ids.includes(task.id));
+    if (group) {
+      const index = group.task_ids.indexOf(task.id);
+      if (index > 0) dependencies.add(group.task_ids[index - 1]);
+      else {
+        const members = new Set(group.task_ids);
+        for (const id of group.task_ids) for (const dependency of templates.get(id)?.dependencies || []) {
+          if (!members.has(dependency)) dependencies.add(dependency);
+        }
+      }
+    }
+    return dependencies;
+  }
+
   function readyTasks(session, now) {
     const templates = tasksById(session);
     const started = new Set(session.execution.map(entry => entry.task_id));
     const completed = new Set(session.execution.filter(entry => !isRunning(entry)).map(entry => entry.task_id));
     return session.plan.tasks.filter(row => !started.has(row.task_id) && row.start_seconds <= now &&
-      templates.get(row.task_id).dependencies.every(id => completed.has(id)));
+      [...dependenciesFor(session, templates.get(row.task_id), templates)].every(id => completed.has(id)));
   }
 
   function nextTask(session) {
@@ -21,7 +37,7 @@
     const started = new Set(session.execution.map(entry => entry.task_id));
     const completed = new Set(session.execution.filter(entry => !isRunning(entry)).map(entry => entry.task_id));
     return session.plan.tasks.find(row => !started.has(row.task_id) &&
-      templates.get(row.task_id).dependencies.every(id => completed.has(id)));
+      [...dependenciesFor(session, templates.get(row.task_id), templates)].every(id => completed.has(id)));
   }
 
   const APPLIANCES = new Set(['rice_cooker', 'oven', 'microwave', 'air_fryer']);

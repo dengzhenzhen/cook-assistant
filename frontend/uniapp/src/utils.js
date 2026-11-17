@@ -16,7 +16,7 @@ export function newTask(recipeId) {
 export function newRecipe() {
   const id = uid()
   return { schema_version: '1.0', recipe_id: id, name: '', servings: 2,
-    ingredients: [], tasks: [newTask(id)], holds: [], max_holding_seconds: 300,
+    ingredients: [], tasks: [newTask(id)], holds: [], continuous_groups: [], max_holding_seconds: 300,
     favorite: false, confirmed: true, source_type: 'manual', estimated_fields: [] }
 }
 

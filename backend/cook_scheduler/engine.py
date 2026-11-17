@@ -48,6 +48,15 @@ def generate_plan(request: Request, *, time_limit_seconds: float = 10) -> Plan:
     for task in request.tasks:
         for dep in task.dependencies:
             model.add(starts[task.id] >= ends[dep])
+    task_by_id = {task.id: task for task in request.tasks}
+    for group in request.continuous_groups:
+        members = set(group.task_ids)
+        external = {dep for key in members for dep in task_by_id[key].dependencies} - members
+        for dep in external:
+            model.add(starts[group.task_ids[0]] >= ends[dep])
+        for previous, following in zip(group.task_ids, group.task_ids[1:]):
+            model.add(starts[following] >= ends[previous])
+            model.add(starts[following] <= ends[previous] + group.max_gap_seconds)
     finish = model.new_int_var(0, horizon, "finish")
     model.add_max_equality(finish, list(ends.values()))
     target = request.target_finish_seconds
@@ -76,11 +85,17 @@ def generate_plan(request: Request, *, time_limit_seconds: float = 10) -> Plan:
     solver.parameters.num_search_workers = 1
     optimal = True
     # Never claim lower-priority optimality if a higher-priority stage timed out.
-    for objective in (late, sum(excesses), finish - first, finish):
+    # Among otherwise equivalent plans, release cross-task resources promptly.
+    # Dependencies only impose a lower bound: without this tie-breaker a hot
+    # wok can sit idle while the cook prepares ingredients for its next step.
+    # Holds ending at meal are excluded because their release is intentional.
+    hold_span = sum(ends[h.end_task] - starts[h.start_task]
+                    for h in request.holds if h.end_task is not None)
+    for objective in (late, sum(excesses), finish - first, finish, hold_span):
         model.minimize(objective)
         status = solver.solve(model)
         if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            raise SchedulingError("infeasible resource/execution constraints" if status == cp_model.INFEASIBLE
+            raise SchedulingError("infeasible resource/execution constraints (including continuous groups)" if status == cp_model.INFEASIBLE
                                   else "solver could not find a plan within the time limit")
         if status != cp_model.OPTIMAL:
             optimal = False
@@ -93,7 +108,7 @@ def generate_plan(request: Request, *, time_limit_seconds: float = 10) -> Plan:
     warnings = []
     if any(t.attention_type == "intermittent" for t in request.tasks):
         warnings.append("间歇关注任务按全程占用一名厨师建模；明火任务仍需看管。")
-    return Plan(tasks=sorted(tasks, key=lambda t: (t.start_seconds, t.task_id)),
+    return Plan(tasks=sorted(tasks, key=lambda t: (t.start_seconds, task_by_id[t.task_id].attention_type != "passive", t.task_id)),
                 allocations=[Allocation(resource=r, quantity=q, start_seconds=solver.value(s),
                                         end_seconds=solver.value(e)) for r, q, s, e in allocations],
                 finish_seconds=solver.value(finish), lateness_seconds=solver.value(late),

@@ -79,3 +79,31 @@ test('blocked tasks distinguish missing dependencies from occupied equipment', (
   session.snapshot.request.tasks[1].resources = { oven: 1 }
   assert.equal(executionStatus(session, at(100)).title, '等待设备可用')
 })
+
+test('due background steps are offered before auto-starting prep', async () => {
+  const { upcoming } = await import('../src/lib/session.js')
+  const session = make()
+  const request = session.snapshot.request
+  request.tasks.push(...['soak', 'rice'].map(id => ({ id, duration_seconds: 1800, attention_type: 'passive', resources: {}, dependencies: [] })))
+  session.snapshot.plan.tasks.push(...['soak', 'rice'].map(task_id => ({ task_id, start_seconds: 0 })))
+  assert.deepEqual(upcoming(session).slice(0, 2).map(t => t.task_id), ['soak', 'rice'])
+  tick(session, at(0))
+  assert.equal(session.states.prep, undefined)
+  assert.equal(executionStatus(session, at(0)).kind, 'manual_start')
+  startTask(session, 'soak', at(1))
+  tick(session, at(1))
+  assert.equal(session.states.prep, undefined)
+  startTask(session, 'rice', at(2))
+  tick(session, at(2))
+  assert.equal(session.states.prep.status, 'running')
+})
+
+test('future or resource-blocked background steps do not block prep', () => {
+  for (const blocked of [false, true]) {
+    const session = make()
+    session.snapshot.request.tasks.push({ id: 'soak', duration_seconds: 100, attention_type: 'passive', resources: blocked ? { bowl: 1 } : {}, dependencies: [] })
+    session.snapshot.plan.tasks.push({ task_id: 'soak', start_seconds: blocked ? 0 : 100 })
+    tick(session, at(0))
+    assert.equal(session.states.prep.status, 'running')
+  }
+})

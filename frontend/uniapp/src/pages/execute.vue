@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
 import { api, auth } from '../lib/client.js'
 import { storage } from '../lib/storage.js'
-import { tick, startTask, completeTask, readyToStart, elapsed, finished, needsWatching, buildReplan, applyReplan, automatic, hasCountdown, executionStatus } from '../lib/session.js'
+import { tick, startTask, completeTask, readyToStart, elapsed, finished, needsWatching, buildReplan, applyReplan, automatic, hasCountdown, executionStatus, upcoming } from '../lib/session.js'
 import { uid, errorText, formatSeconds, go, tab, toast } from '../utils.js'
 import MealIngredients from '../components/MealIngredients.vue'
 import MenuAssessment from '../components/MenuAssessment.vue'
@@ -14,6 +14,7 @@ const now = ref(Date.now())
 const message = ref('')
 const conflict = ref(null)
 const replanning = ref(false)
+const advancing = ref(false)
 const syncing = ref(false)
 const restoring = ref(false)
 const exiting = ref(false)
@@ -23,9 +24,8 @@ let lastSync = 0
 
 const session = computed(() => record.value?.document || null)
 const tasks = computed(() => session.value?.snapshot?.request?.tasks || [])
-const planRows = computed(() => session.value?.snapshot?.plan?.tasks || [])
 const running = computed(() => tasks.value.filter(t => session.value?.states?.[t.id]?.status === 'running'))
-const upcoming = computed(() => planRows.value.filter(row => !session.value?.states?.[row.task_id]).map(row => ({ ...row, task: tasks.value.find(t => t.id === row.task_id) })).filter(row => row.task))
+const upcomingRows = computed(() => session.value ? upcoming(session.value).map(row => ({ ...row, task: tasks.value.find(t => t.id === row.task_id) })).filter(row => row.task) : [])
 const completed = computed(() => tasks.value.filter(t => session.value?.states?.[t.id]?.status === 'completed').length)
 const activity = computed(() => session.value ? executionStatus(session.value, new Date(now.value)) : null)
 
@@ -78,9 +78,16 @@ async function replan() {
 
 async function update() {
   now.value = Date.now()
-  if (!session.value || exiting.value) return
+  if (!session.value || exiting.value || advancing.value || replanning.value) return
   const changed = tick(session.value, new Date(now.value))
-  if (changed) { save(); await sync(); if (session.value && !finished(session.value)) await replan() }
+  if (changed) {
+    advancing.value = true
+    try {
+      save()
+      await sync()
+      if (session.value && !finished(session.value)) await replan()
+    } finally { advancing.value = false }
+  }
   if (now.value - lastSync > 10000) { lastSync = now.value; await sync() }
 }
 
@@ -104,21 +111,33 @@ onHide(() => {
 onUnload(() => { visible.value = false; stopTimer() })
 
 async function start(id) {
-  if (!session.value || exiting.value || !startTask(session.value, id, new Date(), true)) return
-  save(); await sync(); await replan()
+  if (!session.value || exiting.value || advancing.value || replanning.value) return
+  advancing.value = true
+  try {
+    if (!startTask(session.value, id, new Date(), true)) return
+    save(); await sync(); await replan()
+  } finally { advancing.value = false }
 }
 async function complete(task) {
-  if (exiting.value || !visible.value) return
+  if (exiting.value || advancing.value || replanning.value || !visible.value) return
   const state = session.value?.states?.[task.id]
   if (!state) return
-  if (!completeTask(session.value, task.id)) return
-  save(); await sync(); await replan()
+  advancing.value = true
+  try {
+    if (!completeTask(session.value, task.id)) return
+    save()
+    await sync()
+    await replan()
+  } finally { advancing.value = false }
 }
 async function togglePause() {
-  if (!session.value || exiting.value) return
-  session.value.paused = !session.value.paused
-  save(); await sync()
-  if (!session.value.paused) await replan()
+  if (!session.value || exiting.value || advancing.value || replanning.value) return
+  advancing.value = true
+  try {
+    session.value.paused = !session.value.paused
+    save(); await sync()
+    if (session.value && !session.value.paused) await replan()
+  } finally { advancing.value = false }
 }
 async function restore() {
   restoring.value = true
@@ -167,7 +186,7 @@ function retire() {
   record.value = null
 }
 async function exitPlan() {
-  if (!session.value || exiting.value || syncing.value || replanning.value) return
+  if (!session.value || exiting.value || syncing.value || replanning.value || advancing.value) return
   exiting.value = true
   stopTimer()
   try {
@@ -207,33 +226,40 @@ function recipeName(task) { return session.value?.snapshot?.recipes?.[task.recip
       <text v-else-if="message" class="muted">{{ message }}</text>
       <view v-if="finished(session)" class="card"><text class="section">开饭啦！</text><text class="subtitle">全部步骤已完成。</text><button class="primary" @click="finishAndExit">完成并返回菜谱</button></view>
       <template v-else>
-        <view v-if="activity.description" class="card"><text class="section">{{ activity.title }}</text><text class="subtitle">{{ activity.description }}</text></view>
+        <view v-if="activity.description" class="card"><view class="row status-row"><text class="section">{{ activity.title }}</text><button v-if="activity.kind === 'paused'" class="secondary resume-button" :disabled="advancing || replanning || exiting" @click="togglePause">恢复安排新步骤</button></view><text class="subtitle">{{ activity.description }}</text></view>
         <text class="section">正在进行</text>
         <view v-for="task in running" :key="task.id" class="card">
           <view class="row"><text class="step-name">{{ task.name }}</text><text class="muted">{{ recipeName(task) }}</text></view>
           <text v-if="task.notes" class="subtitle">{{ task.notes }}</text>
           <text v-if="hasCountdown(task)" class="timer">{{ remaining(task) }}</text>
           <text class="muted">{{ automatic(session, task) ? '设备自动运行，结束后 60 秒自动确认' : '请完成操作后手动确认' }}</text>
-          <HoldToComplete :disabled="!visible || exiting || replanning" @complete="complete(task)" />
+          <HoldToComplete :disabled="!visible || exiting || advancing || replanning" @complete="complete(task)" />
         </view>
         <view v-if="!running.length" class="card muted">当前没有运行中的步骤。</view>
         <text class="section">接下来</text>
-        <view v-for="row in upcoming" :key="row.task_id" class="card">
+        <view v-for="row in upcomingRows" :key="row.task_id" class="card">
           <view class="row"><text class="step-name">{{ row.task.name }}</text><text class="muted">计划 {{ formatSeconds(row.start_seconds) }}</text></view>
           <text v-if="row.task.notes" class="subtitle">{{ row.task.notes }}</text>
-          <button v-if="ready(row.task_id)" class="secondary" :disabled="exiting || replanning" @click="start(row.task_id)">{{ hasCountdown(row.task) ? '开始并计时' : '开始这一步' }}</button>
+          <button v-if="ready(row.task_id)" class="secondary" :disabled="exiting || advancing || replanning" @click="start(row.task_id)">{{ hasCountdown(row.task) ? '开始并计时' : '开始这一步' }}</button>
         </view>
-        <button class="secondary" :disabled="exiting" @click="togglePause">{{ session.paused ? '恢复安排新步骤' : '暂停安排新步骤' }}</button>
-        <button class="secondary" :disabled="replanning" @click="replan">{{ replanning ? '正在重新安排…' : '重新安排剩余步骤' }}</button>
+        <button v-if="!session.paused" class="secondary" :disabled="exiting || advancing || replanning" @click="togglePause">暂停安排新步骤</button>
+        <button class="secondary" :disabled="advancing || replanning" @click="replan">{{ replanning ? '正在重新安排…' : '重新安排剩余步骤' }}</button>
       </template>
-      <button class="secondary" :disabled="exiting" @click="sync">立即同步进度</button>
-      <button v-if="!finished(session)" class="secondary" :disabled="exiting || syncing || replanning" @click="exitPlan">{{ exiting ? '正在退出…' : '退出本次烹饪计划' }}</button>
+      <button class="secondary" :disabled="exiting || advancing || syncing" @click="sync">立即同步进度</button>
+      <button v-if="!finished(session)" class="secondary" :disabled="exiting || syncing || replanning || advancing" @click="exitPlan">{{ exiting ? '正在退出…' : '退出本次烹饪计划' }}</button>
       <text class="muted">小程序退到后台时不保证系统提醒；返回页面会根据实际时间恢复计时。</text>
     </template>
+    <view v-if="advancing" class="busy-overlay"><view class="busy-card"><view class="spinner" /><text>正在同步进度并更新安排…</text></view></view>
   </view>
 </template>
 
 <style scoped>
 .step-name { font-size: 30rpx; font-weight: 650; }
 .timer { display: block; font-size: 50rpx; margin: 20rpx 0; color: #bd5231; font-weight: 700; }
+.status-row .section { margin: 0; }
+.resume-button { margin: 0; font-size: 24rpx; flex-shrink: 0; }
+.busy-overlay { position: fixed; inset: 0; z-index: 99; display: flex; align-items: center; justify-content: center; background: rgba(38, 51, 40, .24); }
+.busy-card { display: flex; align-items: center; gap: 20rpx; padding: 28rpx 34rpx; border-radius: 20rpx; background: #fffefa; color: #34573b; font-size: 27rpx; box-shadow: 0 12rpx 40rpx rgba(38, 51, 40, .14); }
+.spinner { width: 34rpx; height: 34rpx; border: 5rpx solid #d9e4d3; border-top-color: #4e704d; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 </style>

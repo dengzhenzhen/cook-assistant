@@ -6,7 +6,7 @@ from uuid import uuid4
 from pydantic import Field, model_validator
 from decimal import Decimal, InvalidOperation
 from .quantities import parse_amount
-from cook_scheduler.models import Model, Request, Task, ResourceHold
+from cook_scheduler.models import Model, Request, Task, ResourceHold, ContinuousGroup
 
 
 def new_id():
@@ -84,6 +84,7 @@ class Recipe(Model):
     ingredients: list[Ingredient] = Field(default_factory=list, max_length=100)
     tasks: list[Task] = Field(min_length=1, max_length=50)
     holds: list[ResourceHold] = Field(default_factory=list, max_length=100)
+    continuous_groups: list[ContinuousGroup] = Field(default_factory=list, max_length=25)
     max_holding_seconds: int = Field(default=300, ge=0, le=86400)
     favorite: bool = False
     confirmed: bool = True
@@ -96,7 +97,7 @@ class Recipe(Model):
             raise ValueError('task recipe_id must match recipe_id')
         if any(t.duration_seconds > 86400 for t in self.tasks):
             raise ValueError('task duration exceeds 24 hours')
-        Request(tasks=self.tasks, holds=self.holds)
+        Request(tasks=self.tasks, holds=self.holds, continuous_groups=self.continuous_groups)
         tasks = {t.id: t for t in self.tasks}
         @lru_cache
         def ancestors(key):

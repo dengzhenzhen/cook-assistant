@@ -63,7 +63,7 @@ const elapsed=(s=state.session)=>s?Math.max(0,Math.floor(s.offset+(s.paused?0:(D
 function badge(type){return `<span class="tag ${type==='passive'?'':'orange'}">${type==='passive'?'自动等待':type==='intermittent'?'间歇看管':'动手操作'}</span>`;}
 const note=(message,type='')=>`<div class="note ${type}">${icon('info')}<span>${escape(message)}</span></div>`;
 const heading=(title,subtitle,back)=>`<div class="${back?'back-heading':'page-header'}">${back?`<a href="#${back}" class="icon-button" aria-label="返回">${icon('back')}</a>`:''}<div>${back?'':'<p class="eyebrow">A LITTLE ORDER. A LOVELY DINNER.</p>'}<h2>${title}</h2>${subtitle?`<p class="subtitle">${subtitle}</p>`:''}</div>${back?'':`<button class="icon-button" data-action="help" aria-label="原型说明">${icon('info')}</button>`}</div>`;
-function requestFor(recipes){return {tasks:recipes.flatMap(r=>copy(r.tasks)),holds:recipes.flatMap(r=>copy(r.holds)),capacities:copy(state.kitchen.capacities),cook_count:state.kitchen.cook_count,max_holding_seconds:Object.fromEntries(recipes.map(r=>[r.id,r.holding])),execution:[],now_seconds:0};}
+function requestFor(recipes){return {tasks:recipes.flatMap(r=>copy(r.tasks)),holds:recipes.flatMap(r=>copy(r.holds)),continuous_groups:recipes.flatMap(r=>copy(r.continuous_groups||[])),capacities:copy(state.kitchen.capacities),cook_count:state.kitchen.cook_count,max_holding_seconds:Object.fromEntries(recipes.map(r=>[r.id,r.holding])),execution:[],now_seconds:0};}
 async function api(path,body){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
   try{
@@ -207,7 +207,8 @@ function freshDraft(source){
  const recipe=copy(CookDemo.recipes.find(r=>r.id==='eggs')),id=`custom_${Date.now().toString(36)}`;
  const idMap=Object.fromEntries(recipe.tasks.map((t,i)=>[t.id,`${id}_${i}`]));
  recipe.id=id;recipe.favorite=false;recipe.tag='刚刚加入的味道';recipe.tasks.forEach(t=>{t.id=idMap[t.id];t.recipe_id=id;t.dependencies=t.dependencies.map(d=>idMap[d]);});recipe.holds.forEach(h=>{h.start_task=idMap[h.start_task];if(h.end_task)h.end_task=idMap[h.end_task];});
- if(source==='manual'){recipe.name='';recipe.ingredients='';recipe.tasks=[{id:`${id}_0`,recipe_id:id,name:'',notes:'',duration_seconds:60,attention_type:'active',dependencies:[],resources:{}}];recipe.holds=[];recipe.tag='我的拿手菜';}
+ recipe.continuous_groups=(recipe.continuous_groups||[]).map(group=>({...group,task_ids:group.task_ids.map(taskId=>idMap[taskId])}));
+ if(source==='manual'){recipe.name='';recipe.ingredients='';recipe.tasks=[{id:`${id}_0`,recipe_id:id,name:'',notes:'',duration_seconds:60,attention_type:'active',dependencies:[],resources:{}}];recipe.holds=[];recipe.continuous_groups=[];recipe.tag='我的拿手菜';}
  draft=recipe;draftSource=source;navigate('review');
 }
 function commitSession(candidate, now) {

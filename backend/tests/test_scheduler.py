@@ -128,3 +128,93 @@ def test_replan_early_long_cook_keeps_dinner_and_late_stir_fry():
     assert t['stew_plate'][0] >= 10140
     assert plan.lateness_seconds == 0
     assert plan.holding_excess_seconds == 0
+
+
+@pytest.mark.parametrize('target', [None, 7200])
+def test_chicken_rice_keeps_wok_steps_contiguous(target):
+    """Scheduling-only snapshot from .data/cook.db; no live DB dependency."""
+    from pathlib import Path
+    request = Request.model_validate_json(
+        (Path(__file__).parent / 'fixtures/chicken_rice_request.json').read_text())
+    request.target_finish_seconds = target
+    plan = generate_plan(request, time_limit_seconds=3)
+    by_name = {t.name: t for t in plan.tasks}
+    chain = ['炒糖色', '翻炒鸡块', '加水下香菇', '下土豆', '焖煮', '下青红椒']
+    for previous, following in zip(chain, chain[1:]):
+        assert by_name[previous].end_seconds == by_name[following].start_seconds
+    assert plan.lateness_seconds == 0
+    assert plan.holding_excess_seconds == 0
+    assert plan.finish_seconds == (5040 if target is None else 6840)
+
+
+def test_continuous_group_waits_for_external_prep_and_keeps_prep_parallel():
+    request = Request(tasks=[task('dish_soak', 100, attention_type='passive'),
+                             task('dish_cut', 10), task('dish_fry', 10),
+                             task('dish_add', 10, dependencies=['dish_fry', 'dish_soak', 'dish_cut'])],
+                      continuous_groups=[dict(task_ids=['dish_fry', 'dish_add'])])
+    p = generate_plan(request)
+    t = times(p)
+    assert t['dish_fry'][0] >= max(t['dish_soak'][1], t['dish_cut'][1])
+    assert t['dish_cut'][0] < t['dish_soak'][1]
+    assert t['dish_add'][0] == t['dish_fry'][1]
+
+
+@pytest.mark.parametrize('groups', [
+    [dict(task_ids=['dish_a', 'missing'])],
+    [dict(task_ids=['dish_a', 'dish_a'])],
+    [dict(task_ids=['dish_a', 'dish_b']), dict(task_ids=['dish_b', 'dish_c'])],
+    [dict(task_ids=['dish_c', 'dish_a'])],
+    [dict(task_ids=['dish_a', 'dish_c'])],  # lifted external b depends on a
+    [dict(task_ids=['dish_a', 'dish_b'], max_gap_seconds=-1)],
+])
+def test_invalid_continuous_groups(groups):
+    with pytest.raises(ValidationError):
+        Request(tasks=[task('dish_a'), task('dish_b', dependencies=['dish_a']),
+                       task('dish_c', dependencies=['dish_b'])], continuous_groups=groups)
+
+
+def test_continuous_group_replan_preserves_facts_and_reports_conflicts():
+    request = Request(tasks=[task('dish_soak', 100, attention_type='passive'),
+                             task('dish_fry'), task('dish_add', dependencies=['dish_fry', 'dish_soak'])],
+                      continuous_groups=[dict(task_ids=['dish_fry', 'dish_add'])],
+                      now_seconds=105, execution=[
+                          dict(task_id='dish_soak', actual_start=0, actual_end=100),
+                          dict(task_id='dish_fry', actual_start=100, remaining_seconds=8)])
+    assert times(generate_plan(request))['dish_fry'] == (100, 113)
+    request.execution[1].actual_start = 90
+    with pytest.raises(SchedulingError, match='continuous groups'):
+        generate_plan(request)
+
+
+def test_continuous_group_max_gap():
+    request = Request(tasks=[task('dish_a'), task('dish_b', dependencies=['dish_a'])],
+                      continuous_groups=[dict(task_ids=['dish_a', 'dish_b'], max_gap_seconds=5)],
+                      now_seconds=14, execution=[dict(task_id='dish_a', actual_start=0, actual_end=10)])
+    assert times(generate_plan(request))['dish_b'][0] == 14
+    request.now_seconds = 16
+    with pytest.raises(SchedulingError):
+        generate_plan(request)
+
+
+@pytest.mark.parametrize('target', [None, 7200])
+def test_chicken_rice_continuous_group_prepares_everything_before_heating(target):
+    from pathlib import Path
+    request = Request.model_validate_json(
+        (Path(__file__).parent / 'fixtures/chicken_rice_request.json').read_text())
+    from cook_scheduler.models import ContinuousGroup
+    by_name = {t.name: t.id for t in request.tasks}
+    names = ['炒糖色', '翻炒鸡块', '加水下香菇', '下土豆', '焖煮', '下青红椒']
+    request.continuous_groups = [ContinuousGroup(task_ids=[by_name[n] for n in names])]
+    request.target_finish_seconds = target
+    p = generate_plan(request, time_limit_seconds=3)
+    t = times(p)
+    assert t[by_name['炒糖色']][0] >= max(t[by_name[n]][1] for n in ['泡发香菇', '切配菜', '调酱汁', '焯鸡块'])
+    for a, b in zip(names, names[1:]):
+        assert t[by_name[a]][1] == t[by_name[b]][0]
+    assert p.lateness_seconds == 0
+
+
+def test_simultaneous_background_steps_are_listed_before_manual_prep():
+    plan = schedule([task('a_cut'), task('z_soak', 100, attention_type='passive')])
+    assert plan.tasks[0].task_id == 'z_soak'
+    assert plan.tasks[0].start_seconds == plan.tasks[1].start_seconds

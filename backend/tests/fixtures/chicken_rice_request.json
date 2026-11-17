@@ -1,0 +1,269 @@
+{
+  "tasks": [
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_0",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "剁鸡块",
+      "notes": "鸡腿肉剁成稍大的块",
+      "duration_seconds": 300,
+      "dependencies": [],
+      "attention_type": "active",
+      "resources": {
+        "board": 1,
+        "knife": 1
+      }
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_1",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "切姜片",
+      "notes": "取部分姜切片，部分切丝，分别用于焯水和炖煮",
+      "duration_seconds": 60,
+      "dependencies": [],
+      "attention_type": "active",
+      "resources": {
+        "board": 1,
+        "knife": 1
+      }
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_2",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "切配菜",
+      "notes": "土豆去皮切滚刀块，青红椒切块，大蒜切小块，大葱切段，干辣椒切段",
+      "duration_seconds": 300,
+      "dependencies": [],
+      "attention_type": "active",
+      "resources": {
+        "board": 1,
+        "knife": 1
+      }
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_3",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "泡发香菇",
+      "notes": "干香菇用温水泡发，泡香菇的水留用",
+      "duration_seconds": 1800,
+      "dependencies": [],
+      "attention_type": "passive",
+      "resources": {
+        "bowl": 1
+      }
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_4",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "调酱汁",
+      "notes": "碗中加入黄豆酱、蚝油、生抽、老抽、料酒，搅拌均匀",
+      "duration_seconds": 120,
+      "dependencies": [],
+      "attention_type": "active",
+      "resources": {}
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_5",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "焯鸡块",
+      "notes": "鸡块冷水下锅，加姜片和料酒，大火煮开撇去浮沫，捞出冲洗干净",
+      "duration_seconds": 300,
+      "dependencies": [
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_0",
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_1"
+      ],
+      "attention_type": "intermittent",
+      "resources": {
+        "burner": 1
+      }
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_6",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "炒糖色",
+      "notes": "锅中放底油和冰糖，小火炒至融化并呈枣红色起密泡",
+      "duration_seconds": 120,
+      "dependencies": [
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_5"
+      ],
+      "attention_type": "active",
+      "resources": {
+        "burner": 1
+      }
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_7",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "翻炒鸡块",
+      "notes": "放入鸡块翻炒上色，加入葱姜蒜、八角、干辣椒炒香，再倒入调好的酱汁翻炒均匀",
+      "duration_seconds": 180,
+      "dependencies": [
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_6",
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_2",
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_4"
+      ],
+      "attention_type": "active",
+      "resources": {
+        "burner": 1
+      }
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_8",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "加水下香菇",
+      "notes": "加入清水没过鸡块，放入泡发好的香菇和泡香菇的水，大火烧开",
+      "duration_seconds": 300,
+      "dependencies": [
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_7",
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_3"
+      ],
+      "attention_type": "intermittent",
+      "resources": {
+        "burner": 1
+      }
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_9",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "下土豆",
+      "notes": "加入土豆块，加盐调味",
+      "duration_seconds": 60,
+      "dependencies": [
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_8",
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_2"
+      ],
+      "attention_type": "active",
+      "resources": {}
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_10",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "焖煮",
+      "notes": "盖上锅盖，中小火焖煮约15分钟，至土豆软烂",
+      "duration_seconds": 900,
+      "dependencies": [
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_9"
+      ],
+      "attention_type": "intermittent",
+      "resources": {
+        "burner": 1
+      }
+    },
+    {
+      "id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_11",
+      "recipe_id": "7d3c1c03-398b-44b6-b0c6-29370c9248ad",
+      "name": "下青红椒",
+      "notes": "放入青红椒块，翻炒2-3分钟至断生，留适量汤汁",
+      "duration_seconds": 180,
+      "dependencies": [
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_10",
+        "7d3c1c03-398b-44b6-b0c6-29370c9248ad_2"
+      ],
+      "attention_type": "active",
+      "resources": {
+        "burner": 1
+      }
+    },
+    {
+      "id": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_0",
+      "recipe_id": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd",
+      "name": "浸泡大米",
+      "notes": "大米提前泡一个小时（时长估计）",
+      "duration_seconds": 3600,
+      "dependencies": [],
+      "attention_type": "passive",
+      "resources": {
+        "bowl": 1
+      }
+    },
+    {
+      "id": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_1",
+      "recipe_id": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd",
+      "name": "淘洗大米",
+      "notes": "泡好后淘洗干净",
+      "duration_seconds": 120,
+      "dependencies": [
+        "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_0"
+      ],
+      "attention_type": "active",
+      "resources": {}
+    },
+    {
+      "id": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_2",
+      "recipe_id": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd",
+      "name": "加水入锅",
+      "notes": "加纯净水没过大米一厘米高，放入蒸锅（水量为估计）",
+      "duration_seconds": 120,
+      "dependencies": [
+        "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_1"
+      ],
+      "attention_type": "active",
+      "resources": {}
+    },
+    {
+      "id": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_3",
+      "recipe_id": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd",
+      "name": "大火烧开转小火蒸",
+      "notes": "大火烧开，转小火蒸二十分钟（时长估计）",
+      "duration_seconds": 1200,
+      "dependencies": [
+        "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_2"
+      ],
+      "attention_type": "intermittent",
+      "resources": {
+        "burner": 1
+      }
+    }
+  ],
+  "holds": [
+    {
+      "resource": "bowl",
+      "quantity": 1,
+      "start_task": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_4",
+      "end_task": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_7"
+    },
+    {
+      "resource": "pot",
+      "quantity": 1,
+      "start_task": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_5",
+      "end_task": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_5"
+    },
+    {
+      "resource": "wok",
+      "quantity": 1,
+      "start_task": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_6",
+      "end_task": "7d3c1c03-398b-44b6-b0c6-29370c9248ad_11"
+    },
+    {
+      "resource": "steamer",
+      "quantity": 1,
+      "start_task": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_2",
+      "end_task": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_3"
+    },
+    {
+      "resource": "pot",
+      "quantity": 1,
+      "start_task": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_2",
+      "end_task": "b3a291bf-ce7e-455d-9c06-4f166fff1cdd_3"
+    }
+  ],
+  "capacities": {
+    "burner": 2,
+    "wok": 2,
+    "pot": 1,
+    "steamer": 1,
+    "rice_cooker": 1,
+    "air_fryer": 0,
+    "oven": 2,
+    "microwave": 1,
+    "board": 1,
+    "knife": 1,
+    "large_bowl": 3,
+    "bowl": 4,
+    "plate": 4
+  },
+  "cook_count": 1,
+  "max_holding_seconds": {
+    "7d3c1c03-398b-44b6-b0c6-29370c9248ad": 1800,
+    "b3a291bf-ce7e-455d-9c06-4f166fff1cdd": 5040
+  }
+}

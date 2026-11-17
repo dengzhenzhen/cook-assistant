@@ -26,6 +26,12 @@ class ResourceHold(Model):
     end_task: str | None = None
 
 
+class ContinuousGroup(Model):
+    """Ordered steps whose external prerequisites must precede the whole group."""
+    task_ids: list[str] = Field(min_length=2)
+    max_gap_seconds: int = Field(default=0, ge=0)
+
+
 class Execution(Model):
     task_id: str
     actual_start: int = Field(ge=0)
@@ -38,6 +44,7 @@ class Request(Model):
     capacities: dict[str, int] = Field(default_factory=dict)
     cook_count: int = Field(default=1, ge=1)
     holds: list[ResourceHold] = Field(default_factory=list)
+    continuous_groups: list[ContinuousGroup] = Field(default_factory=list)
     # Soft maximum holding time per recipe, measured from its last task to meal.
     max_holding_seconds: dict[str, int] = Field(default_factory=dict)
     target_finish_seconds: int | None = Field(default=None, ge=0)
@@ -49,6 +56,21 @@ class Request(Model):
         tasks = {t.id: t for t in self.tasks}
         if len(tasks) != len(self.tasks):
             raise ValueError("duplicate task ID; IDs must be unique across recipes")
+        dependencies = {key: set(t.dependencies) for key, t in tasks.items()}
+        grouped = set()
+        for group in self.continuous_groups:
+            members = set(group.task_ids)
+            if len(members) != len(group.task_ids) or members & grouped:
+                raise ValueError("duplicate or overlapping continuous group tasks")
+            if members - tasks.keys():
+                raise ValueError("unknown continuous group task")
+            if len({tasks[key].recipe_id for key in members}) != 1:
+                raise ValueError("continuous group must belong to one recipe")
+            grouped.update(members)
+            for previous, following in zip(group.task_ids, group.task_ids[1:]):
+                dependencies[following].add(previous)
+            external = {dep for key in members for dep in tasks[key].dependencies} - members
+            dependencies[group.task_ids[0]].update(external)
         visited, visiting = set(), set()
 
         def visit(key):
@@ -59,7 +81,7 @@ class Request(Model):
             if key in visited:
                 return
             visiting.add(key)
-            for dep in tasks[key].dependencies:
+            for dep in dependencies[key]:
                 visit(dep)
             visiting.remove(key)
             visited.add(key)

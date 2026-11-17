@@ -25,6 +25,7 @@ class Recipe {
       'ingredients': <Map<String, dynamic>>[],
       'tasks': [newTask(id)],
       'holds': [],
+      'continuous_groups': [],
       'max_holding_seconds': 300,
       'favorite': false,
       'confirmed': true,

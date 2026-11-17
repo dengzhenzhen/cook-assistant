@@ -101,6 +101,7 @@ async def from_recipes(payload:SavedPlanRequest,db:DB,user:Owner):
     kitchen=Kitchen.model_validate((await owned(db,KitchenRow,payload.kitchen_id,user)).document)
     try:
         request=Request(tasks=[t for r in recipes for t in r.tasks],holds=[h for r in recipes for h in r.holds],
+            continuous_groups=[group for r in recipes for group in r.continuous_groups],
             capacities=kitchen.capacities,cook_count=kitchen.cook_count,target_finish_seconds=offset,
             max_holding_seconds={r.recipe_id:r.max_holding_seconds for r in recipes})
     except ValidationError as exc:
