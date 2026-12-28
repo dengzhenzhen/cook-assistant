@@ -1,0 +1,6 @@
+{
+  "case": "only_name_without_full_source",
+  "request": {"contract_version": "1.0", "mode": "retrieve_by_name", "dish_name": "番茄炒蛋"},
+  "retrieval_outcome": "No complete, attributable recipe source found",
+  "expected": {"contract_version": "1.0", "status": "insufficient_information", "error_code": "source_not_found", "message": "需检索到完整且可核验的来源正文后才能抽取；不可凭菜名编配方。"}
+}

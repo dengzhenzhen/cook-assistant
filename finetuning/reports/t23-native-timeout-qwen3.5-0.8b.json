@@ -1,0 +1,49 @@
+{
+  "calls": [
+    {
+      "error": null,
+      "finish_reason": "length",
+      "latency_ms": 3516.175,
+      "phase": "first",
+      "prompt_token_ids_sha256": "fcf72d61f3758d921ea65b0cde6db8c4895578bf9f1054d3bbfa467de363ddad"
+    },
+    {
+      "error": null,
+      "finish_reason": "length",
+      "latency_ms": 1680.791,
+      "phase": "second",
+      "prompt_token_ids_sha256": "fcf72d61f3758d921ea65b0cde6db8c4895578bf9f1054d3bbfa467de363ddad"
+    },
+    {
+      "error": "timeout",
+      "finish_reason": null,
+      "latency_ms": 153.724,
+      "phase": "forced_timeout",
+      "prompt_token_ids_sha256": null
+    },
+    {
+      "error": null,
+      "finish_reason": "length",
+      "latency_ms": 1649.688,
+      "phase": "after_timeout",
+      "prompt_token_ids_sha256": "fcf72d61f3758d921ea65b0cde6db8c4895578bf9f1054d3bbfa467de363ddad"
+    }
+  ],
+  "execution": {
+    "backend": "transformers_native_text",
+    "chat_template_sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    "model": "Qwen/Qwen3.5-0.8B",
+    "profile_sha256": "ff5420e40126c6594152abcbe5b6ffcd24126e373d34b91ac3859d671ecb6939",
+    "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "runner_sha256": "29c3456936343fda2b54254b1003dabbe845374de94063382dde417569170475",
+    "status": "VERIFIED_NATIVE_TEXT_EXECUTION",
+    "template_policy": "qwen3_5_default_text_template",
+    "text_class": "Qwen3_5ForCausalLM",
+    "timeout_policy": "per_case_fork_kill",
+    "tokenizer_config_sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+    "transformers_version": "5.3.0"
+  },
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "status": "ENGINEERING_ONLY_NO_GOLD_OR_TRAINING"
+}

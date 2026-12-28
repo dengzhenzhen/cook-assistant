@@ -1,0 +1,30 @@
+{
+  "clean_version": "t06-1.0",
+  "cluster_count": 351,
+  "files": {
+    "clean.jsonl": {
+      "count": 351,
+      "sha256": "90ef8f1f0f451f1a03c87794f976a29e479bf8f124cc42a477a524f6099efca9"
+    },
+    "clusters.jsonl": {
+      "count": 351,
+      "sha256": "c1088fbee3f8b48eb58ae175e123d33b5de48d49d0a5eb97f7aabf705e8ffc01"
+    },
+    "quarantine.jsonl": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "review_pairs.jsonl": {
+      "count": 100,
+      "sha256": "e30a6d3c387d242331d2000cde627b5e729ef0b3f66da29ac2d4e31d2f3febf7"
+    }
+  },
+  "human_reviewed_pairs": 0,
+  "quarantine_count": 0,
+  "source_count": 351,
+  "threshold": 0.88,
+  "threshold_human_calibrated": false,
+  "training_eligible": false,
+  "usable_count": 351,
+  "version": "howtocook-351-v1"
+}

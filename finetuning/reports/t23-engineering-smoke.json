@@ -1,0 +1,26 @@
+{
+  "chat_template_sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+  "generated_text": "好。",
+  "generated_token_ids": [
+    95887,
+    1710
+  ],
+  "missing_weight_keys": 0,
+  "model": "Qwen/Qwen3.5-0.8B",
+  "model_safetensors_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+  "no_training_or_paid_api": true,
+  "parameter_count": 752393024,
+  "peak_rss_kib": 5222416,
+  "profile_sha256": "5abcc9056ed2c8ba4323cece80a4b0d6d359700d61d8cb364cb53b7c750f6600",
+  "prompt_contains_empty_think_block": true,
+  "prompt_tokens": 17,
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "seconds": 27.846,
+  "status": "ENGINEERING_SMOKE_ONLY_NOT_GOLD_QUALITY",
+  "text_class": "Qwen3_5ForCausalLM",
+  "tokenizer_config_sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+  "torch": "2.5.1+cu124",
+  "transformers": "5.3.0",
+  "unexpected_weight_keys": 0,
+  "vision_component_loaded": false
+}

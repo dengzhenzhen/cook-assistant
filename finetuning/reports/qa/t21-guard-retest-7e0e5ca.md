@@ -1,0 +1,12 @@
+# T21 simulated canary guard fixed-version independent QA
+
+Fixed DEV commit `7e0e5ca03ef488158a0213456a6de961c4eaa388`, integrated in the independent QA checkout as `b35b196`. The three original strict GUARD counterexamples are ordinary assertions again; the correction QA-001/002 tests also remain ordinary assertions on the preceding fixed version. All traffic, target profiles, model responses and costs are synthetic.
+
+`PYTHONPATH=backend:finetuning/src /root/cook-assistant/.venv/bin/python -m pytest -q finetuning/tests/qa/test_t21_rollout_qa.py finetuning/tests/qa/test_t21_service_qa.py backend/tests/test_rollout_monitor.py backend/tests/test_rollout_service.py` → **36 passed, 0 xfail, exit 0**. QA-owned Ruff 0.14.5 → **passed**. One Starlette TestClient deprecation warning remains.
+
+- **T21-GUARD-QA-001 closed for the tested canary denominator.** One local validation failure plus nine control successes gives local automatic pass 0/1, even while the overall visible report is 10/11 from the prior shadow control and the nine canary controls. The guard rolls back and reports `candidate_gate.assigned_local=1` and `automatic_pass_rate_local=0`; control wins cannot mask candidate failure.
+- **T21-GUARD-QA-002 closed.** A local canary terminal without `end_to_end_ms` causes immediate rollback with `stop_reason=missing_latency` and `candidate_gate.latency_missing_local=1`, instead of treating the missing timing as a passing SLO observation.
+- **T21-GUARD-QA-003 closed.** After an over-limit local terminal causes atomic rollback, an identical retry returns the same normalized event without writing another row; a changed latency on the same request/arm is rejected as a different result. The terminal count remains one for that request.
+- Frozen simulation policy, nonfinite-target refusal, prior-release binding, old-schema refusal, cross-process shadow cancellation, two real JWT owners in the synthetic correction API, two valid saved edits and false field-label rejection remain passing.
+
+These checks establish a simulation controller only. `SIMULATED_FIXTURE` target hashes are self-authored and do not prove frozen T01 production thresholds or target hardware latency. There is no actual online candidate/control population, invoice, approved KB, human correction review or operational release switch. Real shadow/canary quality, SLO, spend and rollback remain **NOT RUN / BLOCKED**.

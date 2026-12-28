@@ -1,0 +1,26 @@
+{
+  "benchmark_version": "t18-cpu-1.1",
+  "scope": "engineering_only",
+  "server": "REPLACE_WITH_PINNED_LOCAL_LLAMA_SERVER",
+  "server_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "llama_cpp_source": "REPLACE_WITH_PINNED_LLAMA_CPP_CHECKOUT",
+  "llama_cpp_revision": "0000000000000000000000000000000000000000",
+  "model": "REPLACE_WITH_LOCAL_GGUF",
+  "model_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "workload": "REPLACE_WITH_VERSIONED_TEXT_ONLY_JSONL",
+  "profiles": [
+    {"threads": 4, "context_tokens": 4096, "max_output_tokens": 512}
+  ],
+  "trials_per_cell": 30,
+  "warmup_requests": 1,
+  "startup_timeout_seconds": 180,
+  "request_timeout_seconds": 120,
+  "max_total_attempts": 10000,
+  "concurrencies": [1, 2, 4],
+  "phases": ["cold", "warm"],
+  "budget_file": null,
+  "t17_export_dir": null,
+  "t17_selection_file": null,
+  "t17_quality_report": null,
+  "rag_report": null
+}

@@ -1,0 +1,34 @@
+{
+  "artifacts_path": "finetuning/data/t06/howtocook-58c1b9a-t06v7 (ignored local artifact)",
+  "clean_version": "t06-1.0",
+  "cluster_count": 60,
+  "files": {
+    "clean.jsonl": {
+      "count": 60,
+      "sha256": "9272fba631693b4c9e87498a9943d81f959154d4d066ef4db8733ec9f7679cb8"
+    },
+    "clusters.jsonl": {
+      "count": 60,
+      "sha256": "61ba3b4d00073c35430a9cf6a51eeeb62bdf646b57d40eaabaa9a541dfcf6b98"
+    },
+    "quarantine.jsonl": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "review_pairs.jsonl": {
+      "count": 100,
+      "sha256": "5121edb8b8db256416e317ae764133221676477b3fb9189911762ac9ed64e5d8"
+    }
+  },
+  "human_reviewed_pairs": 0,
+  "input_commit": "58c1b9af7900a9489c340bca39ef94a9a62314b1",
+  "input_dataset_sha256": "3eb2f3ac326a6501bd8adc173bb26277f446a466432e2038f24d5356041f2e34",
+  "quarantine_count": 0,
+  "snapshot_path": "finetuning/data/t06-snapshots/howtocook-58c1b9a-t06v7 (ignored local artifact)",
+  "source_count": 60,
+  "threshold": 0.88,
+  "threshold_human_calibrated": false,
+  "training_eligible": false,
+  "usable_count": 60,
+  "version": "howtocook-58c1b9a-t06v7"
+}

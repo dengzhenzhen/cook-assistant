@@ -1,0 +1,15 @@
+{
+  "environment": "finetuning/environment.json",
+  "model_dir": "finetuning/models/qwen3-0.6b",
+  "adapter_dir": "REPLACE_WITH_FULL_T15_PILOT_ADAPTER",
+  "pilot_manifest": "REPLACE_WITH_FULL_T15_PILOT_MANIFEST",
+  "final_matrix": "REPLACE_WITH_T16_FINAL_MATRIX",
+  "final_spec": "REPLACE_WITH_T16_FINAL_FOUR_ARM_INPUT_SPEC",
+  "final_assessment": "REPLACE_WITH_T16_FINAL_ASSESSMENT",
+  "validation_freeze": "REPLACE_WITH_T16_VALIDATION_FREEZE",
+  "selection": "REPLACE_WITH_HUMAN_EXPORT_SELECTION",
+  "gold_dir": "REPLACE_WITH_FROZEN_T10_GOLD",
+  "llama_cpp": "finetuning/cache/tools/llama-cpp-ad9d9e8f50e6ff9a6bfbbdd3aef6d74a8428cf4e",
+  "quantizer": "finetuning/cache/tools/llama-cpp-ad9d9e8f50e6ff9a6bfbbdd3aef6d74a8428cf4e/build-t17/bin/llama-quantize",
+  "license_file": "REPLACE_WITH_PINNED_STUDENT_LICENSE"
+}

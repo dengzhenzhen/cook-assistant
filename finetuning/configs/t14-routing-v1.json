@@ -1,0 +1,8 @@
+{
+  "routing_version": "t14-1.0",
+  "search_enabled": false,
+  "offline": true,
+  "max_references": 3,
+  "max_reference_chars": 1200,
+  "max_prompt_tokens": 4096
+}

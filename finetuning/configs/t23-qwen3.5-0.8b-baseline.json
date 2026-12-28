@@ -1,0 +1,11 @@
+{
+  "evaluation_version": "t12-1.0",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "temperature": 0.0,
+  "max_tokens": 2048,
+  "seed": 20261119,
+  "timeout_seconds": 120.0,
+  "endpoint": "http://127.0.0.1:8081/v1",
+  "input_policy": "request_only_base"
+}

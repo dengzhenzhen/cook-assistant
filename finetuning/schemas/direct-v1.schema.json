@@ -1,0 +1,508 @@
+{
+  "$defs": {
+    "Amount": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "unknown",
+          "enum": [
+            "exact",
+            "range",
+            "to_taste",
+            "unknown"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "upper": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upper"
+        },
+        "unit": {
+          "default": "",
+          "maxLength": 30,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "title": "Amount",
+      "type": "object"
+    },
+    "ContinuousGroup": {
+      "additionalProperties": false,
+      "description": "Ordered steps whose external prerequisites must precede the whole group.",
+      "properties": {
+        "task_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Task Ids",
+          "type": "array"
+        },
+        "max_gap_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Max Gap Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "task_ids"
+      ],
+      "title": "ContinuousGroup",
+      "type": "object"
+    },
+    "EvidenceSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "quote": {
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "quote"
+      ],
+      "title": "EvidenceSpan",
+      "type": "object"
+    },
+    "FieldClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/SourceState"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "estimate_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimate Reason"
+        }
+      },
+      "required": [
+        "path",
+        "state"
+      ],
+      "title": "FieldClaim",
+      "type": "object"
+    },
+    "Ingredient": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "quantity": {
+          "default": "",
+          "maxLength": 80,
+          "title": "Quantity",
+          "type": "string"
+        },
+        "unit": {
+          "default": "",
+          "maxLength": 30,
+          "title": "Unit",
+          "type": "string"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Amount"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "role": {
+          "default": "main",
+          "enum": [
+            "main",
+            "secondary",
+            "seasoning",
+            "liquid",
+            "other"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "scaling": {
+          "$ref": "#/$defs/ScalingRule"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Ingredient",
+      "type": "object"
+    },
+    "Recipe": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "recipe_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Recipe Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "servings": {
+          "default": 2,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Servings",
+          "type": "integer"
+        },
+        "ingredients": {
+          "items": {
+            "$ref": "#/$defs/Ingredient"
+          },
+          "maxItems": 100,
+          "title": "Ingredients",
+          "type": "array"
+        },
+        "tasks": {
+          "items": {
+            "$ref": "#/$defs/Task"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Tasks",
+          "type": "array"
+        },
+        "holds": {
+          "items": {
+            "$ref": "#/$defs/ResourceHold"
+          },
+          "maxItems": 100,
+          "title": "Holds",
+          "type": "array"
+        },
+        "continuous_groups": {
+          "items": {
+            "$ref": "#/$defs/ContinuousGroup"
+          },
+          "maxItems": 25,
+          "title": "Continuous Groups",
+          "type": "array"
+        },
+        "max_holding_seconds": {
+          "default": 300,
+          "maximum": 86400,
+          "minimum": 0,
+          "title": "Max Holding Seconds",
+          "type": "integer"
+        },
+        "favorite": {
+          "default": false,
+          "title": "Favorite",
+          "type": "boolean"
+        },
+        "confirmed": {
+          "default": true,
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "source_type": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "text",
+            "image",
+            "url"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "estimated_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Estimated Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "tasks"
+      ],
+      "title": "Recipe",
+      "type": "object"
+    },
+    "ResourceHold": {
+      "additionalProperties": false,
+      "description": "Acquire at start_task.start; release at end_task.end or meal time.",
+      "properties": {
+        "resource": {
+          "title": "Resource",
+          "type": "string"
+        },
+        "quantity": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "start_task": {
+          "title": "Start Task",
+          "type": "string"
+        },
+        "end_task": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Task"
+        }
+      },
+      "required": [
+        "resource",
+        "start_task"
+      ],
+      "title": "ResourceHold",
+      "type": "object"
+    },
+    "ScalingPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "ratio": {
+          "exclusiveMinimum": 0,
+          "maximum": 20,
+          "title": "Ratio",
+          "type": "number"
+        },
+        "factor": {
+          "maximum": 40,
+          "minimum": 0,
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ratio",
+        "factor"
+      ],
+      "title": "ScalingPoint",
+      "type": "object"
+    },
+    "ScalingRule": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "linear",
+            "power",
+            "affine",
+            "fixed",
+            "manual",
+            "piecewise"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "exponent": {
+          "default": 0.8,
+          "maximum": 2,
+          "minimum": 0.1,
+          "title": "Exponent",
+          "type": "number"
+        },
+        "fixed_fraction": {
+          "default": 0.3,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Fixed Fraction",
+          "type": "number"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/ScalingPoint"
+          },
+          "maxItems": 12,
+          "title": "Points",
+          "type": "array"
+        },
+        "note": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "title": "ScalingRule",
+      "type": "object"
+    },
+    "SourceState": {
+      "enum": [
+        "explicit",
+        "estimated",
+        "unknown",
+        "missing"
+      ],
+      "title": "SourceState",
+      "type": "string"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "recipe_id": {
+          "title": "Recipe Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "maxLength": 4000,
+          "title": "Notes",
+          "type": "string"
+        },
+        "duration_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Duration Seconds",
+          "type": "integer"
+        },
+        "dependencies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        },
+        "attention_type": {
+          "default": "active",
+          "enum": [
+            "active",
+            "passive",
+            "intermittent"
+          ],
+          "title": "Attention Type",
+          "type": "string"
+        },
+        "resources": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Resources",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "recipe_id",
+        "name",
+        "duration_seconds"
+      ],
+      "title": "Task",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "output_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Output Version",
+      "type": "string"
+    },
+    "recipe": {
+      "$ref": "#/$defs/Recipe"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/FieldClaim"
+      },
+      "title": "Claims",
+      "type": "array"
+    }
+  },
+  "required": [
+    "recipe",
+    "claims"
+  ],
+  "title": "DirectOutput",
+  "type": "object"
+}

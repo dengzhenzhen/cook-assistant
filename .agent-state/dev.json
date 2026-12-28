@@ -1,0 +1,10 @@
+{
+  "role": "DEV",
+  "branch": "main",
+  "worktree": "/tmp/recipe-distillation-t21-dev",
+  "current_task": "T21 自动止扩、回滚和纠错入口",
+  "status": "RUNNING",
+  "last_successful_commit": "58b7e43",
+  "agent": "/root/dev_teacher",
+  "commit_message_policy": "简述具体修改，必要时关联任务/Bug ID"
+}

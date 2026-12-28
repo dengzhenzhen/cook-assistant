@@ -1,0 +1,16 @@
+{
+  "pilot_version": "t15-pilot-1.0",
+  "seed": 20261120,
+  "rank": 16,
+  "learning_rate": 0.0001,
+  "epochs": 1,
+  "max_context_tokens": 4096,
+  "eval_steps": 50,
+  "early_stopping_patience": 2,
+  "train_microbatch_size": 1,
+  "eval_microbatch_size": 1,
+  "gradient_accumulation_steps": 8,
+  "max_runtime_seconds": 3600,
+  "max_gpu_memory_bytes": 16000000000,
+  "max_spend_usd": 1.0
+}

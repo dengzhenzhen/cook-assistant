@@ -1,0 +1,13 @@
+{
+  "pack_version": "t11-1.0",
+  "seed": 20261119,
+  "route_for_non_success": "layered",
+  "train_fraction": 0.8,
+  "validation_fraction": 0.1,
+  "test_fraction": 0.1,
+  "category_tolerance": 0.05,
+  "max_context_tokens": 4096,
+  "max_answer_tokens": 2048,
+  "min_train_samples": 2000,
+  "augment_trailing_newline": true
+}

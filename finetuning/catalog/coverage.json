@@ -1,0 +1,102 @@
+{
+  "catalog_version": "1.0",
+  "seed_count": 532,
+  "unique_normalized_names": 514,
+  "same_name_variant_groups": 16,
+  "fetched_source_count": 0,
+  "valid_recipe_sample_count": 0,
+  "method_counts": {
+    "boil": 73,
+    "cold_salad": 75,
+    "roast": 75,
+    "staple": 81,
+    "steam": 73,
+    "stew": 78,
+    "stir_fry": 77
+  },
+  "region_counts": {
+    "东北": 4,
+    "云南": 1,
+    "京菜": 2,
+    "印度": 1,
+    "家常": 12,
+    "山东": 3,
+    "川菜": 8,
+    "广西": 2,
+    "意大利": 1,
+    "新疆": 2,
+    "日本": 1,
+    "未限定": 475,
+    "法国": 1,
+    "泰国": 2,
+    "海南": 1,
+    "淮扬": 1,
+    "潮汕": 1,
+    "甘肃": 1,
+    "粤菜": 8,
+    "重庆": 2,
+    "陕西": 2,
+    "韩国": 1
+  },
+  "equipment_counts": {
+    "拌碗": 73,
+    "汤锅": 90,
+    "火锅": 5,
+    "炒锅": 109,
+    "炖锅": 76,
+    "烤炉": 3,
+    "烤箱": 68,
+    "烧烤炉": 4,
+    "电压力锅": 2,
+    "电饭煲": 22,
+    "砂锅": 5,
+    "空气炸锅": 1,
+    "蒸锅": 72,
+    "豆浆机": 2
+  },
+  "challenge_counts": {
+    "泡发": 12,
+    "浸泡": 4,
+    "腌制": 14,
+    "预热": 9,
+    "连续热锅": 11,
+    "备料依赖": 8,
+    "同名版本": 20
+  },
+  "challenge_seeds": {
+    "黄焖鸡": [
+      {
+        "seed_id": "749d42318568",
+        "variant": "炒锅版",
+        "method": "stir_fry"
+      },
+      {
+        "seed_id": "5cc52467bbac",
+        "variant": "砂锅版",
+        "method": "stew"
+      },
+      {
+        "seed_id": "0a9eb40795d6",
+        "variant": "压力锅版",
+        "method": "stew"
+      }
+    ],
+    "蒸米饭": [
+      {
+        "seed_id": "6759656a2ba3",
+        "variant": "蒸锅版",
+        "method": "steam"
+      },
+      {
+        "seed_id": "54d6d85c6c74",
+        "variant": "电饭煲版",
+        "method": "staple"
+      },
+      {
+        "seed_id": "312fb5564c78",
+        "variant": "电压力锅版",
+        "method": "staple"
+      }
+    ]
+  }
+}

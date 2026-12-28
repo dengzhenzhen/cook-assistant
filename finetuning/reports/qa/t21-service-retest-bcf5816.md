@@ -1,0 +1,10 @@
+# T21 service rollback/control independent retest
+
+Fixed DEV commit `bcf58160d0121d015dc83f5c3a8c1b54bae99988`, integrated in QA as `cd50a0d`. This follows `t21-service-initial-58b7e43.md`; both original SERVICE strict xfails are now ordinary assertions.
+
+`PYTHONPATH=backend:finetuning/src /root/cook-assistant/.venv/bin/python -m pytest -q finetuning/tests/qa/test_t21_rollout_qa.py finetuning/tests/qa/test_t21_service_qa.py backend/tests/test_rollout_monitor.py backend/tests/test_rollout_service.py` → **16 passed, 0 xfail, exit 0**. QA-owned Ruff 0.14.5 → **passed**. The Starlette TestClient deprecation warning remains.
+
+- **T21-SERVICE-QA-001 closed for the tested in-flight shadow path.** The visible fake control job completes while a fake local shadow call is sleeping. A separate CLI subprocess opens the same SQLite database and commits rollback. The receipt counts one cancelled shadow attempt; the worker observes the new generation, cancels and awaits the in-flight local coroutine within a bounded second, removes its task, and the database has exactly one shadow terminal event. New assignments remain refused after rollback. This tests cooperation of two processes sharing SQLite, not a real llama-server interruption or production route switch.
+- **T21-SERVICE-QA-002 closed.** `COOK_AI_PROVIDER=local` combined with a shadow rollout now fails during application startup before constructing the local candidate, so the candidate cannot serve as its own visible control. The positive simulated DeepSeek-control/fake-local-candidate API path still isolates draft visibility, caches same-phase repeats and changes assignment at canary transition.
+
+Only simulation is enabled: no configured paid cloud key is admitted, and model/cloud functions are fake. T01 automatic stop, user correction review, true paired traffic, target SLO, billable cost and operational rollback to an earlier provider remain **NOT RUN / BLOCKED**. A later release-identity fix is outside this fixed version.

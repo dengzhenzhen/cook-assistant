@@ -1,0 +1,12 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "revision": "DeepSeek-V4.1-Flash-1017 (provider declaration, 2026-11-18)",
+  "route": "layered",
+  "max_tokens": 2048,
+  "temperature": 0.0,
+  "timeout_seconds": 30.0,
+  "max_http_attempts": 2,
+  "max_repairs": 1,
+  "prompt_version": "t08-1.1"
+}

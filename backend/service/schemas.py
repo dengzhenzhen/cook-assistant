@@ -157,3 +157,4 @@ class ScaleRequest(Model):
 
 class TextImport(Model):
     text: str = Field(min_length=1, max_length=20000)
+    mode: Literal['extract_text', 'retrieve_by_name'] = 'extract_text'

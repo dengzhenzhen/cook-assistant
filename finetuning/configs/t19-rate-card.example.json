@@ -1,0 +1,14 @@
+{
+  "version": "t19-rate-card-1",
+  "currency": "USD",
+  "effective_date": "2026-11-17",
+  "teacher_provider": "deepseek",
+  "teacher_model": "deepseek-flash",
+  "rates": {
+    "search": {"usd": "0.00075", "unit": "call"},
+    "fetch": {"usd": "0.00075", "unit": "call"},
+    "teacher_input": {"usd": "0.30", "unit": "million_tokens"},
+    "teacher_output": {"usd": "1.20", "unit": "million_tokens"}
+  },
+  "note": "Historical example only; verify current rate card before live use."
+}

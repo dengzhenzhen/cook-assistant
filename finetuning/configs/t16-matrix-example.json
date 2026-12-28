@@ -1,0 +1,10 @@
+{
+  "version": "t16-ablation-1.0",
+  "stage": "validation",
+  "runs": {
+    "base": {"directory": "REPLACE_WITH_VALIDATION_BASE_RUN", "reviews": "REPLACE_WITH_EXTERNAL_AUDIT"},
+    "base_rag": {"directory": "REPLACE_WITH_VALIDATION_BASE_RAG_RUN", "reviews": "REPLACE_WITH_EXTERNAL_AUDIT"},
+    "finetuned": {"directory": "REPLACE_WITH_VALIDATION_FINETUNED_RUN", "reviews": "REPLACE_WITH_EXTERNAL_AUDIT"},
+    "finetuned_rag": {"directory": "REPLACE_WITH_VALIDATION_FINETUNED_RAG_RUN", "reviews": "REPLACE_WITH_EXTERNAL_AUDIT"}
+  }
+}

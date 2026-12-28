@@ -1,0 +1,8 @@
+{
+  "index_version": "t13-1.1",
+  "purpose": "experiment",
+  "max_snippet_chars": 500,
+  "max_context_chars": 1600,
+  "max_candidates": 3,
+  "near_duplicate_threshold": 0.88
+}

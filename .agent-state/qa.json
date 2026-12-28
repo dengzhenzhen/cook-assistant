@@ -1,0 +1,11 @@
+{
+  "role": "QA",
+  "branch": "distill/qa",
+  "worktree": "/root/cook-assistant/finetuning/artifacts/worktrees/qa",
+  "current_task": "固定 T21 服务接线独立验收",
+  "status": "RUNNING",
+  "last_successful_commit": "da67be6",
+  "agent": "/root/qa_teacher",
+  "commit_message_policy": "简述具体修改，必要时关联任务/Bug ID",
+  "tested_commit": "58b7e43"
+}

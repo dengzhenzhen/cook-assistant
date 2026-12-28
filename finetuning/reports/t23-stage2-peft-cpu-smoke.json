@@ -1,0 +1,54 @@
+{
+  "scope": "CPU_LOAD_PEFT_FORWARD_ONLY_NO_OPTIMIZER_NO_TRAINING",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "model_loader": "qwen35_text_transformers_5_3",
+  "model_files": {
+    "LICENSE": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+    "config.json": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+    "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+    "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    "model.safetensors-00001-of-00001.safetensors": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+    "model.safetensors.index.json": "d8a08838a613b025eb7952ed9db11696213e57e76a375661ef5c12f9dd5dcf4e"
+  },
+  "weight_counts": {
+    "text": 320,
+    "visual": 153,
+    "mtp": 15
+  },
+  "transformers": "5.3.0",
+  "peft": "0.18.0",
+  "trl": "0.27.0",
+  "load_seconds": 13.285,
+  "lora_targets": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj",
+    "in_proj_qkv",
+    "in_proj_z",
+    "in_proj_b",
+    "in_proj_a",
+    "out_proj"
+  ],
+  "trainable_parameters": 10822656,
+  "input_tokens": 30,
+  "answer_tokens_with_eos": 6,
+  "masked_tail_tokens": 1,
+  "loss": 1.492264747619629,
+  "logits_shape": [
+    1,
+    30,
+    248320
+  ],
+  "peak_rss_kib": 3824148,
+  "unverified": [
+    "real optimizer steps",
+    "GPU memory and throughput",
+    "adapter save/reload",
+    "Gold quality",
+    "training resume"
+  ]
+}

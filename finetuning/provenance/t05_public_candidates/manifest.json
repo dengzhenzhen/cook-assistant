@@ -1,0 +1,567 @@
+{
+  "provider": "github_connector",
+  "repository": "Anduin2017/HowToCook",
+  "commit": "58c1b9af7900a9489c340bca39ef94a9a62314b1",
+  "license": "Unlicense (upstream declaration)",
+  "license_url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+  "license_sha256": "6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e",
+  "records": 60,
+  "categories": {
+    "aquatic": 8,
+    "breakfast": 8,
+    "meat_dish": 9,
+    "semi-finished": 8,
+    "soup": 8,
+    "staple": 11,
+    "vegetable_dish": 8
+  },
+  "deepseek_calls": 0,
+  "human_reviewed": false,
+  "training_eligible": false,
+  "gold": false,
+  "dataset_sha256": "3eb2f3ac326a6501bd8adc173bb26277f446a466432e2038f24d5356041f2e34",
+  "dataset_path": "finetuning/data/public-candidates/sources.jsonl (ignored local artifact)",
+  "original_git_blob_checks": "60/60 exact UTF-8 Git blob SHA-1 matches",
+  "sources": [
+    {
+      "source_id": "howtocook-cc1fcc072033aa4b6920919b47ac9b68ed254775",
+      "family_id": "howtocook-cc1fcc072033aa4b6920919b47ac9b68ed254775",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E5%92%96%E5%96%B1%E7%82%92%E8%9F%B9.md",
+      "fetched_at": "2026-11-18T06:17:57.912Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "6232e6eadea7e0186e05d621bee159a652afcb3a475d57b1ed1e57d3a147341b",
+      "git_blob_sha1": "cc1fcc072033aa4b6920919b47ac9b68ed254775"
+    },
+    {
+      "source_id": "howtocook-200c3800de02633b617135481c841fe5ea6f1e9a",
+      "family_id": "howtocook-200c3800de02633b617135481c841fe5ea6f1e9a",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/breakfast/%E5%90%90%E5%8F%B8%E6%9E%9C%E9%85%B1.md",
+      "fetched_at": "2026-11-18T06:17:57.929Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "126205729748a8c6ca005cb973eb35716827d1565a97f941cb187de6ab17788a",
+      "git_blob_sha1": "200c3800de02633b617135481c841fe5ea6f1e9a"
+    },
+    {
+      "source_id": "howtocook-307b87f105f8e3f1fb1db3952cfbd25cc569944f",
+      "family_id": "howtocook-307b87f105f8e3f1fb1db3952cfbd25cc569944f",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E4%B9%A1%E6%9D%91%E5%95%A4%E9%85%92%E9%B8%AD.md",
+      "fetched_at": "2026-11-18T06:17:57.929Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "44a1dfea1b3ccdcd169c5f3364cb45f81f53385e9983fa2386bf59ab23b2cddd",
+      "git_blob_sha1": "307b87f105f8e3f1fb1db3952cfbd25cc569944f"
+    },
+    {
+      "source_id": "howtocook-62974b1c331c086d13524cadb6384c8a8f251749",
+      "family_id": "howtocook-62974b1c331c086d13524cadb6384c8a8f251749",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/semi-finished/%E5%87%89%E7%9A%AE.md",
+      "fetched_at": "2026-11-18T06:17:57.929Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "7e827ab9f8746d90dc366802532e1930d9bb1ed0877f2d6609a5f665e3dddc1c",
+      "git_blob_sha1": "62974b1c331c086d13524cadb6384c8a8f251749"
+    },
+    {
+      "source_id": "howtocook-aea4d80ccd64320590d872c0aecf79d9fe9af689",
+      "family_id": "howtocook-aea4d80ccd64320590d872c0aecf79d9fe9af689",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/soup/%E5%8B%BE%E8%8A%A1%E9%A6%99%E8%8F%87%E6%B1%A4/%E5%8B%BE%E8%8A%A1%E9%A6%99%E8%8F%87%E6%B1%A4.md",
+      "fetched_at": "2026-11-18T06:17:57.929Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "b4358b1495e95703a0b5d9ded54ef7ec765e5e90931ad56179a149ed0f900fd1",
+      "git_blob_sha1": "aea4d80ccd64320590d872c0aecf79d9fe9af689"
+    },
+    {
+      "source_id": "howtocook-ad83b8c7bfb895094dc7c3afaf514774735ab052",
+      "family_id": "howtocook-ad83b8c7bfb895094dc7c3afaf514774735ab052",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E4%B8%AD%E5%BC%8F%E9%A6%85%E9%A5%BC/%E4%B8%AD%E5%BC%8F%E9%A6%85%E9%A5%BC.md",
+      "fetched_at": "2026-11-18T06:20:30.280Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "938e755f1d1462e9f2469c93a87e3caafd12ebc488e5596f7ee9bf53ff38626c",
+      "git_blob_sha1": "ad83b8c7bfb895094dc7c3afaf514774735ab052"
+    },
+    {
+      "source_id": "howtocook-0fc840dc4c02fd39c21ef307e63b9d8078dff57e",
+      "family_id": "howtocook-0fc840dc4c02fd39c21ef307e63b9d8078dff57e",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E4%B8%8A%E6%B1%A4%E5%A8%83%E5%A8%83%E8%8F%9C/%E4%B8%8A%E6%B1%A4%E5%A8%83%E5%A8%83%E8%8F%9C.md",
+      "fetched_at": "2026-11-18T06:20:30.280Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "3f78058f94d453648d94822db0384aafcb2b24736d8d6f4d60189fc6b21643db",
+      "git_blob_sha1": "0fc840dc4c02fd39c21ef307e63b9d8078dff57e"
+    },
+    {
+      "source_id": "howtocook-acca9edb60bdc81d8ff73aaaeb33e992c9d9ff9e",
+      "family_id": "howtocook-acca9edb60bdc81d8ff73aaaeb33e992c9d9ff9e",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E5%93%8D%E6%B2%B9%E9%B3%9D%E4%B8%9D.md",
+      "fetched_at": "2026-11-18T06:20:30.280Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "1840148a5258eb52586dd9acb089ecaacd1b712b4e6de19313cb0bd843dfd59b",
+      "git_blob_sha1": "acca9edb60bdc81d8ff73aaaeb33e992c9d9ff9e"
+    },
+    {
+      "source_id": "howtocook-5776eebdbf2eff5964f727e1966ef10865de7f23",
+      "family_id": "howtocook-5776eebdbf2eff5964f727e1966ef10865de7f23",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/breakfast/%E5%A4%AA%E9%98%B3%E8%9B%8B.md",
+      "fetched_at": "2026-11-18T06:20:30.280Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "a6974fd35f7ac1b37657b7dd0c3809ec11b7151cdf02e9a8f8d7e3eca8157bb8",
+      "git_blob_sha1": "5776eebdbf2eff5964f727e1966ef10865de7f23"
+    },
+    {
+      "source_id": "howtocook-e55c4fa1addce52cac0a74702e192a6d9422ea3a",
+      "family_id": "howtocook-e55c4fa1addce52cac0a74702e192a6d9422ea3a",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E5%86%9C%E5%AE%B6%E4%B8%80%E7%A2%97%E9%A6%99/%E5%86%9C%E5%AE%B6%E4%B8%80%E7%A2%97%E9%A6%99.md",
+      "fetched_at": "2026-11-18T06:20:30.280Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "7dddee256e59a120fc0c17e0401f0e911a3ef3f27e55dbd6bcf88bf674561ef9",
+      "git_blob_sha1": "e55c4fa1addce52cac0a74702e192a6d9422ea3a"
+    },
+    {
+      "source_id": "howtocook-3e96e465f03c75269acd676aa000f7cb3f29d10c",
+      "family_id": "howtocook-3e96e465f03c75269acd676aa000f7cb3f29d10c",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/semi-finished/%E5%8D%8A%E6%88%90%E5%93%81%E6%84%8F%E9%9D%A2.md",
+      "fetched_at": "2026-11-18T06:20:32.592Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "827817152be51118aaae6accc417015cbd37575877e5957a2b8145af8acbca93",
+      "git_blob_sha1": "3e96e465f03c75269acd676aa000f7cb3f29d10c"
+    },
+    {
+      "source_id": "howtocook-2599b54e2f74d063112a14797c9460eabc1b9043",
+      "family_id": "howtocook-2599b54e2f74d063112a14797c9460eabc1b9043",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/soup/%E5%A5%B6%E6%B2%B9%E8%98%91%E8%8F%87%E6%B1%A4.md",
+      "fetched_at": "2026-11-18T06:20:32.592Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "f8196d66afeca699f6fb9fd33f348138c988f63fb905453832d0473040643d3c",
+      "git_blob_sha1": "2599b54e2f74d063112a14797c9460eabc1b9043"
+    },
+    {
+      "source_id": "howtocook-bf33beb11fca547ace97492247459f772ebd9cea",
+      "family_id": "howtocook-bf33beb11fca547ace97492247459f772ebd9cea",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E5%87%89%E7%B2%89/%E5%87%89%E7%B2%89.md",
+      "fetched_at": "2026-11-18T06:20:32.592Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "a178b27f6d5c91627a45d7a5fed0a50589d021a542c146dcc86bdf4a84ddafdf",
+      "git_blob_sha1": "bf33beb11fca547ace97492247459f772ebd9cea"
+    },
+    {
+      "source_id": "howtocook-6ed9095b7bbc66f66b4711e0aa0e7c0324774fbc",
+      "family_id": "howtocook-6ed9095b7bbc66f66b4711e0aa0e7c0324774fbc",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E4%B9%BE%E9%9A%86%E7%99%BD%E8%8F%9C/%E4%B9%BE%E9%9A%86%E7%99%BD%E8%8F%9C.md",
+      "fetched_at": "2026-11-18T06:20:32.592Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "cf405213577cf486172da00fd8c157b2a49aa8847574ec753c4d92284cf81783",
+      "git_blob_sha1": "6ed9095b7bbc66f66b4711e0aa0e7c0324774fbc"
+    },
+    {
+      "source_id": "howtocook-b982dde225c7be380acf80601cf8b2bb4f637b65",
+      "family_id": "howtocook-b982dde225c7be380acf80601cf8b2bb4f637b65",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E5%B0%8F%E9%BE%99%E8%99%BE/%E5%B0%8F%E9%BE%99%E8%99%BE.md",
+      "fetched_at": "2026-11-18T06:20:32.592Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "7ca726dce299f6d522ce22831bfbe59e98cf5f9f7036e8e936bdab764af0e67e",
+      "git_blob_sha1": "b982dde225c7be380acf80601cf8b2bb4f637b65"
+    },
+    {
+      "source_id": "howtocook-1c38efef70cee4d8e61f0e66471f37882f87ac4e",
+      "family_id": "howtocook-1c38efef70cee4d8e61f0e66471f37882f87ac4e",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/breakfast/%E5%AE%8C%E7%BE%8E%E6%B0%B4%E7%85%AE%E8%9B%8B.md",
+      "fetched_at": "2026-11-18T06:20:34.585Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "689cd1b9ee39a857be1f3bfe7ff7feea88214e9bc4eb73e7d5ca05f32f97c885",
+      "git_blob_sha1": "1c38efef70cee4d8e61f0e66471f37882f87ac4e"
+    },
+    {
+      "source_id": "howtocook-a1587d1cb65d60013ff98ac92cf69fa47666b115",
+      "family_id": "howtocook-a1587d1cb65d60013ff98ac92cf69fa47666b115",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E5%86%AC%E7%93%9C%E6%A1%91%E6%8B%BF%E9%B8%A1.md",
+      "fetched_at": "2026-11-18T06:20:34.585Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "2f4db5aa65f051d789cafe73e2b067de4e615074469677a9651777ebb4321e5d",
+      "git_blob_sha1": "a1587d1cb65d60013ff98ac92cf69fa47666b115"
+    },
+    {
+      "source_id": "howtocook-5e5b0e0ed181326576dd3f1af9ff192b8f52d68a",
+      "family_id": "howtocook-5e5b0e0ed181326576dd3f1af9ff192b8f52d68a",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/semi-finished/%E6%87%92%E4%BA%BA%E8%9B%8B%E6%8C%9E/%E6%87%92%E4%BA%BA%E8%9B%8B%E6%8C%9E.md",
+      "fetched_at": "2026-11-18T06:20:34.585Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "0c3ba0ff42c7d658dc010e3cb3bb5a17be6b542ca3c11ed72f80df70b8545faf",
+      "git_blob_sha1": "5e5b0e0ed181326576dd3f1af9ff192b8f52d68a"
+    },
+    {
+      "source_id": "howtocook-47f06d2eb3e9e5455ba2952ad5a21fe601070347",
+      "family_id": "howtocook-47f06d2eb3e9e5455ba2952ad5a21fe601070347",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/soup/%E5%B0%8F%E7%B1%B3%E7%B2%A5.md",
+      "fetched_at": "2026-11-18T06:20:34.585Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "de965ceae0095c73045666f1b126a1eb61dc4806f8be492cea9dfbc7ce26e27d",
+      "git_blob_sha1": "47f06d2eb3e9e5455ba2952ad5a21fe601070347"
+    },
+    {
+      "source_id": "howtocook-b8ef970a4cb7a32cb4edff5bd3895c641ebcd4f7",
+      "family_id": "howtocook-b8ef970a4cb7a32cb4edff5bd3895c641ebcd4f7",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E5%88%A9%E6%8F%90%E5%B7%A7%E5%8D%A1.md",
+      "fetched_at": "2026-11-18T06:20:34.585Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "6ee6f6cc5954c6691445ea5119d5429f5526fdf441fdf53abcd1c38174b565c6",
+      "git_blob_sha1": "b8ef970a4cb7a32cb4edff5bd3895c641ebcd4f7"
+    },
+    {
+      "source_id": "howtocook-db140ded46e338fa433c8bc1a64f3f25cb3fd753",
+      "family_id": "howtocook-db140ded46e338fa433c8bc1a64f3f25cb3fd753",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E5%87%89%E6%8B%8C%E6%9C%A8%E8%80%B3/%E5%87%89%E6%8B%8C%E6%9C%A8%E8%80%B3.md",
+      "fetched_at": "2026-11-18T06:20:36.038Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "1fb8a605ac51d7ff2f64d3d4451731b13396fb0d2aad9444e3aeae6f329d9735",
+      "git_blob_sha1": "db140ded46e338fa433c8bc1a64f3f25cb3fd753"
+    },
+    {
+      "source_id": "howtocook-ea32ad88303e36677d940640c73334d148046828",
+      "family_id": "howtocook-ea32ad88303e36677d940640c73334d148046828",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E5%B9%B2%E7%85%8E%E9%98%BF%E6%A0%B9%E5%BB%B7%E7%BA%A2%E8%99%BE/%E5%B9%B2%E7%85%8E%E9%98%BF%E6%A0%B9%E5%BB%B7%E7%BA%A2%E8%99%BE.md",
+      "fetched_at": "2026-11-18T06:20:36.038Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "c60def01e423f49c3f242031b1b1d389e0bf69cb38cdb2b6dd59b350768ab30b",
+      "git_blob_sha1": "ea32ad88303e36677d940640c73334d148046828"
+    },
+    {
+      "source_id": "howtocook-7420231dc3bcdfb352f42a8425cad9becc1b99ad",
+      "family_id": "howtocook-7420231dc3bcdfb352f42a8425cad9becc1b99ad",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/breakfast/%E5%BE%AE%E6%B3%A2%E7%82%89%E8%8D%B7%E5%8C%85%E8%9B%8B.md",
+      "fetched_at": "2026-11-18T06:20:36.038Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "afc063198f44fa4d358c18a8177634b1b4da30f791910c82386acee1678a543b",
+      "git_blob_sha1": "7420231dc3bcdfb352f42a8425cad9becc1b99ad"
+    },
+    {
+      "source_id": "howtocook-c37712087ad6cd79b853e29b3d4602abf14af2ca",
+      "family_id": "howtocook-c37712087ad6cd79b853e29b3d4602abf14af2ca",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E5%86%AC%E7%93%9C%E9%85%BF%E8%82%89/%E5%86%AC%E7%93%9C%E9%85%BF%E8%82%89.md",
+      "fetched_at": "2026-11-18T06:20:36.038Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "61f0517945af526e56e08402cb75ea5962615b92a64ffdb6e7b816efd95cc7ec",
+      "git_blob_sha1": "c37712087ad6cd79b853e29b3d4602abf14af2ca"
+    },
+    {
+      "source_id": "howtocook-011f4544179c1aa755c8a9fb474912f2cf49b18c",
+      "family_id": "howtocook-011f4544179c1aa755c8a9fb474912f2cf49b18c",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/semi-finished/%E7%82%B8%E8%96%AF%E6%9D%A1/%E7%82%B8%E8%96%AF%E6%9D%A1.md",
+      "fetched_at": "2026-11-18T06:20:36.038Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "e1728965b37e2fc9e5aea07b3893a63717aa3aa6e6150b190716d0d206557fa1",
+      "git_blob_sha1": "011f4544179c1aa755c8a9fb474912f2cf49b18c"
+    },
+    {
+      "source_id": "howtocook-87fbd6fb79eb5644b00fbb103d40359fff02559c",
+      "family_id": "howtocook-87fbd6fb79eb5644b00fbb103d40359fff02559c",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/soup/%E5%B1%B1%E8%8D%AF%E5%8D%97%E7%93%9C%E7%82%96%E9%B8%A1%E6%B1%A4.md",
+      "fetched_at": "2026-11-18T06:20:38.017Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "301fc76b507ef7ee811a003896045afa0c6c107988f44c063d85a227e603a011",
+      "git_blob_sha1": "87fbd6fb79eb5644b00fbb103d40359fff02559c"
+    },
+    {
+      "source_id": "howtocook-b480c5dedbd7d5d30c5069cd7ffc506c2f0474f4",
+      "family_id": "howtocook-b480c5dedbd7d5d30c5069cd7ffc506c2f0474f4",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E5%8D%B0%E5%BA%A6%E7%83%A4%E9%A5%BC.md",
+      "fetched_at": "2026-11-18T06:20:38.017Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "e6b6b426cadd32e560fd5549c85152bd0e73fe722bf1a17e563dacf4e560d9ad",
+      "git_blob_sha1": "b480c5dedbd7d5d30c5069cd7ffc506c2f0474f4"
+    },
+    {
+      "source_id": "howtocook-0bc4b13c341a9eb6b8ddaa21528ea868401041b0",
+      "family_id": "howtocook-0bc4b13c341a9eb6b8ddaa21528ea868401041b0",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E5%87%89%E6%8B%8C%E6%B2%B9%E9%BA%A6%E8%8F%9C.md",
+      "fetched_at": "2026-11-18T06:20:38.017Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "3a31ea73324f7656ffa025d0963c117946e570a846f2d4c12b51782f4294f9b0",
+      "git_blob_sha1": "0bc4b13c341a9eb6b8ddaa21528ea868401041b0"
+    },
+    {
+      "source_id": "howtocook-6a9a48bbd49a4664dc75746f77465ee917e35b53",
+      "family_id": "howtocook-6a9a48bbd49a4664dc75746f77465ee917e35b53",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E5%BE%AE%E6%B3%A2%E8%91%B1%E5%A7%9C%E9%BB%91%E9%B3%95%E9%B1%BC.md",
+      "fetched_at": "2026-11-18T06:20:38.017Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "a93c5ee3fde811daa57f8de7806d2d54fb4ccddb733f81656cec6168f5cc27a3",
+      "git_blob_sha1": "6a9a48bbd49a4664dc75746f77465ee917e35b53"
+    },
+    {
+      "source_id": "howtocook-d7d6e5449be7410e24461fa775d76b928fe48947",
+      "family_id": "howtocook-d7d6e5449be7410e24461fa775d76b928fe48947",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/breakfast/%E5%BE%AE%E6%B3%A2%E7%82%89%E8%92%B8%E8%9B%8B.md",
+      "fetched_at": "2026-11-18T06:20:38.017Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "4cccb3ab1c3fa44a047804fcd826f3020d689ad7ca3a877646d49fa5c10c8b1b",
+      "git_blob_sha1": "d7d6e5449be7410e24461fa775d76b928fe48947"
+    },
+    {
+      "source_id": "howtocook-7f2c429a65729e1fa55aae316feca8f754f5dee1",
+      "family_id": "howtocook-7f2c429a65729e1fa55aae316feca8f754f5dee1",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E5%86%B7%E5%90%83%E5%85%94.md",
+      "fetched_at": "2026-11-18T06:20:40.099Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "e5c3e1a45ab9746d21ce8da698c78201ff416e6b5edd870d153a2bc1fa6977bf",
+      "git_blob_sha1": "7f2c429a65729e1fa55aae316feca8f754f5dee1"
+    },
+    {
+      "source_id": "howtocook-e18171098915e0f103750b5e3aa6257ff620da78",
+      "family_id": "howtocook-e18171098915e0f103750b5e3aa6257ff620da78",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/semi-finished/%E7%89%9B%E6%B2%B9%E7%81%AB%E9%94%85%E5%BA%95%E6%96%99.md",
+      "fetched_at": "2026-11-18T06:20:40.099Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "778ba058eb951f1017015db302698a8bfcf76c83b47bad089bd2d88b2883e942",
+      "git_blob_sha1": "e18171098915e0f103750b5e3aa6257ff620da78"
+    },
+    {
+      "source_id": "howtocook-7c7283231a31a2fd7d68463c53df056b382f4234",
+      "family_id": "howtocook-7c7283231a31a2fd7d68463c53df056b382f4234",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/soup/%E6%8E%92%E9%AA%A8%E5%B1%B1%E8%8D%AF%E7%8E%89%E7%B1%B3%E6%B1%A4/%E6%8E%92%E9%AA%A8%E5%B1%B1%E8%8D%AF%E7%8E%89%E7%B1%B3%E6%B1%A4.md",
+      "fetched_at": "2026-11-18T06:20:40.099Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "b9c8dcab784b83bd2f8fa767c78b17a81374a8d211e6085243de9b7edbcb8781",
+      "git_blob_sha1": "7c7283231a31a2fd7d68463c53df056b382f4234"
+    },
+    {
+      "source_id": "howtocook-795c7fa6f5c66a8e2f0f4e1cc2e9771d7ecb8a9c",
+      "family_id": "howtocook-795c7fa6f5c66a8e2f0f4e1cc2e9771d7ecb8a9c",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E5%8D%B0%E5%BA%A6%E7%84%96%E9%A5%AD.md",
+      "fetched_at": "2026-11-18T06:20:40.099Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "8752f21de4ae30652923b5dfda403588aa93237b0c21e941bcae4f1405a8ba8c",
+      "git_blob_sha1": "795c7fa6f5c66a8e2f0f4e1cc2e9771d7ecb8a9c"
+    },
+    {
+      "source_id": "howtocook-238f179e31d1880ac43ece4d7349c2c11ae04693",
+      "family_id": "howtocook-238f179e31d1880ac43ece4d7349c2c11ae04693",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E5%87%89%E6%8B%8C%E8%8E%B4%E7%AC%8B/%E5%87%89%E6%8B%8C%E8%8E%B4%E7%AC%8B.md",
+      "fetched_at": "2026-11-18T06:20:40.099Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "3ac67ce68b0837211daf0d62671806453aa5670e254ed53c19ac22d8f531acb7",
+      "git_blob_sha1": "238f179e31d1880ac43ece4d7349c2c11ae04693"
+    },
+    {
+      "source_id": "howtocook-497b3c521b0d0a9db7e09962f49198a000632028",
+      "family_id": "howtocook-497b3c521b0d0a9db7e09962f49198a000632028",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E6%B0%B4%E7%85%AE%E9%B1%BC.md",
+      "fetched_at": "2026-11-18T06:20:41.965Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "6754a8f87ccf6af5e3fa31ef902362b407929f96497307e3456b24a1a835f6a0",
+      "git_blob_sha1": "497b3c521b0d0a9db7e09962f49198a000632028"
+    },
+    {
+      "source_id": "howtocook-a42ea50aa38f04eb1d18a1c7e768aa4b705cd5b7",
+      "family_id": "howtocook-a42ea50aa38f04eb1d18a1c7e768aa4b705cd5b7",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/breakfast/%E5%BE%AE%E6%B3%A2%E7%82%89%E8%9B%8B%E7%B3%95.md",
+      "fetched_at": "2026-11-18T06:20:41.965Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "7484296b690dd4cb2f9756617035a6099185d8a56462e69ad13840bdfcdd11f2",
+      "git_blob_sha1": "a42ea50aa38f04eb1d18a1c7e768aa4b705cd5b7"
+    },
+    {
+      "source_id": "howtocook-733d08d9fe538d185d87446ffddb57c650a1e913",
+      "family_id": "howtocook-733d08d9fe538d185d87446ffddb57c650a1e913",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E5%87%89%E6%8B%8C%E9%B8%A1%E4%B8%9D/%E5%87%89%E6%8B%8C%E9%B8%A1%E4%B8%9D.md",
+      "fetched_at": "2026-11-18T06:20:41.965Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "9e61031ea3b77c4686b05fb40bf54f50928c9ff807acd81d9a1dcdf3b1345c18",
+      "git_blob_sha1": "733d08d9fe538d185d87446ffddb57c650a1e913"
+    },
+    {
+      "source_id": "howtocook-2412138770beb4477164f6e74f0ba54cca7f08e4",
+      "family_id": "howtocook-2412138770beb4477164f6e74f0ba54cca7f08e4",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/semi-finished/%E7%A9%BA%E6%B0%94%E7%82%B8%E9%94%85%E7%BE%8A%E6%8E%92/%E7%A9%BA%E6%B0%94%E7%82%B8%E9%94%85%E7%BE%8A%E6%8E%92.md",
+      "fetched_at": "2026-11-18T06:20:41.965Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "dc8365912d92284efd27bfb96609b7629fa5d5ca46d9d5e449a1b95618b349f1",
+      "git_blob_sha1": "2412138770beb4477164f6e74f0ba54cca7f08e4"
+    },
+    {
+      "source_id": "howtocook-d05287238a0835abaf5610b603743a5c76c8b923",
+      "family_id": "howtocook-d05287238a0835abaf5610b603743a5c76c8b923",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/soup/%E6%8E%92%E9%AA%A8%E8%8B%A6%E7%93%9C%E6%B1%A4/%E6%8E%92%E9%AA%A8%E8%8B%A6%E7%93%9C%E6%B1%A4.md",
+      "fetched_at": "2026-11-18T06:20:41.965Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "36d75f3cbd182307c485074117fabbfccf2235aabc27f6a573d50036ab6eb29a",
+      "git_blob_sha1": "d05287238a0835abaf5610b603743a5c76c8b923"
+    },
+    {
+      "source_id": "howtocook-cdad43de95664a045bb2ac2ab0b7cfcaedd9fcee",
+      "family_id": "howtocook-cdad43de95664a045bb2ac2ab0b7cfcaedd9fcee",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E5%8F%AF%E4%B9%90%E7%82%92%E9%A5%AD.md",
+      "fetched_at": "2026-11-18T06:20:43.471Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "87d892fa9eaed3e9ec7e02b3b74127d924886ce493ef6286eec777a5ed5b1165",
+      "git_blob_sha1": "cdad43de95664a045bb2ac2ab0b7cfcaedd9fcee"
+    },
+    {
+      "source_id": "howtocook-fcc6d5a55244c21e4bc54bca18f55c8a079d57db",
+      "family_id": "howtocook-fcc6d5a55244c21e4bc54bca18f55c8a079d57db",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E5%87%89%E6%8B%8C%E8%B1%86%E8%85%90.md",
+      "fetched_at": "2026-11-18T06:20:43.471Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "82f49ea08a9ea1c7fe51f8175af142ebc3aae480b745244b15302252ecf1688c",
+      "git_blob_sha1": "fcc6d5a55244c21e4bc54bca18f55c8a079d57db"
+    },
+    {
+      "source_id": "howtocook-feae7a30d591fdfeb063e9ea917ea6fc1e7cca9a",
+      "family_id": "howtocook-feae7a30d591fdfeb063e9ea917ea6fc1e7cca9a",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E6%B2%B9%E7%84%96%E5%A4%A7%E8%99%BE/%E6%B2%B9%E7%84%96%E5%A4%A7%E8%99%BE.md",
+      "fetched_at": "2026-11-18T06:20:43.471Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "f7d0a6c69cdd4253e3db8816a2d8bacf61fd75bf0ac7c256f4acd2ce42f29c39",
+      "git_blob_sha1": "feae7a30d591fdfeb063e9ea917ea6fc1e7cca9a"
+    },
+    {
+      "source_id": "howtocook-09b0314278878e71b8d2226bad882202f54b04b4",
+      "family_id": "howtocook-09b0314278878e71b8d2226bad882202f54b04b4",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/breakfast/%E6%84%8F%E5%BC%8F%E9%A6%99%E8%82%A0%E5%8C%97%E9%9D%9E%E8%9B%8B.md",
+      "fetched_at": "2026-11-18T06:20:43.471Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "03b6ee6fe726e51f36220bc3bd1fc46dacc1b2582fe2c3cb0d50260d1d3a8808",
+      "git_blob_sha1": "09b0314278878e71b8d2226bad882202f54b04b4"
+    },
+    {
+      "source_id": "howtocook-0633372c29632cc4dbc906719e74e6ce605e313d",
+      "family_id": "howtocook-0633372c29632cc4dbc906719e74e6ce605e313d",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E5%8D%A4%E8%8F%9C/%E5%8D%A4%E8%8F%9C.md",
+      "fetched_at": "2026-11-18T06:20:43.471Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "50b095da9732d02e30905b349b8f9d0b21b7abd3f856f218c7b7e9c86f7cd39f",
+      "git_blob_sha1": "0633372c29632cc4dbc906719e74e6ce605e313d"
+    },
+    {
+      "source_id": "howtocook-a971fb0fb3fc60c82a84baeedf014fbe178bea07",
+      "family_id": "howtocook-a971fb0fb3fc60c82a84baeedf014fbe178bea07",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/semi-finished/%E7%A9%BA%E6%B0%94%E7%82%B8%E9%94%85%E9%B8%A1%E7%BF%85%E4%B8%AD/%E7%A9%BA%E6%B0%94%E7%82%B8%E9%94%85%E9%B8%A1%E7%BF%85%E4%B8%AD.md",
+      "fetched_at": "2026-11-18T06:20:44.468Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "7014e67fb1cae7fe75006b6f403e7b4a7fd7bcbd895f2ae260e09b5d0a7a4d66",
+      "git_blob_sha1": "a971fb0fb3fc60c82a84baeedf014fbe178bea07"
+    },
+    {
+      "source_id": "howtocook-6db1be8816aaa576d3785d67c2e498f9d983bdcf",
+      "family_id": "howtocook-6db1be8816aaa576d3785d67c2e498f9d983bdcf",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/soup/%E6%98%82%E5%88%BA%E9%B1%BC%E8%B1%86%E8%85%90%E6%B1%A4/%E6%98%82%E5%88%BA%E9%B1%BC%E8%B1%86%E8%85%90%E6%B1%A4.md",
+      "fetched_at": "2026-11-18T06:20:44.468Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "7110103995849df347fa9103e1e648e3309780c6a809a438fa153e0a03815918",
+      "git_blob_sha1": "6db1be8816aaa576d3785d67c2e498f9d983bdcf"
+    },
+    {
+      "source_id": "howtocook-19c097b89606e4574d3dca4061a140285b107287",
+      "family_id": "howtocook-19c097b89606e4574d3dca4061a140285b107287",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E5%92%B8%E8%82%89%E8%8F%9C%E9%A5%AD.md",
+      "fetched_at": "2026-11-18T06:20:44.468Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "90dd704c5316f68b7769e0a6840f40d3d520545e8f2dcc703d13fe7b8b06926a",
+      "git_blob_sha1": "19c097b89606e4574d3dca4061a140285b107287"
+    },
+    {
+      "source_id": "howtocook-193b4d2d6426e63f04542c5efea6d8051a064d2d",
+      "family_id": "howtocook-193b4d2d6426e63f04542c5efea6d8051a064d2d",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E5%87%89%E6%8B%8C%E9%87%91%E9%92%88%E8%8F%87.md",
+      "fetched_at": "2026-11-18T06:20:44.468Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "3ffc9ae8bf9ffe5bb388fa98dd763a8a250f96042d04e05a5d4c2c1f6a04211f",
+      "git_blob_sha1": "193b4d2d6426e63f04542c5efea6d8051a064d2d"
+    },
+    {
+      "source_id": "howtocook-081f96f48684be161f6619214b97675040085228",
+      "family_id": "howtocook-081f96f48684be161f6619214b97675040085228",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E6%B7%B7%E5%90%88%E7%83%A4%E9%B1%BC/%E7%83%A4%E9%B1%BC.md",
+      "fetched_at": "2026-11-18T06:20:44.468Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "5cb20d1ec1869fee18ab7b498ffc106560fb240c4e777c87c3788d1d42df1dca",
+      "git_blob_sha1": "081f96f48684be161f6619214b97675040085228"
+    },
+    {
+      "source_id": "howtocook-9a66fe5f6d060af87e3f29318538a7035d446d38",
+      "family_id": "howtocook-9a66fe5f6d060af87e3f29318538a7035d446d38",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/breakfast/%E6%89%8B%E6%8A%93%E9%A5%BC.md",
+      "fetched_at": "2026-11-18T06:20:45.718Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "beabe3569bde8a2149a357ee7158ff3447c2fd56f0c255b6295b22be5382fb88",
+      "git_blob_sha1": "9a66fe5f6d060af87e3f29318538a7035d446d38"
+    },
+    {
+      "source_id": "howtocook-826eb3098499e8ddc0836200b57c7d37a54422ee",
+      "family_id": "howtocook-826eb3098499e8ddc0836200b57c7d37a54422ee",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E5%8F%A3%E6%B0%B4%E9%B8%A1/%E5%8F%A3%E6%B0%B4%E9%B8%A1.md",
+      "fetched_at": "2026-11-18T06:20:45.718Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "331e18f5de20a5091df167ea9b85d5a00a32216789e62780909b1b74fdc6c701",
+      "git_blob_sha1": "826eb3098499e8ddc0836200b57c7d37a54422ee"
+    },
+    {
+      "source_id": "howtocook-cfc879d69e8e4d44f6592bc3e62583130a1d3942",
+      "family_id": "howtocook-cfc879d69e8e4d44f6592bc3e62583130a1d3942",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/semi-finished/%E9%80%9F%E5%86%BB%E6%B0%B4%E9%A5%BA.md",
+      "fetched_at": "2026-11-18T06:20:45.718Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "a73cd85543a0c4e373cf75a463462e733a6b50dc7466c237fe592a7c94a5b11b",
+      "git_blob_sha1": "cfc879d69e8e4d44f6592bc3e62583130a1d3942"
+    },
+    {
+      "source_id": "howtocook-e99d2ec13f5e70917d1c15db3a01da003a0fff04",
+      "family_id": "howtocook-e99d2ec13f5e70917d1c15db3a01da003a0fff04",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/soup/%E6%9C%B1%E9%9B%80%E6%B1%A4/%E6%9C%B1%E9%9B%80%E6%B1%A4.md",
+      "fetched_at": "2026-11-18T06:20:45.718Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "ef0a8d60e6a1a914e30952c891bae31b2b681d273c2d0aa5fbfa60f643e1b59c",
+      "git_blob_sha1": "e99d2ec13f5e70917d1c15db3a01da003a0fff04"
+    },
+    {
+      "source_id": "howtocook-40d993c3b49f2de82720d4e7fc68ec1bc28663bd",
+      "family_id": "howtocook-40d993c3b49f2de82720d4e7fc68ec1bc28663bd",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E5%9F%BA%E7%A1%80%E7%89%9B%E5%A5%B6%E9%9D%A2%E5%8C%85/%E5%9F%BA%E7%A1%80%E7%89%9B%E5%A5%B6%E9%9D%A2%E5%8C%85.md",
+      "fetched_at": "2026-11-18T06:20:45.718Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "1cbcacca0e5bf9721652df1c91da619d46d85e88c4b404e0c9f5e5b864469ccf",
+      "git_blob_sha1": "40d993c3b49f2de82720d4e7fc68ec1bc28663bd"
+    },
+    {
+      "source_id": "howtocook-2c16a64c5bd977ff3dafcd6079b816586f207f7f",
+      "family_id": "howtocook-2c16a64c5bd977ff3dafcd6079b816586f207f7f",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E5%87%89%E6%8B%8C%E9%BB%84%E7%93%9C.md",
+      "fetched_at": "2026-11-18T06:20:47.037Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "2b1798821af132fdaf09cfae8381513dfcdbe2810288e1012137c93d8d82eea7",
+      "git_blob_sha1": "2c16a64c5bd977ff3dafcd6079b816586f207f7f"
+    },
+    {
+      "source_id": "howtocook-a401fa295500c4668901258ffeac33d6717a446b",
+      "family_id": "howtocook-a401fa295500c4668901258ffeac33d6717a446b",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E9%BB%84%E7%84%96%E9%B8%A1.md",
+      "fetched_at": "2026-11-18T06:20:47.037Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "909878504241bc83719abc44e25a4f32ceb2703f3308735ff3ac5b8d72b45c12",
+      "git_blob_sha1": "a401fa295500c4668901258ffeac33d6717a446b"
+    },
+    {
+      "source_id": "howtocook-089a8bbc9bdcb7ba57aa071cb94c51d23d2a2c8a",
+      "family_id": "howtocook-089a8bbc9bdcb7ba57aa071cb94c51d23d2a2c8a",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E7%B1%B3%E9%A5%AD/%E7%85%AE%E9%94%85%E8%92%B8%E7%B1%B3%E9%A5%AD.md",
+      "fetched_at": "2026-11-18T06:20:47.037Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "0e9d2218d45694002cea57acad64b4f21353d290e06e8b701cd1fcebe5129285",
+      "git_blob_sha1": "089a8bbc9bdcb7ba57aa071cb94c51d23d2a2c8a"
+    },
+    {
+      "source_id": "howtocook-19722f4be732dcf0718673b1db6d6636bb645157",
+      "family_id": "howtocook-19722f4be732dcf0718673b1db6d6636bb645157",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E7%B1%B3%E9%A5%AD/%E7%94%B5%E9%A5%AD%E7%85%B2%E8%92%B8%E7%B1%B3%E9%A5%AD.md",
+      "fetched_at": "2026-11-18T06:20:47.037Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "f65532dde2c9b84f1ba5d5c9e66ad1f2f9be06ed48797c13b64ad4e1f4b5b6ad",
+      "git_blob_sha1": "19722f4be732dcf0718673b1db6d6636bb645157"
+    },
+    {
+      "source_id": "howtocook-8275ffad6a3ca0d002df5948d501393f7a8062fb",
+      "family_id": "howtocook-8275ffad6a3ca0d002df5948d501393f7a8062fb",
+      "url": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E9%B2%A3%E9%B1%BC%E6%B5%B7%E8%8B%94%E7%8E%89%E7%B1%B3%E9%A5%AD/%E9%B2%A3%E9%B1%BC%E6%B5%B7%E8%8B%94%E7%8E%89%E7%B1%B3%E9%A5%AD.md",
+      "fetched_at": "2026-11-18T06:20:47.037Z",
+      "license_basis": "Unlicense declared by source repository at https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE; pinned commit 58c1b9af7900a9489c340bca39ef94a9a62314b1",
+      "content_sha256": "05816fe39b71fdf9aca091e4930111f170277f30fbada57f36c6956a2196f96c",
+      "git_blob_sha1": "8275ffad6a3ca0d002df5948d501393f7a8062fb"
+    }
+  ]
+}

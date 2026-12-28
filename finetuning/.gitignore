@@ -1,0 +1,21 @@
+# Generated data, model artifacts and local caches
+/data/
+/artifacts/
+/runs/
+/checkpoints/
+/models/
+/cache/
+/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+*.py[cod]
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.ckpt
+*.parquet
+*.sqlite
+*.sqlite3

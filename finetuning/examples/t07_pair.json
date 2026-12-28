@@ -1,0 +1,490 @@
+{
+  "source_text": "番茄炒蛋，2人份。鸡蛋2个，番茄1个。切番茄1分钟。打鸡蛋1分钟。切好番茄、打好鸡蛋后，立即用炒锅翻炒2分钟。",
+  "direct": {
+    "output_version": "1.0",
+    "recipe": {
+      "recipe_id": "local",
+      "name": "番茄炒蛋",
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡蛋",
+          "quantity": "2",
+          "unit": "个"
+        },
+        {
+          "name": "番茄",
+          "quantity": "1",
+          "unit": "个"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cut",
+          "recipe_id": "local",
+          "name": "切番茄",
+          "duration_seconds": 60
+        },
+        {
+          "id": "beat",
+          "recipe_id": "local",
+          "name": "打鸡蛋",
+          "duration_seconds": 60
+        },
+        {
+          "id": "fry",
+          "recipe_id": "local",
+          "name": "翻炒",
+          "duration_seconds": 120,
+          "dependencies": [
+            "cut",
+            "beat"
+          ],
+          "resources": {
+            "wok": 1
+          }
+        }
+      ],
+      "source_type": "text",
+      "confirmed": false,
+      "estimated_fields": []
+    },
+    "claims": [
+      {
+        "path": "name",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 0,
+            "end": 4,
+            "quote": "番茄炒蛋"
+          }
+        ]
+      },
+      {
+        "path": "servings",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 5,
+            "end": 8,
+            "quote": "2人份"
+          }
+        ]
+      },
+      {
+        "path": "ingredients[0].name",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 9,
+            "end": 13,
+            "quote": "鸡蛋2个"
+          }
+        ]
+      },
+      {
+        "path": "ingredients[0].quantity",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 9,
+            "end": 13,
+            "quote": "鸡蛋2个"
+          }
+        ]
+      },
+      {
+        "path": "ingredients[0].unit",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 9,
+            "end": 13,
+            "quote": "鸡蛋2个"
+          }
+        ]
+      },
+      {
+        "path": "ingredients[1].name",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 14,
+            "end": 18,
+            "quote": "番茄1个"
+          }
+        ]
+      },
+      {
+        "path": "ingredients[1].quantity",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 14,
+            "end": 18,
+            "quote": "番茄1个"
+          }
+        ]
+      },
+      {
+        "path": "ingredients[1].unit",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 14,
+            "end": 18,
+            "quote": "番茄1个"
+          }
+        ]
+      },
+      {
+        "path": "tasks[0].name",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 19,
+            "end": 25,
+            "quote": "切番茄1分钟"
+          }
+        ]
+      },
+      {
+        "path": "tasks[0].duration_seconds",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 19,
+            "end": 25,
+            "quote": "切番茄1分钟"
+          }
+        ]
+      },
+      {
+        "path": "tasks[1].name",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 26,
+            "end": 32,
+            "quote": "打鸡蛋1分钟"
+          }
+        ]
+      },
+      {
+        "path": "tasks[1].duration_seconds",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 26,
+            "end": 32,
+            "quote": "打鸡蛋1分钟"
+          }
+        ]
+      },
+      {
+        "path": "tasks[2].name",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 49,
+            "end": 54,
+            "quote": "翻炒2分钟"
+          }
+        ]
+      },
+      {
+        "path": "tasks[2].duration_seconds",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 49,
+            "end": 54,
+            "quote": "翻炒2分钟"
+          }
+        ]
+      },
+      {
+        "path": "tasks[2].dependencies[0]",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 33,
+            "end": 43,
+            "quote": "切好番茄、打好鸡蛋后"
+          }
+        ]
+      },
+      {
+        "path": "tasks[2].dependencies[1]",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 33,
+            "end": 43,
+            "quote": "切好番茄、打好鸡蛋后"
+          }
+        ]
+      },
+      {
+        "path": "tasks[2].resources.wok",
+        "state": "explicit",
+        "evidence": [
+          {
+            "start": 46,
+            "end": 54,
+            "quote": "用炒锅翻炒2分钟"
+          }
+        ]
+      }
+    ]
+  },
+  "layered": {
+    "output_version": "1.0",
+    "name": "番茄炒蛋",
+    "name_evidence": [
+      {
+        "start": 0,
+        "end": 4,
+        "quote": "番茄炒蛋"
+      }
+    ],
+    "servings": 2,
+    "servings_state": "explicit",
+    "servings_evidence": [
+      {
+        "start": 5,
+        "end": 8,
+        "quote": "2人份"
+      }
+    ],
+    "ingredients": [
+      {
+        "name": "鸡蛋",
+        "name_evidence": [
+          {
+            "start": 9,
+            "end": 13,
+            "quote": "鸡蛋2个"
+          }
+        ],
+        "quantity_raw": "2",
+        "unit": "个",
+        "quantity_state": "explicit",
+        "quantity_evidence": [
+          {
+            "start": 9,
+            "end": 13,
+            "quote": "鸡蛋2个"
+          }
+        ]
+      },
+      {
+        "name": "番茄",
+        "name_evidence": [
+          {
+            "start": 14,
+            "end": 18,
+            "quote": "番茄1个"
+          }
+        ],
+        "quantity_raw": "1",
+        "unit": "个",
+        "quantity_state": "explicit",
+        "quantity_evidence": [
+          {
+            "start": 14,
+            "end": 18,
+            "quote": "番茄1个"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "local_id": "cut",
+        "name": "切番茄",
+        "name_evidence": [
+          {
+            "start": 19,
+            "end": 25,
+            "quote": "切番茄1分钟"
+          }
+        ],
+        "duration_seconds": 60,
+        "duration_state": "explicit",
+        "duration_evidence": [
+          {
+            "start": 19,
+            "end": 25,
+            "quote": "切番茄1分钟"
+          }
+        ]
+      },
+      {
+        "local_id": "beat",
+        "name": "打鸡蛋",
+        "name_evidence": [
+          {
+            "start": 26,
+            "end": 32,
+            "quote": "打鸡蛋1分钟"
+          }
+        ],
+        "duration_seconds": 60,
+        "duration_state": "explicit",
+        "duration_evidence": [
+          {
+            "start": 26,
+            "end": 32,
+            "quote": "打鸡蛋1分钟"
+          }
+        ]
+      },
+      {
+        "local_id": "fry",
+        "name": "翻炒",
+        "name_evidence": [
+          {
+            "start": 49,
+            "end": 54,
+            "quote": "翻炒2分钟"
+          }
+        ],
+        "duration_seconds": 120,
+        "duration_state": "explicit",
+        "duration_evidence": [
+          {
+            "start": 49,
+            "end": 54,
+            "quote": "翻炒2分钟"
+          }
+        ],
+        "resources": [
+          {
+            "alias": "炒锅",
+            "evidence": [
+              {
+                "start": 46,
+                "end": 54,
+                "quote": "用炒锅翻炒2分钟"
+              }
+            ]
+          }
+        ],
+        "dependencies": [
+          {
+            "before": "cut",
+            "evidence": [
+              {
+                "start": 33,
+                "end": 43,
+                "quote": "切好番茄、打好鸡蛋后"
+              }
+            ]
+          },
+          {
+            "before": "beat",
+            "evidence": [
+              {
+                "start": 33,
+                "end": 43,
+                "quote": "切好番茄、打好鸡蛋后"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expected_recipe": {
+    "schema_version": "1.0",
+    "recipe_id": "bb9ff6bc-dedf-5959-bc7e-cd8a2cb654bd",
+    "name": "番茄炒蛋",
+    "servings": 2,
+    "ingredients": [
+      {
+        "name": "鸡蛋",
+        "quantity": "2",
+        "unit": "个",
+        "amount": {
+          "kind": "exact",
+          "value": "2",
+          "upper": null,
+          "unit": "个"
+        },
+        "role": "main",
+        "scaling": {
+          "mode": "auto",
+          "exponent": 0.8,
+          "fixed_fraction": 0.3,
+          "points": [],
+          "note": ""
+        }
+      },
+      {
+        "name": "番茄",
+        "quantity": "1",
+        "unit": "个",
+        "amount": {
+          "kind": "exact",
+          "value": "1",
+          "upper": null,
+          "unit": "个"
+        },
+        "role": "main",
+        "scaling": {
+          "mode": "auto",
+          "exponent": 0.8,
+          "fixed_fraction": 0.3,
+          "points": [],
+          "note": ""
+        }
+      }
+    ],
+    "tasks": [
+      {
+        "id": "8a6bd3a8-3c95-58a5-8e91-d7462abd1621",
+        "recipe_id": "bb9ff6bc-dedf-5959-bc7e-cd8a2cb654bd",
+        "name": "切番茄",
+        "notes": "",
+        "duration_seconds": 60,
+        "dependencies": [],
+        "attention_type": "active",
+        "resources": {}
+      },
+      {
+        "id": "e88e1a6d-ddd9-5ea4-90c7-3be1db0ab196",
+        "recipe_id": "bb9ff6bc-dedf-5959-bc7e-cd8a2cb654bd",
+        "name": "打鸡蛋",
+        "notes": "",
+        "duration_seconds": 60,
+        "dependencies": [],
+        "attention_type": "active",
+        "resources": {}
+      },
+      {
+        "id": "e6f05fe8-d49a-5301-b03d-c7108dd14e8e",
+        "recipe_id": "bb9ff6bc-dedf-5959-bc7e-cd8a2cb654bd",
+        "name": "翻炒",
+        "notes": "",
+        "duration_seconds": 120,
+        "dependencies": [
+          "8a6bd3a8-3c95-58a5-8e91-d7462abd1621",
+          "e88e1a6d-ddd9-5ea4-90c7-3be1db0ab196"
+        ],
+        "attention_type": "active",
+        "resources": {
+          "wok": 1
+        }
+      }
+    ],
+    "holds": [],
+    "continuous_groups": [],
+    "max_holding_seconds": 300,
+    "favorite": false,
+    "confirmed": false,
+    "source_type": "text",
+    "estimated_fields": []
+  }
+}

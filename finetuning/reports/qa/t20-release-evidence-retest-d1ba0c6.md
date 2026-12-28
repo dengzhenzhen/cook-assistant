@@ -1,0 +1,9 @@
+# T20 release evidence fixed-version QA
+
+Fixed DEV version `d1ba0c6` (including its parent `841ab4e`), integrated in QA as `f888c31`. This is an independent, self-authored fixture check. It is not a runtime release approval.
+
+T20-QA-001 is **closed for the tested negative evidence paths**. The original status-only release counterexample now includes the newly required `t16_final_spec` and `t16_final_matrix`. It reaches the real T16 `compare()` call and fails its four-arm requirement. A separate target-shaped T18 report with current code hashes, model/server/workload bindings, claimed success, zero raw and warmup lines, and a fixture-only external target gate reaches `verify_target_report()` and fails because 300 planned attempts are absent. The negative cases are normal assertions, with no xfail.
+
+`PYTHONPATH=backend:finetuning/src /root/cook-assistant/.venv/bin/python -m pytest -q finetuning/tests/qa/test_t20_backend_qa.py backend/tests/test_local_provider.py backend/tests/test_continuous_integration.py` → **15 passed, exit 0**. QA-owned Ruff 0.14.5 check → **passed**. HTTP is in-memory and the SQLite database is isolated. One Starlette TestClient deprecation warning remains. The backend test command used the approved environment because the default sandbox stalls at AnyIO teardown.
+
+The T18 report already present in this workspace is an actual engineering-only producer artifact (`t18-cpu-1.0`, `t18-measure-1.0`, `ENGINEERING_ONLY_NO_TARGET_ACCEPTANCE`) and has no target eligibility. No actual T16 final four-arm report or T18 target producer artifact is available for a positive end-to-end `load_release()` fixture. Positive target release verification is **NOT RUN**. Real Gold, approved KB, T16 quality, T18 target SLO, and formal deployment remain **BLOCKED**. A later fixed process-management commit is outside this version.

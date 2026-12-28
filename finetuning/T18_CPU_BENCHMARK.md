@@ -1,0 +1,27 @@
+# T18 local CPU benchmark tool
+
+The T18 benchmark runs only a pinned local GGUF with `llama-server` on loopback. The example configuration at `configs/t18-cpu-example.json` is a placeholder and does not name an eligible model. `BUDGET.md` still has no frozen target CPU or service targets, so current runs are engineering measurements only.
+
+From the repository root, after filling exact file SHA-256 values and the fixed llama.cpp revision:
+
+```sh
+PYTHONPATH=backend:finetuning/src finetuning/.venv/bin/python finetuning/scripts/benchmark_cpu.py preflight --config finetuning/configs/t18-cpu-example.json
+PYTHONPATH=backend:finetuning/src finetuning/.venv/bin/python finetuning/scripts/benchmark_cpu.py run --config finetuning/configs/t18-cpu-example.json --output-root finetuning/artifacts/t18-cpu --version run-v1
+PYTHONPATH=backend:finetuning/src finetuning/.venv/bin/python finetuning/scripts/benchmark_cpu.py replay --run-dir finetuning/artifacts/t18-cpu/run-v1
+```
+
+The JSONL workload has one text-only request per line with `id`, `input_bucket`, `output_bucket`, the exact non-thinking `prompt`, `minimum_input_tokens`, `maximum_input_tokens`, `minimum_output_tokens`, and `maximum_output_tokens`. Store the same workload bytes for all model and configuration comparisons. It contains no Gold answers. Target runs require an explicit maximum output bound per bucket; old engineering fixtures without it use the profile cap and cannot support target acceptance. The runner starts the server with `-ngl 0`, a fixed thread count, context, output cap, and `--parallel` 1/2/4. Cold trials each restart the server; warm trials reuse it after separately timed warmup requests. Its watchdog kills the owned server at an absolute wave deadline, including warmup. Failures, output above the requested cap, and short/long output bucket mismatches remain in raw records. Six or fewer profiles allow limited thread/context/output-cap exploration; the tool does not choose a winner.
+
+`raw.jsonl` records each attempted request, exact prompt, monotonic request start/end and first-token timestamps, wave and independent server-start IDs, SSE event timestamps and content hashes, HTTP outcome, observed TTFT, total latency, server timing-derived prompt/decode token/s, server process VmHWM RSS, client scheduling delay, and cold startup time. It omits generated text. The final SSE content may be empty; the output hash covers concatenated actual stream fragments. The report uses nearest-rank p50/p95 with deterministic **wave-cluster** bootstrap intervals, counts distinct cold server starts, and checks actual in-flight interval overlap for every requested concurrency wave. Missing intervals or insufficient overlap block target acceptance. The low-level SSE reader checks the total elapsed deadline at each received line; production additionally kills its owned server at the absolute wave/warmup deadline, so a stream trickling before every idle-read timeout remains bounded. The fixed llama.cpp server does not expose a reliable per-request queue time: `server_queue_ms` is N/A, while `unattributed_ms` includes server queue and HTTP overhead. RAG retrieval is measured independently:
+
+```sh
+PYTHONPATH=backend:finetuning/src finetuning/.venv/bin/python finetuning/scripts/benchmark_cpu.py rag --index-dir APPROVED_T13_INDEX --catalog finetuning/catalog/seeds.csv --workload WORKLOAD.jsonl --queries-file QUERIES.jsonl --output-root finetuning/artifacts/t18-rag --version rag-v1
+```
+
+The RAG query file has the same case IDs and one `text` query per line. Its report excludes generation latency and binds an experiment-eligible T13 index (`>=100` annotated queries, Gold exclusion, reviewed source hash) and catalog hashes. An unreviewed or runtime-only preview index is rejected. A target run selected from T16 `finetuned_rag` requires a complete separate RAG report on the same static host and workload.
+
+To request target-candidate measurement, set `scope=target_candidate` and provide an externally frozen T01 JSON budget, T17 export manifest directory, T17 quantization comparison report, and external selection record. The selection record must bind `stage_reports` for every transition through the selected quantization (`f16_to_q8_0`, then `q8_0_to_q5_k_m`, then `q5_k_m_to_q4_k_m` as applicable); each entry has a local `path` and its `sha256`. The tool reloads T17 stage/Gold/row/source-audit evidence, checks the selected quantized artifact and local machine against the frozen budget, and requires at least 30 trials per cell. An operator's reviewer/time declaration is format evidence, not identity authentication. Even when numerical ceilings pass, status is `REVIEW_REQUIRED_TARGET_MEASURED`; it is never a release approval. Unknown targets, missing real T17 candidate, short buckets, timeouts, failed attempts, or absent RAG overhead keep target acceptance blocked.
+
+No T18 target model, frozen budget, or approved RAG index exists in the current repository. Self-authored Toy tests and the earlier original-model engineering probe cannot satisfy target acceptance.
+
+The current raw/summary protocol is `t18-measure-1.1` and the CPU/RAG manifests are `t18-cpu-1.1` / `t18-rag-overhead-1.1`. Their manifests bind the scoring and runner code SHA. Earlier engineering receipts keep their original 1.0 semantics; `replay` rejects them with an explicit version mismatch under 1.1 code. Reproduce those receipts only with the original commit, and do not compare old row-bootstrap intervals as if they were wave-bootstrap intervals.

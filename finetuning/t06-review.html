@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T06 菜谱对照</title>
+<style>
+  body { max-width: 90rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.55 system-ui, sans-serif; color-scheme: light dark; }
+  nav { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1rem 0; }
+  button, select, input { font: inherit; }
+  .recipes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  article { border: 1px solid GrayText; border-radius: .5rem; padding: .75rem; }
+  h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+  pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<h1>T06 菜谱对照</h1>
+<label>选择审核表或差异表 CSV <input id="file" type="file" accept=".csv,text/csv"></label>
+<p id="status" role="status">判断结果请按配对编号填回原审核表。</p>
+<section id="review" hidden>
+  <nav aria-label="配对导航">
+    <button id="prev" type="button">上一对</button>
+    <label>配对编号 <select id="pair"></select></label>
+    <button id="next" type="button">下一对</button>
+    <span id="position"></span>
+  </nav>
+  <div class="recipes">
+    <article><h2 id="leftTitle">左侧</h2><pre id="leftText"></pre></article>
+    <article><h2 id="rightTitle">右侧</h2><pre id="rightText"></pre></article>
+  </div>
+</section>
+<script>
+  const element = id => document.getElementById(id);
+  const file = element('file');
+  const review = element('review');
+  const status = element('status');
+  const pair = element('pair');
+  const prev = element('prev');
+  const next = element('next');
+  let recipes = [];
+
+  // Quoted CSV fields can contain commas, newlines, and doubled quotes.
+  function parseCsv(text) {
+    const tokens = text.replace(/^\uFEFF/, '').match(/(?:"(?:[^"]|"")*"|[^",\r\n]*)(?:,|\r\n|\r|\n|$)/g)
+    return (tokens ?? []).reduce((rows, token) => {
+        if (!token) return rows;
+        const separator = token.match(/[,\r\n]+$/)?.[0] ?? '';
+        let value = separator ? token.slice(0, -separator.length) : token;
+        if (value.startsWith('"')) value = value.slice(1, -1).replace(/""/g, '"');
+        rows.at(-1).push(value);
+        if (separator && separator !== ',') rows.push([]);
+        return rows;
+      }, [[]]).filter(row => row.some(value => value !== ''));
+  }
+
+  function showPair() {
+    const index = pair.selectedIndex;
+    const recipe = recipes[index];
+    element('leftTitle').textContent = recipe.leftTitle || '左侧';
+    element('rightTitle').textContent = recipe.rightTitle || '右侧';
+    element('leftText').textContent = recipe.leftText;
+    element('rightText').textContent = recipe.rightText;
+    const similarity = recipe.similarity ? ` · 相似度 ${recipe.similarity}` : '';
+    element('position').textContent = `${index + 1} / ${recipes.length}${similarity}`;
+    prev.disabled = index === 0;
+    next.disabled = index === recipes.length - 1;
+  }
+
+  file.addEventListener('change', async () => {
+    const selected = file.files[0];
+    if (!selected) return;
+    review.hidden = true;
+    try {
+      const text = await selected.text();
+      if (selected !== file.files[0]) return;
+      const [header = [], ...rows] = parseCsv(text);
+      const columns = header.includes('pair_number')
+        ? ['pair_number', 'left_raw_text', 'right_raw_text']
+        : ['审核表行号', '左侧有差异的原文行', '右侧有差异的原文行'];
+      if (!rows.length || !columns.every(column => header.includes(column))) {
+        throw new Error('请选择含配对编号和左右文本的 T06 审核表或差异表。');
+      }
+      recipes = rows.map(row => {
+        const get = column => row[header.indexOf(column)] ?? '';
+        return {
+          number: get(columns[0]),
+          leftText: get(columns[1]),
+          rightText: get(columns[2]),
+          leftTitle: get('left'),
+          rightTitle: get('right'),
+          similarity: get('自动相似度')
+        };
+      });
+      pair.replaceChildren(...recipes.map(recipe => new Option(recipe.number)));
+      status.textContent = columns[0] === 'pair_number'
+        ? '当前显示完整原文。判断结果请按配对编号填回原审核表。'
+        : '当前只显示差异行。完整原文和判断结果见原审核表。';
+      showPair();
+      review.hidden = false;
+    } catch (error) {
+      if (selected === file.files[0]) status.textContent = error.message;
+    }
+  });
+
+  pair.addEventListener('change', showPair);
+  prev.addEventListener('click', () => { pair.selectedIndex -= 1; showPair(); });
+  next.addEventListener('click', () => { pair.selectedIndex += 1; showPair(); });
+</script>
+</html>

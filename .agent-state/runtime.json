@@ -1,0 +1,98 @@
+{
+  "task": "T02",
+  "environment": "/tmp/recipe-distillation-dev/finetuning/.venv",
+  "model": "/tmp/recipe-distillation-dev/finetuning/models/qwen3-0.6b",
+  "artifacts": "/tmp/recipe-distillation-dev/finetuning/artifacts/t02-smoke",
+  "lock_sync": {
+    "status": "PASSED",
+    "packages": 92,
+    "exit_code": 0
+  },
+  "gpu_smoke": {
+    "model_repo": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "non_thinking_template": true,
+    "device": "cuda",
+    "torch_version": "2.5.1+cu124",
+    "cuda_runtime": "12.4",
+    "short_output": "{\"ok\": true}",
+    "short_output_json_object": true,
+    "adapter_saved_and_reloaded": true,
+    "adapter_trainable_parameters": 286720,
+    "status": "PASS"
+  },
+  "adapter_reload_generation": {
+    "status": "PASS",
+    "adapter_reloaded_generation": "{\"ok\": true}",
+    "expected_json_match": true,
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti",
+    "adapter_hashes": {
+      "README.md": "39283b704b8e672b0f900a5fe2ee1364265a082ffb80442fa50fb3c1442b1e0e",
+      "adapter_config.json": "fe0c1730696ac260d3facd5f49957a3f3598fbaaa2006072b3c149dc3f646454",
+      "adapter_model.safetensors": "6eac4ebfc9727dca4202099db11b7fcbf355f6d2688e7e42baf859bcc68147d6"
+    },
+    "packages": {
+      "torch": "2.5.1",
+      "transformers": "4.57.3",
+      "trl": "0.27.0",
+      "peft": "0.18.0",
+      "accelerate": "1.12.0",
+      "ortools": "9.15.6755",
+      "ruff": "0.14.5"
+    }
+  },
+  "gguf_conversion": {
+    "status": "PASSED",
+    "exit_code": 0,
+    "initial_failure": "missing sentencepiece",
+    "remedy": "sentencepiece==0.2.1 installed; lock update pending DEV",
+    "log": "/tmp/recipe-distillation-dev/finetuning/artifacts/t02-smoke/gguf-conversion.log",
+    "sha256": "fa63a602bb48def48fb6bcf238d4065074dec0055bee63ab913701db66035ebc"
+  },
+  "cpu_build": {
+    "status": "PASSED",
+    "session_id": null,
+    "cmake": "3.31.10",
+    "llama_cpp_revision": "ad9d9e8f50e6ff9a6bfbbdd3aef6d74a8428cf4e",
+    "flags": [
+      "GGML_CUDA=OFF",
+      "GGML_NATIVE=OFF",
+      "LLAMA_BUILD_TESTS=OFF",
+      "LLAMA_OPENSSL=OFF",
+      "LLAMA_CURL=OFF"
+    ],
+    "exit_code": 0,
+    "binary": "/tmp/recipe-distillation-dev/finetuning/cache/llama.cpp/build-cpu/bin/llama-cli"
+  },
+  "acceptance": "MAIN runtime PASS; formal DEV report and independent QA pending",
+  "cpu_generation": {
+    "status": "PASS",
+    "backend": "llama-server",
+    "gpu_layers": 0,
+    "threads": 4,
+    "context": 512,
+    "content": "{\"ok\": true}",
+    "parsed": {
+      "ok": true
+    },
+    "tokens_predicted": 6,
+    "tokens_evaluated": 23,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 23,
+      "prompt_ms": 336.012,
+      "prompt_per_token_ms": 14.609217391304348,
+      "prompt_per_second": 68.4499363117984,
+      "predicted_n": 6,
+      "predicted_ms": 757.122,
+      "predicted_per_token_ms": 151.4244,
+      "predicted_per_second": 6.603955505189388
+    },
+    "http_status": 200,
+    "initial_cli_failure": "auto conversation rewrapped supplied template; retained original output/log; raw completion with --no-conversation generated JSON plus logger EOT marker; server content used for formal parsing"
+  },
+  "cpu_server": "STOPPED; owned session51835 terminal exit0 after SIGTERM",
+  "environment_ownership": "Returned to DEV after all MAIN runs terminal"
+}

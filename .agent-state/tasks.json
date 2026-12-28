@@ -1,0 +1,572 @@
+{
+  "schema_version": 1,
+  "goal": "docs/RECIPE_DISTILLATION_PLAN.md",
+  "integration_branch": "main",
+  "initial_commit": "5364f13",
+  "current_task": "T23",
+  "tasks": [
+    {
+      "id": "T01",
+      "name": "任务边界与验收口径",
+      "document": "docs/recipe-distillation/tasks/scope-contract.md",
+      "dependencies": [],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "PASSED",
+      "commit": "3a8fbfe",
+      "blockers": [],
+      "integration_commit": "1d063cc",
+      "qa_commit": "ae9c2d8"
+    },
+    {
+      "id": "T02",
+      "name": "模型与实验环境锁定",
+      "document": "docs/recipe-distillation/tasks/environment-lock.md",
+      "dependencies": [
+        "T01"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "PASSED",
+      "commit": "eca77cd",
+      "blockers": [],
+      "qa_commit": "0f3c6c3",
+      "integration_commit": "b4de871"
+    },
+    {
+      "id": "T03",
+      "name": "数据存储、来源与版本管理",
+      "document": "docs/recipe-distillation/tasks/data-schema.md",
+      "dependencies": [
+        "T01"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "PASSED",
+      "commit": "6464ee9",
+      "blockers": [],
+      "qa_commit": "71692fa",
+      "integration_commit": "6ea6369"
+    },
+    {
+      "id": "T04",
+      "name": "菜名目录与覆盖矩阵",
+      "document": "docs/recipe-distillation/tasks/name-catalog.md",
+      "dependencies": [
+        "T01",
+        "T03"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "PASSED",
+      "commit": "cf91181",
+      "blockers": [],
+      "qa_commit": "7bb2dff",
+      "integration_commit": "cfae83c"
+    },
+    {
+      "id": "T05",
+      "name": "搜索与完整正文采集",
+      "document": "docs/recipe-distillation/tasks/search-fetch.md",
+      "dependencies": [
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "TOOLS_IMPORT_PASSED_EXTERNAL_BLOCKED",
+      "commit": "7e90ba9",
+      "blockers": [
+        "DeepSeek真实调用NOT_RUN",
+        "每菜2-3独立来源未达成"
+      ],
+      "qa_commit": "6e3add6",
+      "integration_commit": "6873a32"
+    },
+    {
+      "id": "T06",
+      "name": "正文清洗与近重复聚类",
+      "document": "docs/recipe-distillation/tasks/clean-deduplicate.md",
+      "dependencies": [
+        "T05"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "TOOLS_PASSED_HUMAN_BLOCKED",
+      "commit": "2e3f723",
+      "blockers": [
+        "100对真人审核仍0；0.88阈值未人工校准"
+      ],
+      "qa_commit": "af63321",
+      "integration_commit": "0ef484a"
+    },
+    {
+      "id": "T07",
+      "name": "模型输出与 Recipe 转换契约",
+      "document": "docs/recipe-distillation/tasks/output-contract.md",
+      "dependencies": [
+        "T01",
+        "T03"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "PASSED",
+      "commit": "c79db34",
+      "blockers": [],
+      "qa_commit": "5965c3e",
+      "integration_commit": "b4de871"
+    },
+    {
+      "id": "T08",
+      "name": "教师标注流水线与提示词",
+      "document": "docs/recipe-distillation/tasks/teacher-pipeline.md",
+      "dependencies": [
+        "T02",
+        "T06",
+        "T07"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "TOOLS_PASSED_REAL_EXPERIMENT_BLOCKED",
+      "commit": "31bb348",
+      "blockers": [
+        "真实教师100配对与教师选型NOT_RUN",
+        "T06真人校准0，真实批量标注仍阻断"
+      ],
+      "qa_commit": "3c72555",
+      "integration_commit": "fab4d29"
+    },
+    {
+      "id": "T09",
+      "name": "标签语义校验与调度难例",
+      "document": "docs/recipe-distillation/tasks/semantic-validation.md",
+      "dependencies": [
+        "T07",
+        "T08"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "TOOLS_PASSED_REAL_DATA_BLOCKED",
+      "commit": "62dec22",
+      "blockers": [
+        "真实教师标签/真实误拒率NOT_RUN"
+      ],
+      "qa_commit": "9e6c3b5",
+      "integration_commit": "a505ac0"
+    },
+    {
+      "id": "T10",
+      "name": "人工审核与金标准集",
+      "document": "docs/recipe-distillation/tasks/gold-review.md",
+      "dependencies": [
+        "T06",
+        "T07",
+        "T09"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "TOOLS_PASSED_HUMAN_GOLD_BLOCKED",
+      "commit": "0ffcef4",
+      "blockers": [
+        "真实Gold0；真人审核/双审/仲裁0，未满足300与20%门槛",
+        "真实T06校准/LIVE候选0；下游train/RAG排除待消费者验收"
+      ],
+      "qa_commit": "4363bab",
+      "integration_commit": "f472f92"
+    },
+    {
+      "id": "T11",
+      "name": "无泄漏切分与训练数据打包",
+      "document": "docs/recipe-distillation/tasks/split-augment.md",
+      "dependencies": [
+        "T06",
+        "T09",
+        "T10"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "TOOLS_PASSED_HUMAN_DATA_BLOCKED",
+      "commit": "5188e9e",
+      "blockers": [
+        "真实Gold0/T06真人校准0/训练0，未发布2000条有效train",
+        "真实全量防泄漏/比例/挑战集及RAG消费者验收NOT_RUN"
+      ],
+      "qa_commit": "3c72555",
+      "integration_commit": "fab4d29"
+    },
+    {
+      "id": "T12",
+      "name": "统一评测工具与原模型基线",
+      "document": "docs/recipe-distillation/tasks/evaluation-harness.md",
+      "dependencies": [
+        "T02",
+        "T07",
+        "T10"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "TOOLS_PASSED_REAL_BASELINE_BLOCKED",
+      "commit": "e0bbc7d",
+      "blockers": [
+        "真人Gold/来源审签/模型预测0，真实率及A-B基线NOT_RUN"
+      ],
+      "qa_commit": "3210b3e",
+      "integration_commit": "db63ab4"
+    },
+    {
+      "id": "T13",
+      "name": "本地菜谱检索索引",
+      "document": "docs/recipe-distillation/tasks/rag-index.md",
+      "dependencies": [
+        "T06",
+        "T10"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "TOOLS_PASSED_REAL_KB_BLOCKED",
+      "commit": "1e8252d",
+      "blockers": [
+        "真实Gold/已审核KB/100外部查询0，检索质量NOT_RUN"
+      ],
+      "qa_commit": "7c9ec78",
+      "integration_commit": "b61b2bf"
+    },
+    {
+      "id": "T14",
+      "name": "RAG 路由、上下文与拒答",
+      "document": "docs/recipe-distillation/tasks/rag-routing.md",
+      "dependencies": [
+        "T07",
+        "T12",
+        "T13"
+      ],
+      "scope": "首版",
+      "development": "COMPLETE",
+      "qa": "TOOLS_PASSED_REAL_PAIRS_BLOCKED",
+      "commit": "8226493",
+      "blockers": [
+        "真实Gold/审核KB/100外部查询0，原模型+RAG配对NOT_RUN"
+      ],
+      "qa_commit": "7e23f15",
+      "integration_commit": "db63ab4"
+    },
+    {
+      "id": "T15",
+      "name": "首轮 LoRA 蒸馏训练",
+      "document": "docs/recipe-distillation/tasks/lora-pilot.md",
+      "dependencies": [
+        "T02",
+        "T11",
+        "T12"
+      ],
+      "scope": "首版",
+      "development": "PARTIAL_RUNNER_FIXES_IN_PROGRESS",
+      "qa": "EXECUTOR_TOOLS_PASSED_REAL_TRAINING_BLOCKED",
+      "commit": "d5d3d39",
+      "blockers": [
+        "真实2k数据/Gold/原模型基线/T01冻结目标未就绪",
+        "小样本入口已实现；冒烟产物结构校验缺口007待修"
+      ],
+      "qa_commit": "89120a7",
+      "integration_commit": "3648774",
+      "qa_fixture_commit": "f2a8d59",
+      "local_offline_retest": {
+        "passed": 22,
+        "deselected": 2,
+        "scope": "预算、恢复、异常记账和Toy冒烟控制流"
+      },
+      "main_locked_retest": {
+        "snapshot": "f2a8d59",
+        "production_fix": "d5d3d39",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "receipt": "finetuning/artifacts/t15-f2a8d59-main-retest.xml",
+        "scope": "模拟产物、TRL配置和执行控制；独立QA尚待签收，未运行真实训练"
+      },
+      "main_2k_retest": {
+        "tests": 8,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "snapshot": "f2a8d59",
+        "process_exit": "NOT_RECOVERED"
+      },
+      "integration_retest": {
+        "qa_commit": "5edf8dc",
+        "qa_passed": 48,
+        "joint_main_passed": 59
+      },
+      "verified_weight_retest": {
+        "commit": "6f08b1a",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "weight_verified": true,
+        "session": 24872,
+        "status": "PASSED",
+        "receipt": "finetuning/artifacts/t15-6f08b1a-verified-weight.xml",
+        "passed": 8,
+        "returncode": 0,
+        "elapsed_seconds": 365.38
+      }
+    },
+    {
+      "id": "T16",
+      "name": "四组消融与方案决策",
+      "document": "docs/recipe-distillation/tasks/ablation-decision.md",
+      "dependencies": [
+        "T12",
+        "T14",
+        "T15"
+      ],
+      "scope": "首版",
+      "development": "IN_PROGRESS",
+      "qa": "PRODUCER_TOOLS_PASSED_REAL_ABLATION_BLOCKED",
+      "commit": "818d436",
+      "blockers": [
+        "缺真实T11审核验证集、T10 Gold与两路线T15 adapter",
+        "真实四组质量评测和方案决策未运行"
+      ],
+      "local_validation": {
+        "code_commit": "7402108",
+        "targeted_passed": 5,
+        "ruff": "PASSED",
+        "scope": "固定候选配置、案例隔离和最终参考标签；不含真实评测"
+      },
+      "qa_commit": "cd33417",
+      "qa_report": "finetuning/reports/qa/t16-offline-matrix-28662d9.md",
+      "integration_commit": "0ad5789",
+      "integration_tests": {
+        "passed": 11,
+        "ruff": "PASSED"
+      },
+      "producer": {
+        "branch": "distill/t16-wiring",
+        "commit": "818d436",
+        "status": "TOOLS_INTEGRATED",
+        "main_targeted_passed": 32,
+        "ruff": "PASSED",
+        "qa_checkout": "688719c",
+        "findings": [
+          "最终评测加载模型前尚未核对冻结候选真实配置和Gold样本交集",
+          "既有独立测试夹具需要补新版运行绑定"
+        ],
+        "qa_passed": 29,
+        "main_integration_passed": 35
+      }
+    },
+    {
+      "id": "T17",
+      "name": "GGUF 导出与量化精度回归",
+      "document": "docs/recipe-distillation/tasks/gguf-quantization.md",
+      "dependencies": [
+        "T02",
+        "T15",
+        "T16"
+      ],
+      "scope": "首版",
+      "development": "TOOLING_INTEGRATED",
+      "qa": "TOOLING_PASSED_REAL_BLOCKED",
+      "qa_commit": "f6d0b5c",
+      "commit": "8ce29ae6f69511e9f60d16715db9733804795f13",
+      "engineering_qa_commit": "930cc8b",
+      "engineering_commit": "4b0fc08",
+      "engineering_result": "原模型四档 CPU 生成，Q4_K_M 严格 JSON 失败，批次退出码 1",
+      "blockers": [
+        "真实导出需要T15训练产物和T16冻结候选"
+      ]
+    },
+    {
+      "id": "T18",
+      "name": "目标 CPU 压测与容量预算",
+      "document": "docs/recipe-distillation/tasks/cpu-benchmark.md",
+      "dependencies": [
+        "T01",
+        "T17"
+      ],
+      "scope": "首版",
+      "development": "TOOLING_INTEGRATED",
+      "qa": "TOOLING_PASSED_REAL_BLOCKED",
+      "qa_commit": "facc40b",
+      "quality_chain_qa_commit": "94e0a8d",
+      "commit": "88bede8d11e56a1021496102b0557161e46521ff",
+      "blockers": ["正式压测尚缺 T17 通过质量门槛的候选、目标机器和 T01 冻结预算"]
+    },
+    {
+      "id": "T19",
+      "name": "实测成本与预算控制",
+      "document": "docs/recipe-distillation/tasks/cost-ledger.md",
+      "dependencies": [
+        "T03",
+        "T08",
+        "T15"
+      ],
+      "scope": "首版",
+      "development": "TOOLING_INTEGRATED",
+      "qa": "TOOLING_PASSED_REAL_BLOCKED",
+      "qa_commit": "2b2ddc9",
+      "commit": "27fd55c8ab3a20f4f1fa27206521a665399262f6",
+      "blockers": ["真实费用对账需要付费教师账单、人工审核分钟、GPU 训练和目标部署测量"]
+    },
+    {
+      "id": "T20",
+      "name": "后端接入、校验与回退",
+      "document": "docs/recipe-distillation/tasks/service-integration.md",
+      "dependencies": [
+        "T09",
+        "T14",
+        "T16",
+        "T18"
+      ],
+      "scope": "首版",
+      "development": "TOOLING_INTEGRATED",
+      "qa": "TOOLING_PASSED_REAL_BLOCKED",
+      "qa_commit": "53cae22",
+      "commit": "a68171b",
+      "blockers": ["正式启用需要通过 T16/T18 的候选、目标 CPU 和冻结预算"]
+    },
+    {
+      "id": "T21",
+      "name": "灰度发布、监控与回滚",
+      "document": "docs/recipe-distillation/tasks/release-monitoring.md",
+      "dependencies": [
+        "T19",
+        "T20"
+      ],
+      "scope": "首版",
+      "development": "TOOLING_INTEGRATED",
+      "qa": "TOOLING_PASSED_REAL_BLOCKED",
+      "qa_commit": "339aee1",
+      "commit": "173e2255ad0eea85d713bc874d93128b48a96650",
+      "blockers": ["正式影子与灰度待 T19 实测成本、T20 合格模型、冻结服务指标和授权流量"]
+    },
+    {
+      "id": "T22",
+      "name": "定向扩充 10k～20k 与再训练",
+      "document": "docs/recipe-distillation/tasks/scale-data.md",
+      "dependencies": [
+        "T16",
+        "T19"
+      ],
+      "scope": "条件扩展",
+      "development": "PENDING",
+      "qa": "NOT_RUN",
+      "commit": null,
+      "blockers": ["条件未满足：T16 真实试点收益、T19 实测成本与扩量预算未确认"],
+      "entry_audit_commit": "ef6f9db"
+    },
+    {
+      "id": "T23",
+      "name": "Qwen3-0.6B 与 Qwen3.5-0.8B 对比评估",
+      "document": "docs/recipe-distillation/tasks/model-comparison.md",
+      "dependencies": [
+        "T02",
+        "T12"
+      ],
+      "scope": "首版",
+      "development": "STAGE1_COMPONENTS_INTEGRATED",
+      "qa": "STAGE1_TOOLS_PASSED_REAL_BASELINE_BLOCKED",
+      "commit": "fb3e6be",
+      "blockers": [
+        "真实Gold0，两个模型Gold基线/稳定性/来源审核NOT_RUN",
+        "工程验证仅本地CPU/POSIX；非目标CPU发布性能",
+        "微调/RAG/量化/CPU/成本完整阶段待前置"
+      ],
+      "qa_commit": "b78009c",
+      "integration_commit": "9fb053e"
+    }
+  ],
+  "next_action": "核对 T23 固定 0.8B 权重与独立依赖恢复，随后复跑工程收据；DEV 推进阶段2兼容，QA 审计阶段2–4。",
+  "environment_blockers": [
+    "目标生产CPU、性能/质量及预算目标尚未冻结",
+    "真实人工审核/Gold未建立；351公开正文候选仍不具训练资格",
+    "DeepSeek真实付费API未执行；Mock/IMPORT不等于live集成"
+  ],
+  "workflow_preferences": {
+    "commit_message": "简要叙述本次具体修改内容，必要时关联Task/Bug ID"
+  },
+  "integration_regression": {
+    "commit": "9fb053e",
+    "status": "FAILED",
+    "ruff": "PASSED",
+    "backend_session": 77857,
+    "finetuning_session": 7552,
+    "backend_receipt": "finetuning/artifacts/backend-9fb053e-exit.json",
+    "finetuning_receipt": "finetuning/artifacts/finetuning-9fb053e-exit.json",
+    "note": "业务代码在运行期间冻结；长测试日志及进程退出码耐久保存",
+    "backend": "102 passed, exit 0 in approved test environment",
+    "finetuning": "577 passed, 2 failed",
+    "failures": [
+      "T12 QA baseline injection uses old runner interface",
+      "T12 QA source support fixture lacks rules provenance"
+    ],
+    "retest": {
+      "commit": "a13e1c9",
+      "status": "SUPERSEDED",
+      "session": 42818,
+      "receipt": "finetuning/artifacts/finetuning-a13e1c9-exit.json",
+      "qa_commit": "cfc9695"
+    },
+    "current_retest": {
+      "commit": "f887555",
+      "status": "PASSED",
+      "session": 31496,
+      "receipt": "finetuning/artifacts/finetuning-f887555-exit.json",
+      "passed": 579,
+      "returncode": 0
+    },
+    "t15_t16_broad_retest": {
+      "commit": "0111e07",
+      "status": "PASSED",
+      "passed": 622,
+      "returncode": 0,
+      "receipt": "finetuning/artifacts/qa-finetuning-0111e07-local.xml",
+      "excluded": [
+        "qa/test_t15_preflight_2k.py",
+        "qa/test_t23_engineering.py"
+      ]
+    },
+    "t17_integration_retest": {
+      "development_commit": "8ce29ae",
+      "qa_commit": "f6d0b5c",
+      "status": "PASSED",
+      "passed": 663,
+      "returncode": 0,
+      "receipt": "finetuning/artifacts/qa-t17-integration.xml",
+      "excluded": [
+        "qa/test_t15_preflight_2k.py (独立批次 8 项通过)",
+        "T23 依赖 0.8B 模型和重放报告的两个工程测试"
+      ]
+    },
+    "t17_preintegration_backend_retest": {
+      "commit": "88793f1",
+      "status": "PASSED",
+      "passed": 102,
+      "returncode": 0,
+      "receipt": "finetuning/artifacts/qa-backend-88793f1.xml",
+      "note": "默认沙箱运行无输出后中断；在此前验证可用的本地测试环境重跑，12.03 秒完成。"
+    },
+    "t17_preintegration_broad_retest": {
+      "commit": "626b95b",
+      "status": "PASSED",
+      "passed": 640,
+      "returncode": 0,
+      "receipt": "finetuning/artifacts/qa-finetuning-626b95b-local.xml",
+      "excluded": [
+        "qa/test_t15_preflight_2k.py (独立批次8项通过)",
+        "qa/test_t23_engineering.py"
+      ]
+    },
+    "t16_producer_broad_retest": {
+      "commit": "e307f1c",
+      "status": "PASSED",
+      "passed": 640,
+      "returncode": 0,
+      "receipt": "finetuning/artifacts/qa-finetuning-e307f1c-local.xml",
+      "excluded": [
+        "qa/test_t15_preflight_2k.py (独立批次8项通过)",
+        "qa/test_t23_engineering.py"
+      ]
+    }
+  }
+}

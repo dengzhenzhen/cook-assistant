@@ -1,0 +1,422 @@
+{
+  "$defs": {
+    "ContinuousExtract": {
+      "additionalProperties": false,
+      "properties": {
+        "task_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Task Ids",
+          "type": "array"
+        },
+        "max_gap_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Max Gap Seconds",
+          "type": "integer"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "task_ids",
+        "evidence"
+      ],
+      "title": "ContinuousExtract",
+      "type": "object"
+    },
+    "DependencyExtract": {
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "title": "Before",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "before",
+        "evidence"
+      ],
+      "title": "DependencyExtract",
+      "type": "object"
+    },
+    "EvidenceSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "quote": {
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "quote"
+      ],
+      "title": "EvidenceSpan",
+      "type": "object"
+    },
+    "HoldExtract": {
+      "additionalProperties": false,
+      "properties": {
+        "resource_alias": {
+          "title": "Resource Alias",
+          "type": "string"
+        },
+        "quantity": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "start_task": {
+          "title": "Start Task",
+          "type": "string"
+        },
+        "end_task": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Task"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "resource_alias",
+        "start_task",
+        "evidence"
+      ],
+      "title": "HoldExtract",
+      "type": "object"
+    },
+    "IngredientExtract": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "name_evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "minItems": 1,
+          "title": "Name Evidence",
+          "type": "array"
+        },
+        "quantity_raw": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity Raw"
+        },
+        "unit": {
+          "default": "",
+          "title": "Unit",
+          "type": "string"
+        },
+        "quantity_state": {
+          "$ref": "#/$defs/SourceState"
+        },
+        "quantity_evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "title": "Quantity Evidence",
+          "type": "array"
+        },
+        "estimate_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimate Reason"
+        }
+      },
+      "required": [
+        "name",
+        "name_evidence",
+        "quantity_state"
+      ],
+      "title": "IngredientExtract",
+      "type": "object"
+    },
+    "ResourceExtract": {
+      "additionalProperties": false,
+      "properties": {
+        "alias": {
+          "title": "Alias",
+          "type": "string"
+        },
+        "quantity": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "alias",
+        "evidence"
+      ],
+      "title": "ResourceExtract",
+      "type": "object"
+    },
+    "SourceState": {
+      "enum": [
+        "explicit",
+        "estimated",
+        "unknown",
+        "missing"
+      ],
+      "title": "SourceState",
+      "type": "string"
+    },
+    "StepExtract": {
+      "additionalProperties": false,
+      "properties": {
+        "local_id": {
+          "minLength": 1,
+          "title": "Local Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "name_evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "minItems": 1,
+          "title": "Name Evidence",
+          "type": "array"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "duration_state": {
+          "$ref": "#/$defs/SourceState"
+        },
+        "duration_evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "title": "Duration Evidence",
+          "type": "array"
+        },
+        "estimate_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimate Reason"
+        },
+        "attention_type": {
+          "default": "active",
+          "enum": [
+            "active",
+            "passive",
+            "intermittent"
+          ],
+          "title": "Attention Type",
+          "type": "string"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/$defs/ResourceExtract"
+          },
+          "title": "Resources",
+          "type": "array"
+        },
+        "dependencies": {
+          "items": {
+            "$ref": "#/$defs/DependencyExtract"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "local_id",
+        "name",
+        "name_evidence",
+        "duration_state"
+      ],
+      "title": "StepExtract",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "output_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Output Version",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "name_evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceSpan"
+      },
+      "minItems": 1,
+      "title": "Name Evidence",
+      "type": "array"
+    },
+    "servings": {
+      "anyOf": [
+        {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Servings"
+    },
+    "servings_state": {
+      "$ref": "#/$defs/SourceState"
+    },
+    "servings_evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceSpan"
+      },
+      "title": "Servings Evidence",
+      "type": "array"
+    },
+    "servings_estimate_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Servings Estimate Reason"
+    },
+    "ingredients": {
+      "items": {
+        "$ref": "#/$defs/IngredientExtract"
+      },
+      "title": "Ingredients",
+      "type": "array"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/StepExtract"
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "holds": {
+      "items": {
+        "$ref": "#/$defs/HoldExtract"
+      },
+      "title": "Holds",
+      "type": "array"
+    },
+    "continuous_groups": {
+      "items": {
+        "$ref": "#/$defs/ContinuousExtract"
+      },
+      "title": "Continuous Groups",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "name_evidence",
+    "servings_state",
+    "ingredients",
+    "steps"
+  ],
+  "title": "LayeredOutput",
+  "type": "object"
+}

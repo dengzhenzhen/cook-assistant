@@ -151,3 +151,9 @@ print(plan.model_dump_json(indent=2))
 建模参考：[OR-Tools 官方调度文档](https://github.com/google/or-tools/blob/stable/ortools/sat/docs/scheduling.md)。
 
 烹饪执行支持同时显示手动和自动设备任务、步骤备注、确认后衔接与真实重排。离线编辑进入持久队列，进度按版本同步；冲突保留双方备份。APK 使用方法见 [Android 安装说明](docs/ANDROID.md)。
+
+## 菜谱文字蒸馏与微调
+
+独立实验代码与操作说明见 [finetuning/README.md](finetuning/README.md)，任务顺序和验收以 [主计划](docs/RECIPE_DISTILLATION_PLAN.md) 为准。当前 T01/T02/T03/T04/T07 已完成独立验收，涵盖文字契约、真实模型兼容性、来源快照、搜索种子与输出转换；T05 正在推进。人工金标准、真实训练及目标机部署性能仍按主计划验证，未验证项不代表可用于生产。
+
+恢复工作时读取 [.agent-state/progress.md](.agent-state/progress.md) 和 [决策记录](docs/RECIPE_DISTILLATION_DECISIONS.md)。

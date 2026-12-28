@@ -1,0 +1,18 @@
+{
+  "version": "t23-stage2-budget-3",
+  "status": "BLOCKED_NOT_FROZEN",
+  "approved_by": null,
+  "approval_path": null,
+  "approved_at": null,
+  "strict_preflight_sha256": null,
+  "comparison_sha256": null,
+  "qwen35_profile_sha256": null,
+  "pack_manifest_sha256": null,
+  "routes": ["direct", "layered"],
+  "max_trials_per_model": 2,
+  "max_trials_per_route": 1,
+  "max_runtime_seconds_per_route": 3600,
+  "max_spend_usd_per_route": 1.0,
+  "max_total_runtime_seconds_per_model": 7200,
+  "max_total_spend_usd_per_model": 2.0
+}
