@@ -252,3 +252,38 @@ def test_plan_reports_missing_oven_without_target(client):
         'recipe_ids': ['test-recipe'], 'kitchen_id': kitchen['kitchen_id']})
     assert result.status_code == 409
     assert result.json()['detail'] == 'insufficient resource oven: need 1, available 0'
+
+
+def test_template_reuses_account_edits_and_schedules_on_one_burner(client):
+    from service.sample_meal import TEMPLATE, for_account
+    path = f'/api/v1/meal-templates/{TEMPLATE}/import'
+    rows = client.post(path).json()
+    assert len(rows) == 3
+    assert {t['id'] for r in rows for t in r['tasks']}.isdisjoint(
+        t.id for r in for_account('other') for t in r.tasks)
+    rows[0]['name'] = '我的汤'
+    assert client.put('/api/v1/recipes/' + rows[0]['recipe_id'], json=rows[0]).is_success
+    assert client.post(path).json() == rows
+    assert len(client.get('/api/v1/recipes').json()) == 3
+    kitchen = client.get('/api/v1/kitchens/default').json()
+    kitchen['capacities']['burner'] = 1
+    assert client.put('/api/v1/kitchens/' + kitchen['kitchen_id'], json=kitchen).is_success
+    response = client.post('/api/v1/plans/from-recipes', json={
+        'recipe_ids': [r['recipe_id'] for r in rows], 'kitchen_id': kitchen['kitchen_id']})
+    assert response.is_success, response.text
+    assert response.json()['request']['capacities']['burner'] == 1
+
+
+def test_template_allows_manual_simmer_confirmation_while_holding_burner():
+    from service.sample_meal import preview
+    from cook_scheduler import Request, generate_plan
+    request = preview()['request']
+    request.update(now_seconds=490, execution=[
+        dict(task_id='s0', actual_start=0, actual_end=180),
+        dict(task_id='s1', actual_start=180, actual_end=480),
+        dict(task_id='s2', actual_start=490, remaining_seconds=720),
+    ])
+    plan = generate_plan(Request.model_validate(request))
+    assert next(t for t in plan.tasks if t.task_id == 's2').start_seconds == 490
+    assert any(h['resource'] == 'burner' and h['start_task'] == 's1' and h['end_task'] == 's3'
+               for h in request['holds'])

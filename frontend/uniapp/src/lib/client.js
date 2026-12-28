@@ -87,6 +87,7 @@ export const api = {
     }
   },
   profile: () => request('/api/v1/profile'),
+  importTemplate: id => request(`/api/v1/meal-templates/${encode(id)}/import`, { method: 'POST' }),
   recipes: () => request('/api/v1/recipes'),
   getRecipe: (id) => request(`/api/v1/recipes/${encode(id)}`),
   scaleRecipe: (id, targetServings) => request(`/api/v1/recipes/${encode(id)}/scale`, { method: 'POST', data: { target_servings: targetServings } }),

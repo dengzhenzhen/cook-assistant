@@ -201,3 +201,24 @@ test('menu resolve and plan requests preserve edited names, portions, and menu c
     assert.deepEqual(calls[1].data.meal_preferences, { mode: 'quick', time_minutes: 10, effort: 'low' })
   } finally { auth.value = previous; delete globalThis.uni }
 })
+
+test('late success and conflict cannot mutate a different account queue', async () => {
+  const original = api.syncEdit
+  try {
+    for (const conflict of [false, true]) {
+      const other = 'other-' + conflict
+      const doc = { recipe_id: 'same-key', name: '汤' }
+      setAccount(other)
+      queueEdit('recipe', null, doc)
+      setAccount('origin-' + conflict)
+      queueEdit('recipe', null, doc)
+      api.syncEdit = async () => {
+        setAccount(other)
+        if (conflict) throw new ApiError(409, '旧账号冲突')
+        return { document: doc }
+      }
+      await flushEdits()
+      assert.equal(pendingEdits()[0].status, 'pending')
+    }
+  } finally { api.syncEdit = original }
+})

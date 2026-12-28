@@ -67,3 +67,19 @@ test('same-name candidates include available servings and ingredient clues', () 
   assert.equal(candidateSummary({ name: '番茄炒蛋', servings: 2, ingredient_names: ['番茄', '鸡蛋'], confirmed: true }), '番茄炒蛋 · 2 人份 · 番茄、鸡蛋')
   assert.equal(candidateSummary({ name: '番茄炒蛋', confirmed: false }), '番茄炒蛋（待审核）')
 })
+
+import { reviewedRows, notAddedReason } from '../src/lib/menu.js'
+test('review tracks renamed recipes by row and id through offline and conflict states', () => {
+  const row = { row_id: 'a', name: '汤', resolution: { recipe_id: 'r', status: 'needs_review' } }
+  const recipe = { recipe_id: 'r', confirmed: true, name: '冬瓜汤' }
+  const rows = [row, { ...row, row_id: 'b' }]
+  const local = reviewedRows(rows, 'a', recipe, { status: 'pending' })
+  assert.equal(notAddedReason(local[0]), '仅本机保存')
+  assert.equal(local[1], rows[1])
+  assert.equal(notAddedReason(reviewedRows(local, 'a', recipe, { status: 'conflict' })[0]), '同步冲突')
+  const done = reviewedRows(local, 'a', recipe)[0]
+  assert.equal(done.resolution.saved_name, '冬瓜汤')
+  assert.equal(notAddedReason(done), '')
+  assert.equal(reviewedRows(rows, 'a', { ...recipe, recipe_id: 'other' })[0], row)
+  assert.deepEqual(reviewedRows([], 'a', recipe), [])
+})

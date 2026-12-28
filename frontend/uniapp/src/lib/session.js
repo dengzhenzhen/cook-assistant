@@ -130,9 +130,9 @@ export function tick(session, now = new Date()) {
   session.resting = false
   for (const task of tasksOf(session)) {
     const state = session.states[task.id]
-    if (state?.status === 'running' && automatic(session, task) && seconds >= state.started + task.duration_seconds + (session.auto_seconds ?? 60)) {
+    if (state?.status === 'running' && automatic(session, task) && seconds >= deadline(session, task) + (session.auto_seconds ?? 60)) {
       state.status = 'completed'
-      state.ended = state.started + task.duration_seconds + (session.auto_seconds ?? 60)
+      state.ended = deadline(session, task) + (session.auto_seconds ?? 60)
       changed = true
     }
   }
@@ -153,7 +153,37 @@ export function buildReplan(session, now = new Date()) {
   request.now_seconds = elapsed(session, now)
   request.execution = Object.entries(session.states).map(([task_id, state]) => ({ task_id, actual_start: state.started,
     actual_end: state.status === 'completed' ? state.ended : null,
-    remaining_seconds: state.status === 'running' ? Math.min(86400, Math.max(1, (taskOf(session, task_id)?.duration_seconds || 1) - (request.now_seconds - state.started))) : null }))
+    remaining_seconds: state.status === 'running' ? Math.min(86400, Math.max(1, deadline(session, taskOf(session, task_id)) - request.now_seconds)) : null }))
   return request
 }
 export function applyReplan(session, plan) { session.snapshot.plan = clone(plan); session.needs_replan = false; return session }
+
+export function deadline(session, task) {
+  const state = session.states[task.id]
+  return state.started + task.duration_seconds + (state.extra_seconds || 0)
+}
+
+export function extendTimer(session, id, minutes, now = new Date()) {
+  const task = taskOf(session, id)
+  const state = session.states[id]
+  if (session.status === 'exited' || state?.status !== 'running' || !hasCountdown(task) || ![1, 3].includes(minutes)) return false
+  const end = deadline(session, task)
+  const current = elapsed(session, now)
+  const next = Math.max(end, current) + minutes * 60
+  if (next - current > 86400 || (automatic(session, task) && current >= end + (session.auto_seconds ?? 60))) return false
+  state.extra_seconds = next - state.started - task.duration_seconds
+  session.needs_replan = true
+  return true
+}
+
+export function dueAlerts(session, now = new Date()) {
+  if (session.status === 'exited') return []
+  return tasksOf(session).filter(task => {
+    const state = session.states[task.id]
+    if (state?.status !== 'running' || !hasCountdown(task)) return false
+    const end = deadline(session, task)
+    if (elapsed(session, now) < end || state.alerted_at === end) return false
+    state.alerted_at = end
+    return true
+  })
+}

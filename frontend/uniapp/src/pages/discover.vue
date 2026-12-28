@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
 import { api, auth } from '../lib/client.js'
 import { storage, selected, getAccount } from '../lib/storage.js'
-import { candidateSummary, cleanName, editDish, menuRequest, menuSettings, normalizeDishes, resolveRowsSafely, settingsForMode } from '../lib/menu.js'
+import { flushEdits, pendingEdits } from '../lib/outbox.js'
+import { reviewedRows, notAddedReason, candidateSummary, cleanName, editDish, menuRequest, menuSettings, normalizeDishes, resolveRowsSafely, settingsForMode } from '../lib/menu.js'
 import { errorText, go, tab, toast, uid } from '../utils.js'
 
 const modes = [
@@ -51,11 +52,40 @@ onShow(() => {
   chosen.value = selected.get()
   error.value = ''
   startPolling()
-  const reviewed = dishes.value.filter(dish => dish.resolution?.status === 'needs_review' && dish.review_opened && dish.resolution.recipe_id && !storage.get(`draft:${dish.resolution.recipe_id}`))
-  if (reviewed.length) resolveRows(reviewed)
+  checkReviews(false)
 })
-onHide(() => { visible = false; stopPolling() })
-onUnload(() => { visible = false; stopPolling() })
+let visit = 0
+function leave() { visible = false; visit++; stopPolling() }
+onHide(leave)
+onUnload(leave)
+
+const nextReview = computed(() => dishes.value.find(row => row.resolution?.status === 'needs_review'))
+const excluded = computed(() => dishes.value.filter(notAddedReason)
+  .map(row => row.name + '（' + notAddedReason(row) + '）').join('、'))
+
+async function checkReviews(retry) {
+  const account = pageAccount
+  const token = visit
+  const current = () => visible && token === visit && account === getAccount()
+  const rows = dishes.value.filter(row => ['local', 'conflict'].includes(row.resolution?.status) ||
+    (row.resolution?.status === 'needs_review' && row.review_opened && !storage.get(`draft:${row.resolution.recipe_id}`)))
+  if (!rows.length || !current()) return
+  if (retry) {
+    try { await flushEdits() }
+    catch (cause) { if (current()) error.value = errorText(cause) }
+  }
+  for (const row of rows) {
+    if (!current()) return
+    const id = row.resolution.recipe_id
+    const pending = pendingEdits().find(edit => edit.document.recipe_id === id)
+    try {
+      const recipe = pending?.document || await api.getRecipe(id)
+      if (!current()) return
+      dishes.value = reviewedRows(dishes.value, row.row_id, recipe, pending)
+      save()
+    } catch (cause) { if (current()) error.value = errorText(cause) }
+  }
+}
 
 function setMode(mode) { if (busy.value) return; settings.value = settingsForMode(mode, settings.value); save() }
 function changeCount(delta) { if (busy.value) return; settings.value = menuSettings({ ...settings.value, dish_count: settings.value.dish_count + delta }); save() }
@@ -81,6 +111,7 @@ async function generate() {
   if (busy.value || getAccount() !== pageAccount) return
   tidyDishes()
   const account = getAccount()
+  const token = visit
   let request
   try { request = menuRequest(settings.value, dishes.value, ingredientsText.value) }
   catch (cause) { error.value = cause.message; return }
@@ -88,12 +119,12 @@ async function generate() {
   error.value = ''
   try {
     const result = await api.recommendMenu(request)
-    if (getAccount() !== account) return
+    if (getAccount() !== account || token !== visit) return
     dishes.value = withIds(normalizeDishes(result.dishes, settings.value.dish_count))
     warnings.value = Array.isArray(result.warnings) ? result.warnings : []
     save()
   } catch (cause) {
-    if (getAccount() !== account) return
+    if (getAccount() !== account || token !== visit) return
     error.value = errorText(cause)
   } finally { generating.value = false }
 }
@@ -118,19 +149,20 @@ function chooseAll() {
 async function resolveRows(rows) {
   if (busy.value || !rows.length || getAccount() !== pageAccount) return
   const account = getAccount()
+  const token = visit
   const requested = rows.map(dish => ({ row_id: dish.row_id, name: cleanName(dish.name), choice_recipe_id: dish.choice_recipe_id }))
   const names = requested.map(dish => dish.name)
   if (names.some(name => !name)) { error.value = '请先填写每道菜的名称。'; return }
   resolving.value = true
   error.value = ''
   try {
-    const updated = await resolveRowsSafely(api.resolveMenu, requested, () => dishes.value, () => getAccount() === account)
+    const updated = await resolveRowsSafely(api.resolveMenu, requested, () => dishes.value, () => getAccount() === account && token === visit)
     if (!updated) return
     dishes.value = updated
     save()
     startPolling()
   } catch (cause) {
-    if (getAccount() !== account) return
+    if (getAccount() !== account || token !== visit) return
     error.value = `${errorText(cause)}。处理结果未确认，请手动重试；重试可能消耗 AI 配额。`
   } finally { resolving.value = false }
 }
@@ -153,13 +185,14 @@ function reviewDish(dish) {
   if (!id) return
   dishes.value = dishes.value.map(row => row.row_id === dish.row_id ? { ...row, review_opened: true } : row)
   save()
-  go('editor', `?id=${encodeURIComponent(id)}`)
+  go('editor', `?id=${encodeURIComponent(id)}&menuRow=${encodeURIComponent(dish.row_id)}`)
 }
 
 async function pollJobs() {
   if (polling || getAccount() !== pageAccount) return
   polling = true
   const account = getAccount()
+  const token = visit
   try {
     for (const dish of dishes.value.filter(row => row.resolution?.status === 'import_pending')) {
       const { row_id, name } = dish
@@ -167,7 +200,7 @@ async function pollJobs() {
       if (!jobId) continue
       try {
         const job = await api.importJob(jobId)
-        if (getAccount() !== account) return
+        if (getAccount() !== account || token !== visit) return
         const current = dishes.value.find(row => row.row_id === row_id && cleanName(row.name) === cleanName(name) && row.resolution?.job_id === jobId)
         if (!current) continue
         if (job.status === 'completed' && job.recipe?.recipe_id) {
@@ -180,7 +213,7 @@ async function pollJobs() {
           save()
         }
       } catch (cause) {
-        if (getAccount() !== account) return
+        if (getAccount() !== account || token !== visit) return
         error.value = `检查 ${name} 的导入进度失败：${errorText(cause)}`
       }
     }
@@ -225,6 +258,9 @@ function startPolling() {
         <text v-if="dish.reason" class="reason">{{ dish.reason }}</text>
         <text v-if="dish.estimated_minutes" class="muted estimate">约 {{ dish.estimated_minutes }} 分钟 · 估计，完整菜谱后验证</text>
         <view class="dish-actions">
+          <text v-if="dish.resolution?.status === 'matched'" class="muted">已确认可用 · {{ dish.resolution.saved_name || dish.name }}</text>
+          <button v-if="dish.resolution?.status === 'local'" class="secondary" @click="checkReviews(true)">仅本机保存 · 重试同步</button>
+          <button v-if="dish.resolution?.status === 'conflict'" class="secondary" @click="tab('mine')">同步冲突 · 去处理</button>
           <button v-if="dish.resolution?.status === 'matched' || (!dish.resolution && dish.matched_recipe_id)" class="secondary inline-button" :disabled="busy || chosen.includes(dish.resolution?.recipe_id || dish.matched_recipe_id)" @click="chooseDish(dish)">{{ chosen.includes(dish.resolution?.recipe_id || dish.matched_recipe_id) ? '已加入计划' : '加入做饭计划' }}</button>
           <view v-if="dish.resolution?.status === 'needs_choice'"><text class="muted">找到相似菜谱，请选择一份：</text><view class="choices" :class="{ locked: busy }"><text v-for="candidate in dish.resolution.candidates || []" :key="candidate.recipe_id" class="chip" @click="chooseCandidate(dish, candidate.recipe_id)">{{ candidateSummary(candidate) }}</text></view></view>
           <button v-if="dish.resolution?.status === 'needs_review'" class="secondary inline-button" :disabled="busy" @click="reviewDish(dish)">审核菜谱并保存</button>
@@ -232,9 +268,11 @@ function startPolling() {
           <view v-if="dish.resolution?.status === 'failed'"><text class="error">{{ dish.resolution.error || '处理失败' }}</text><button class="secondary inline-button" :disabled="busy" @click="retryDish(dish)">只重试这道菜</button></view>
         </view>
       </view>
+      <text v-if="excluded" class="muted">暂未加入：{{ excluded }}</text>
+      <button v-if="nextReview" class="secondary" :disabled="busy" @click="reviewDish(nextReview)">审核下一道 · {{ nextReview.name }}</button>
       <button v-if="dishes.length < 6" class="secondary" :disabled="busy" @click="addDish">＋ 加一道菜</button>
       <button class="primary" :disabled="busy || !dishes.some(dish => !dish.resolution)" @click="confirmMenu">{{ resolving ? '正在检查并导入…' : '确认菜单，准备菜谱' }}</button>
-      <button v-if="dishes.some(dish => dish.resolution?.status === 'matched' || (!dish.resolution && dish.matched_recipe_id))" class="secondary" :disabled="busy" @click="chooseAll">将可用菜谱加入做饭计划</button>
+      <button v-if="dishes.some(dish => dish.resolution?.status === 'matched' || (!dish.resolution && dish.matched_recipe_id))" class="secondary" :disabled="busy" @click="chooseAll">将已确认的菜加入计划</button>
       <button v-if="chosen.length" class="secondary" @click="tab('plan')">查看做饭计划（已选 {{ chosen.length }} 道）</button>
     </view>
   </view>

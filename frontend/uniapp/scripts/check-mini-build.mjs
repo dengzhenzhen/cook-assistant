@@ -19,7 +19,16 @@ function check(directory) {
     }
   }
 }
-check('dist/build/mp-weixin')
+const root = 'dist/build/mp-weixin'
+const manifest = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'))
+for (const page of manifest.pages) {
+  for (const ext of ['wxml', 'js', 'json']) {
+    const file = join(root, page + '.' + ext)
+    assert.ok(readFileSync(file, 'utf8').trim(), 'Empty page file: ' + file)
+  }
+}
+console.log('Verified page files for ' + manifest.pages.length + ' registered pages.')
+check(root)
 const client = readFileSync('dist/build/mp-weixin/lib/client.js', 'utf8')
 assert.ok(!client.includes('import.meta'), 'Unresolved import.meta in mini-program client')
 if (process.env.VITE_API_BASE_URL) {

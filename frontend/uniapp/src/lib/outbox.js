@@ -1,4 +1,4 @@
-import { get, set, remove } from './storage.js'
+import { get, set, remove, getAccount } from './storage.js'
 import { api } from './client.js'
 
 const KEY = 'edit_outbox'
@@ -29,6 +29,7 @@ export function queueEdit(kind, base, document) {
   return edit
 }
 export async function flushEdits() {
+  const owner = getAccount()
   const results = []
   const attempted = new Set()
   while (true) {
@@ -42,6 +43,7 @@ export async function flushEdits() {
       const result = edit.kind === 'kitchen'
         ? { document: await api.saveKitchen(edit.document) }
         : await api.syncEdit({ kind: edit.kind, base: edit.base, document: edit.document })
+      if (owner !== getAccount()) return results
       const latest = pendingEdits()
       const index = latest.findIndex(row => row.kind + ':' + (row.document.recipe_id || row.document.kitchen_id) === key)
       if (index >= 0) {
@@ -51,6 +53,7 @@ export async function flushEdits() {
       }
       results.push({ edit, result })
     } catch (error) {
+      if (owner !== getAccount()) return results
       if (error.status === 409) {
         const latest = pendingEdits()
         const index = latest.findIndex(row => row.kind + ':' + (row.document.recipe_id || row.document.kitchen_id) === key)

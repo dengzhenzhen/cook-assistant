@@ -114,3 +114,34 @@ async def from_recipes(payload:SavedPlanRequest,db:DB,user:Owner):
             'recipes':{r.recipe_id:r.name for r in recipes},
             'recipe_snapshots': {r.recipe_id: scale_recipe(r, payload.servings_by_recipe.get(r.recipe_id, r.servings)) for r in recipes},
             'menu_assessment': assess_menu(payload.meal_preferences, recipes, plan, payload.servings_by_recipe)}
+
+
+@router.post('/meal-templates/{template}/import', response_model=list[Recipe])
+async def import_template(template: str, db: DB, user: Owner):
+    from ..sample_meal import TEMPLATE, for_account
+    if template != TEMPLATE:
+        raise HTTPException(404, '示例版本不存在。')
+    copies = list(for_account(user))
+    # A competing import may win the unique-key race. Read its committed copies.
+    for attempt in range(2):
+        result = []
+        missing = []
+        for recipe in copies:
+            row = await db.get(RecipeRow, recipe.recipe_id)
+            if row is None:
+                missing.append(RecipeRow(id=recipe.recipe_id, user_id=user, document=recipe.model_dump()))
+                result.append(recipe)
+            elif row.user_id == user:
+                result.append(Recipe.model_validate(row.document))
+            else:
+                raise HTTPException(409, '无法加入示例，请联系管理员。')
+        if not missing:
+            return result
+        db.add_all(missing)
+        try:
+            await db.commit()
+            return result
+        except IntegrityError:
+            await db.rollback()
+            if attempt:
+                raise HTTPException(409, '加入示例失败，请重试。')

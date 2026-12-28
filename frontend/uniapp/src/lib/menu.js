@@ -114,3 +114,19 @@ export async function resolveRowsSafely(call, requested, getRows, isCurrent) {
   const result = await call({ names, selected_recipe_ids })
   return isCurrent() ? applyResolution(getRows(), requested, result.items) : null
 }
+
+// Row and recipe identities must both survive the editor round-trip.
+export function reviewedRows(rows, rowId, recipe, pending) {
+  return rows.map(row => {
+    if (row.row_id !== rowId || row.resolution?.recipe_id !== recipe.recipe_id) return row
+    const status = pending ? (pending.status === 'conflict' ? 'conflict' : 'local')
+      : recipe.confirmed ? 'matched' : 'needs_review'
+    return { ...row, resolution: { status, recipe_id: recipe.recipe_id, saved_name: recipe.name } }
+  })
+}
+
+export function notAddedReason(row) {
+  if (!row.resolution && row.matched_recipe_id) return ''
+  return { matched: '', needs_review: '待审核', needs_choice: '待选择同名菜谱', failed: '导入失败',
+    import_pending: '正在生成', local: '仅本机保存', conflict: '同步冲突' }[row.resolution?.status] ?? '待确认菜单'
+}

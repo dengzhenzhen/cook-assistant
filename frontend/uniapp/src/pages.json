@@ -3,6 +3,8 @@
     { "path": "pages/recipes", "style": { "navigationBarTitleText": "菜谱" } },
     { "path": "pages/plan", "style": { "navigationBarTitleText": "做饭" } },
     { "path": "pages/mine", "style": { "navigationBarTitleText": "我的" } },
+    { "path": "pages/guest", "style": { "navigationBarTitleText": "体验做饭" } },
+    { "path": "pages/sample", "style": { "navigationBarTitleText": "确认示例菜单" } },
     { "path": "pages/login", "style": { "navigationBarTitleText": "登录" } },
     { "path": "pages/import", "style": { "navigationBarTitleText": "导入菜谱" } },
     { "path": "pages/discover", "style": { "navigationBarTitleText": "今天吃什么" } },

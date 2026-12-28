@@ -1,0 +1,804 @@
+{
+  "template": "dinner-v1",
+  "request": {
+    "tasks": [
+      {
+        "id": "s0",
+        "recipe_id": "s",
+        "name": "冬瓜去皮切片，海带洗净",
+        "notes": "",
+        "duration_seconds": 180,
+        "dependencies": [],
+        "attention_type": "active",
+        "resources": {
+          "knife": 1,
+          "board": 1
+        }
+      },
+      {
+        "id": "s1",
+        "recipe_id": "s",
+        "name": "汤锅加水、冬瓜和海带，烧开转小火",
+        "notes": "",
+        "duration_seconds": 300,
+        "dependencies": [
+          "s0"
+        ],
+        "attention_type": "active",
+        "resources": {}
+      },
+      {
+        "id": "s2",
+        "recipe_id": "s",
+        "name": "小火炖至冬瓜透明，留意水量",
+        "notes": "",
+        "duration_seconds": 720,
+        "dependencies": [
+          "s1"
+        ],
+        "attention_type": "passive",
+        "resources": {}
+      },
+      {
+        "id": "s3",
+        "recipe_id": "s",
+        "name": "关火加盐，盛汤",
+        "notes": "",
+        "duration_seconds": 60,
+        "dependencies": [
+          "s2"
+        ],
+        "attention_type": "active",
+        "resources": {}
+      },
+      {
+        "id": "t0",
+        "recipe_id": "t",
+        "name": "洗净番茄切块",
+        "notes": "",
+        "duration_seconds": 120,
+        "dependencies": [],
+        "attention_type": "active",
+        "resources": {
+          "knife": 1,
+          "board": 1
+        }
+      },
+      {
+        "id": "t1",
+        "recipe_id": "t",
+        "name": "打散鸡蛋",
+        "notes": "",
+        "duration_seconds": 60,
+        "dependencies": [
+          "t0"
+        ],
+        "attention_type": "active",
+        "resources": {
+          "bowl": 1
+        }
+      },
+      {
+        "id": "t2",
+        "recipe_id": "t",
+        "name": "热油炒熟鸡蛋，盛出",
+        "notes": "",
+        "duration_seconds": 120,
+        "dependencies": [
+          "t1"
+        ],
+        "attention_type": "active",
+        "resources": {
+          "wok": 1,
+          "burner": 1
+        }
+      },
+      {
+        "id": "t3",
+        "recipe_id": "t",
+        "name": "炒软番茄，加蛋和盐翻匀，盛出洗锅",
+        "notes": "",
+        "duration_seconds": 240,
+        "dependencies": [
+          "t2"
+        ],
+        "attention_type": "active",
+        "resources": {
+          "wok": 1,
+          "burner": 1
+        }
+      },
+      {
+        "id": "g0",
+        "recipe_id": "g",
+        "name": "小白菜洗净沥干，切段",
+        "notes": "",
+        "duration_seconds": 180,
+        "dependencies": [],
+        "attention_type": "active",
+        "resources": {
+          "knife": 1,
+          "board": 1
+        }
+      },
+      {
+        "id": "g1",
+        "recipe_id": "g",
+        "name": "热锅加油，炒熟小白菜，加盐盛出洗锅",
+        "notes": "",
+        "duration_seconds": 180,
+        "dependencies": [
+          "g0"
+        ],
+        "attention_type": "active",
+        "resources": {
+          "wok": 1,
+          "burner": 1
+        }
+      }
+    ],
+    "capacities": {
+      "burner": 2,
+      "wok": 1,
+      "pot": 1,
+      "knife": 1,
+      "board": 1,
+      "bowl": 1
+    },
+    "cook_count": 1,
+    "holds": [
+      {
+        "resource": "pot",
+        "quantity": 1,
+        "start_task": "s1",
+        "end_task": "s3"
+      },
+      {
+        "resource": "burner",
+        "quantity": 1,
+        "start_task": "s1",
+        "end_task": "s3"
+      }
+    ],
+    "continuous_groups": [
+      {
+        "task_ids": [
+          "t2",
+          "t3"
+        ],
+        "max_gap_seconds": 0
+      }
+    ],
+    "max_holding_seconds": {
+      "s": 300,
+      "t": 300,
+      "g": 300
+    },
+    "target_finish_seconds": null,
+    "now_seconds": 0,
+    "execution": []
+  },
+  "plan": {
+    "tasks": [
+      {
+        "task_id": "s0",
+        "recipe_id": "s",
+        "name": "冬瓜去皮切片，海带洗净",
+        "notes": "",
+        "start_seconds": 0,
+        "end_seconds": 180,
+        "status": "pending"
+      },
+      {
+        "task_id": "t0",
+        "recipe_id": "t",
+        "name": "洗净番茄切块",
+        "notes": "",
+        "start_seconds": 180,
+        "end_seconds": 300,
+        "status": "pending"
+      },
+      {
+        "task_id": "t1",
+        "recipe_id": "t",
+        "name": "打散鸡蛋",
+        "notes": "",
+        "start_seconds": 300,
+        "end_seconds": 360,
+        "status": "pending"
+      },
+      {
+        "task_id": "s1",
+        "recipe_id": "s",
+        "name": "汤锅加水、冬瓜和海带，烧开转小火",
+        "notes": "",
+        "start_seconds": 360,
+        "end_seconds": 660,
+        "status": "pending"
+      },
+      {
+        "task_id": "s2",
+        "recipe_id": "s",
+        "name": "小火炖至冬瓜透明，留意水量",
+        "notes": "",
+        "start_seconds": 660,
+        "end_seconds": 1380,
+        "status": "pending"
+      },
+      {
+        "task_id": "g0",
+        "recipe_id": "g",
+        "name": "小白菜洗净沥干，切段",
+        "notes": "",
+        "start_seconds": 660,
+        "end_seconds": 840,
+        "status": "pending"
+      },
+      {
+        "task_id": "t2",
+        "recipe_id": "t",
+        "name": "热油炒熟鸡蛋，盛出",
+        "notes": "",
+        "start_seconds": 840,
+        "end_seconds": 960,
+        "status": "pending"
+      },
+      {
+        "task_id": "t3",
+        "recipe_id": "t",
+        "name": "炒软番茄，加蛋和盐翻匀，盛出洗锅",
+        "notes": "",
+        "start_seconds": 960,
+        "end_seconds": 1200,
+        "status": "pending"
+      },
+      {
+        "task_id": "g1",
+        "recipe_id": "g",
+        "name": "热锅加油，炒熟小白菜，加盐盛出洗锅",
+        "notes": "",
+        "start_seconds": 1200,
+        "end_seconds": 1380,
+        "status": "pending"
+      },
+      {
+        "task_id": "s3",
+        "recipe_id": "s",
+        "name": "关火加盐，盛汤",
+        "notes": "",
+        "start_seconds": 1380,
+        "end_seconds": 1440,
+        "status": "pending"
+      }
+    ],
+    "allocations": [
+      {
+        "resource": "cook",
+        "quantity": 1,
+        "start_seconds": 0,
+        "end_seconds": 180
+      },
+      {
+        "resource": "knife",
+        "quantity": 1,
+        "start_seconds": 0,
+        "end_seconds": 180
+      },
+      {
+        "resource": "board",
+        "quantity": 1,
+        "start_seconds": 0,
+        "end_seconds": 180
+      },
+      {
+        "resource": "cook",
+        "quantity": 1,
+        "start_seconds": 360,
+        "end_seconds": 660
+      },
+      {
+        "resource": "cook",
+        "quantity": 1,
+        "start_seconds": 1380,
+        "end_seconds": 1440
+      },
+      {
+        "resource": "cook",
+        "quantity": 1,
+        "start_seconds": 180,
+        "end_seconds": 300
+      },
+      {
+        "resource": "knife",
+        "quantity": 1,
+        "start_seconds": 180,
+        "end_seconds": 300
+      },
+      {
+        "resource": "board",
+        "quantity": 1,
+        "start_seconds": 180,
+        "end_seconds": 300
+      },
+      {
+        "resource": "cook",
+        "quantity": 1,
+        "start_seconds": 300,
+        "end_seconds": 360
+      },
+      {
+        "resource": "bowl",
+        "quantity": 1,
+        "start_seconds": 300,
+        "end_seconds": 360
+      },
+      {
+        "resource": "cook",
+        "quantity": 1,
+        "start_seconds": 840,
+        "end_seconds": 960
+      },
+      {
+        "resource": "wok",
+        "quantity": 1,
+        "start_seconds": 840,
+        "end_seconds": 960
+      },
+      {
+        "resource": "burner",
+        "quantity": 1,
+        "start_seconds": 840,
+        "end_seconds": 960
+      },
+      {
+        "resource": "cook",
+        "quantity": 1,
+        "start_seconds": 960,
+        "end_seconds": 1200
+      },
+      {
+        "resource": "wok",
+        "quantity": 1,
+        "start_seconds": 960,
+        "end_seconds": 1200
+      },
+      {
+        "resource": "burner",
+        "quantity": 1,
+        "start_seconds": 960,
+        "end_seconds": 1200
+      },
+      {
+        "resource": "cook",
+        "quantity": 1,
+        "start_seconds": 660,
+        "end_seconds": 840
+      },
+      {
+        "resource": "knife",
+        "quantity": 1,
+        "start_seconds": 660,
+        "end_seconds": 840
+      },
+      {
+        "resource": "board",
+        "quantity": 1,
+        "start_seconds": 660,
+        "end_seconds": 840
+      },
+      {
+        "resource": "cook",
+        "quantity": 1,
+        "start_seconds": 1200,
+        "end_seconds": 1380
+      },
+      {
+        "resource": "wok",
+        "quantity": 1,
+        "start_seconds": 1200,
+        "end_seconds": 1380
+      },
+      {
+        "resource": "burner",
+        "quantity": 1,
+        "start_seconds": 1200,
+        "end_seconds": 1380
+      },
+      {
+        "resource": "pot",
+        "quantity": 1,
+        "start_seconds": 360,
+        "end_seconds": 1440
+      },
+      {
+        "resource": "burner",
+        "quantity": 1,
+        "start_seconds": 360,
+        "end_seconds": 1440
+      }
+    ],
+    "finish_seconds": 1440,
+    "lateness_seconds": 0,
+    "holding_excess_seconds": 0,
+    "optimal": true,
+    "warnings": []
+  },
+  "recipes": {
+    "s": "冬瓜海带汤",
+    "t": "番茄炒蛋",
+    "g": "清炒小白菜"
+  },
+  "recipe_snapshots": {
+    "s": {
+      "recipe_id": "s",
+      "name": "冬瓜海带汤",
+      "base_servings": 2,
+      "target_servings": 2,
+      "rule_version": "ingredient-curves-1",
+      "ingredients": [
+        {
+          "name": "冬瓜",
+          "quantity": "300",
+          "unit": "g",
+          "amount": {
+            "kind": "exact",
+            "value": "300",
+            "upper": null,
+            "unit": "g"
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "300",
+          "original_unit": "克",
+          "effective_rule": {
+            "mode": "linear",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "主辅料比例参考"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        },
+        {
+          "name": "泡发海带丝",
+          "quantity": "80",
+          "unit": "g",
+          "amount": {
+            "kind": "exact",
+            "value": "80",
+            "upper": null,
+            "unit": "g"
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "80",
+          "original_unit": "克",
+          "effective_rule": {
+            "mode": "linear",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "主辅料比例参考"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        },
+        {
+          "name": "水",
+          "quantity": "700",
+          "unit": "ml",
+          "amount": {
+            "kind": "exact",
+            "value": "700",
+            "upper": null,
+            "unit": "ml"
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "700",
+          "original_unit": "毫升",
+          "effective_rule": {
+            "mode": "manual",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "吸水、蒸发与锅具有关，请按实际情况确认"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        },
+        {
+          "name": "盐",
+          "quantity": "适量",
+          "unit": "",
+          "amount": {
+            "kind": "to_taste",
+            "value": null,
+            "upper": null,
+            "unit": ""
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "适量",
+          "original_unit": "",
+          "effective_rule": {
+            "mode": "power",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "调味参考曲线，可按口味修改"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        }
+      ],
+      "warnings": []
+    },
+    "t": {
+      "recipe_id": "t",
+      "name": "番茄炒蛋",
+      "base_servings": 2,
+      "target_servings": 2,
+      "rule_version": "ingredient-curves-1",
+      "ingredients": [
+        {
+          "name": "鸡蛋",
+          "quantity": "3",
+          "unit": "个",
+          "amount": {
+            "kind": "exact",
+            "value": "3",
+            "upper": null,
+            "unit": "个"
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "3",
+          "original_unit": "个",
+          "effective_rule": {
+            "mode": "linear",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "主辅料比例参考"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        },
+        {
+          "name": "番茄",
+          "quantity": "2",
+          "unit": "个",
+          "amount": {
+            "kind": "exact",
+            "value": "2",
+            "upper": null,
+            "unit": "个"
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "2",
+          "original_unit": "个",
+          "effective_rule": {
+            "mode": "linear",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "主辅料比例参考"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        },
+        {
+          "name": "油",
+          "quantity": "15",
+          "unit": "ml",
+          "amount": {
+            "kind": "exact",
+            "value": "15",
+            "upper": null,
+            "unit": "ml"
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "15",
+          "original_unit": "毫升",
+          "effective_rule": {
+            "mode": "affine",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "锅底用油参考：30% 固定，70% 随食材变化"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        },
+        {
+          "name": "盐",
+          "quantity": "适量",
+          "unit": "",
+          "amount": {
+            "kind": "to_taste",
+            "value": null,
+            "upper": null,
+            "unit": ""
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "适量",
+          "original_unit": "",
+          "effective_rule": {
+            "mode": "power",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "调味参考曲线，可按口味修改"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        }
+      ],
+      "warnings": []
+    },
+    "g": {
+      "recipe_id": "g",
+      "name": "清炒小白菜",
+      "base_servings": 2,
+      "target_servings": 2,
+      "rule_version": "ingredient-curves-1",
+      "ingredients": [
+        {
+          "name": "小白菜",
+          "quantity": "300",
+          "unit": "g",
+          "amount": {
+            "kind": "exact",
+            "value": "300",
+            "upper": null,
+            "unit": "g"
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "300",
+          "original_unit": "克",
+          "effective_rule": {
+            "mode": "linear",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "主辅料比例参考"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        },
+        {
+          "name": "油",
+          "quantity": "10",
+          "unit": "ml",
+          "amount": {
+            "kind": "exact",
+            "value": "10",
+            "upper": null,
+            "unit": "ml"
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "10",
+          "original_unit": "毫升",
+          "effective_rule": {
+            "mode": "affine",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "锅底用油参考：30% 固定，70% 随食材变化"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        },
+        {
+          "name": "盐",
+          "quantity": "适量",
+          "unit": "",
+          "amount": {
+            "kind": "to_taste",
+            "value": null,
+            "upper": null,
+            "unit": ""
+          },
+          "role": "main",
+          "scaling": {
+            "mode": "auto",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": ""
+          },
+          "original_quantity": "适量",
+          "original_unit": "",
+          "effective_rule": {
+            "mode": "power",
+            "exponent": 0.8,
+            "fixed_fraction": 0.3,
+            "points": [],
+            "note": "调味参考曲线，可按口味修改"
+          },
+          "rule_estimated": true,
+          "factor": "1",
+          "warnings": []
+        }
+      ],
+      "warnings": []
+    }
+  }
+}
