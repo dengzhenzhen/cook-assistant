@@ -171,21 +171,32 @@ class DataStore:
         self.connection.close()
 
     @contextmanager
-    def _write(self):
+    def atomic_write(self):
+        """Serialize writes and preserve the caller's transaction inside store operations."""
+        if self.connection.in_transaction:
+            self.connection.execute("SAVEPOINT recipe_store_write")
+            try:
+                yield
+            except BaseException:
+                self.connection.execute("ROLLBACK TO recipe_store_write")
+                raise
+            finally:
+                self.connection.execute("RELEASE recipe_store_write")
+            return
+
         self.connection.execute("BEGIN IMMEDIATE")
         try:
             yield
-        except Exception:
+            self.connection.commit()
+        except BaseException:
             self.connection.rollback()
             raise
-        else:
-            self.connection.commit()
 
     def import_source(self, source: SourceInput) -> tuple[int, bool]:
         """Return (version, created); only a changed latest text creates a new version."""
         _safe(source.model_dump(mode="json"))
         content_hash = hashlib.sha256(source.raw_text.encode()).hexdigest()
-        with self._write():
+        with self.atomic_write():
             last = self.connection.execute(
                 "SELECT * FROM sources WHERE source_id=? ORDER BY version DESC LIMIT 1",
                 (source.source_id,),
@@ -220,7 +231,7 @@ class DataStore:
             _json([source_id, source_version, mode.value, pipeline_version]).encode()
         ).hexdigest()[:32]
         now = datetime.now(timezone.utc).isoformat()
-        with self.connection:
+        with self.atomic_write():
             self.connection.execute(
                 "INSERT OR IGNORE INTO tasks VALUES (?,?,?,?,?)",
                 (task_id, source_id, source_version, mode.value, pipeline_version),
@@ -249,7 +260,7 @@ class DataStore:
         if layer not in LAYERS[1:] or max_attempts < 1:
             raise ValueError("invalid layer or retry budget")
         previous = LAYERS[LAYERS.index(layer) - 1]
-        with self._write():
+        with self.atomic_write():
             prior = self.stage(task_id, previous)
             if prior is None or prior["status"] != "succeeded":
                 raise ValueError("previous layer must succeed first")
@@ -273,7 +284,7 @@ class DataStore:
             raise ValueError("invalid completion layer")
         parsed = PAYLOAD_MODELS[layer].model_validate(payload).model_dump(mode="json")
         _safe(parsed)
-        with self.connection:
+        with self.atomic_write():
             if not self._set_running(task_id, layer, "succeeded", _json(parsed), None):
                 raise ValueError("stage is not running")
 
@@ -281,7 +292,7 @@ class DataStore:
         if layer not in LAYERS[1:] or not error_code.strip():
             raise ValueError("invalid failure")
         _safe(error_code)
-        with self.connection:
+        with self.atomic_write():
             if not self._set_running(task_id, layer, "failed", None, error_code):
                 raise ValueError("stage is not running")
 
@@ -290,7 +301,7 @@ class DataStore:
         if not error_code.strip():
             raise ValueError("error_code is required")
         _safe(error_code)
-        with self._write():
+        with self.atomic_write():
             cursor = self.connection.execute(
                 "UPDATE stages SET status='failed', error_code=?, updated_at=? "
                 "WHERE status='running'",

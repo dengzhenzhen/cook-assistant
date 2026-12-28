@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
@@ -22,6 +23,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--ollama-host", help="Explicit Ollama origin; overrides config only for Ollama")
     parser.add_argument("--source-id", required=True)
     parser.add_argument("--source-version", type=int, default=1)
     parser.add_argument("--mock-answer-file", type=Path,
@@ -34,6 +36,10 @@ def main() -> int:
     parser.add_argument("--t19-state", type=Path)
     args = parser.parse_args()
     config = TeacherConfig(**json.loads(args.config.read_text(encoding="utf-8")))
+    if args.ollama_host:
+        if config.provider != "ollama":
+            parser.error("--ollama-host requires Ollama provider")
+        config = replace(config, local_base_url=args.ollama_host)
     config.validate()
     simulated = args.mock_answer_file is not None
     try:
@@ -51,7 +57,7 @@ def main() -> int:
         budget = CallBudget(args.max_calls, args.max_cost_usd, args.allow_paid,
                             simulated=simulated, price_per_call_usd=(
                                 0 if simulated else float(plan["price_usd"])
-                                if config.provider == "local" else worst_case_call_cost(config)
+                                if config.provider in {"local", "ollama"} else worst_case_call_cost(config)
                             ), persistent_budget=persistent)
     except (ValueError, OSError, json.JSONDecodeError) as error:
         parser.error(str(error))
@@ -72,11 +78,23 @@ def main() -> int:
             answer = fixture.get(config.route)
             if not isinstance(answer, dict):
                 parser.error("mock fixture lacks the configured T07 route")
-            transport = httpx.MockTransport(lambda _: httpx.Response(200, json={
-                "model": config.model, "choices": [{"finish_reason": "stop", "message": {
-                    "content": json.dumps(answer, ensure_ascii=False),
-                }}], "usage": {"prompt_tokens": 0, "completion_tokens": 0},
-            }))
+            def simulated_handler(request):
+                if config.provider == "ollama":
+                    if request.url.path == "/api/tags":
+                        return httpx.Response(200, json={"models": [{"name": config.model,
+                                                                         "digest": config.model_digest}]})
+                    return httpx.Response(200, json={
+                        "model": config.model, "done_reason": "stop",
+                        "message": {"content": json.dumps(answer, ensure_ascii=False)},
+                        "prompt_eval_count": 0, "eval_count": 0,
+                    })
+                return httpx.Response(200, json={
+                    "model": config.model, "choices": [{"finish_reason": "stop", "message": {
+                        "content": json.dumps(answer, ensure_ascii=False),
+                    }}], "usage": {"prompt_tokens": 0, "completion_tokens": 0},
+                })
+
+            transport = httpx.MockTransport(simulated_handler)
         api_key = None
         if config.provider == "deepseek" and not simulated:
             api_key = os.environ.get("COOK_DEEPSEEK_API_KEY", "").strip()

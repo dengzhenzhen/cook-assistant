@@ -305,6 +305,25 @@ def _live_attempt_matches(conn: sqlite3.Connection, task_id: str,
         return False
     found_answer = False
     try:
+        line_protocol = candidate.get("prompt_version") in {
+            "t08-1.2-line", "t08-1.3-line-schema", "t08-1.4-line-evidence",
+            "t08-1.5-line-coupled", "t08-1.6-line-duration-guide"}
+        if candidate.get("evidence_protocol") != ("line_quote_v1" if line_protocol else None):
+            return False
+        raw_text = None
+        if line_protocol:
+            from .teacher import TeacherConfig, _sampling, prompt_hash
+            from .teacher_line_evidence import (
+                require_coupled_fields,
+                require_evidence_arrays,
+                resolve_line_evidence,
+            )
+
+            source = conn.execute("SELECT raw_text FROM sources WHERE source_id=? AND version=?",
+                                  (ref.source_id, ref.source_version)).fetchone()
+            if source is None:
+                return False
+            raw_text = source["raw_text"]
         for row in rows:
             if (row["task_id"] != task_id or row["transport_mode"] != "LIVE" or
                     row["source_id"] != ref.source_id or row["source_version"] != ref.source_version or
@@ -318,8 +337,31 @@ def _live_attempt_matches(conn: sqlite3.Connection, task_id: str,
             answer = row["answer_content"]
             if row["status_code"] == 200 and row["error_code"] is None and answer is not None:
                 usage = json.loads(row["usage_json"])
+                parsed = json.loads(answer)
+                if line_protocol:
+                    sampling = json.loads(row["sampling_json"])
+                    config = TeacherConfig(provider=row["provider"], model=row["model"],
+                                           revision=row["revision"], route=row["route"],
+                                           prompt_version=row["prompt_version"],
+                                           evidence_protocol="line_quote_v1",
+                                           temperature=sampling.get("temperature"),
+                                           max_tokens=sampling.get("max_tokens"),
+                                           model_digest=sampling.get("model_digest"),
+                                           local_base_url=("http://127.0.0.1:11434" if
+                                                           row["provider"] == "ollama" else
+                                                           "http://127.0.0.1:8000/v1"))
+                    config.validate()
+                    if (row["prompt_hash"] != prompt_hash(config) or
+                            sampling != _sampling(config)):
+                        return False
+                    if row["prompt_version"] in {"t08-1.5-line-coupled",
+                                                 "t08-1.6-line-duration-guide"}:
+                        require_coupled_fields(parsed, row["route"])
+                    elif row["prompt_version"] == "t08-1.4-line-evidence":
+                        require_evidence_arrays(parsed, row["route"])
+                    parsed = resolve_line_evidence(parsed, raw_text)
                 if (row["answer_sha256"] == hashlib.sha256(answer.encode()).hexdigest() and
-                        json.loads(answer) == candidate["output"] and
+                        parsed == candidate["output"] and
                         row["response_model"] == candidate["response_model"] and
                         candidate["usage"] == {
                             "input_token_count": usage["prompt_tokens"],

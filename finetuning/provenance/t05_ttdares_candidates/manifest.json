@@ -1,0 +1,91 @@
+{
+  "publisher": "農業部臺東區農業改良場",
+  "mode": "IMPORT",
+  "deepseek_calls": 0,
+  "records": [
+    {
+      "url": "https://www.ttdares.gov.tw/ws.php?id=4052",
+      "source_id": "ttdares-4052",
+      "fetched_at": "2026-12-03T15:37:12.489459+00:00",
+      "content_hash": "e35a4632d8afaa40e5d6afb00f475dbb0c303432fb0ae29ce016a0c50ba0eccb",
+      "license_basis": "臺東區農業改良場政府網站資料開放宣告 https://www.ttdares.gov.tw/ws.php?id=3346&print=Y ; 食譜示範：吳菁菁、楊玉華；提取網頁食譜正文，不含圖片",
+      "training_eligible": false,
+      "seed_name": "葱油饼",
+      "match": "exact",
+      "quality": "unreviewed_for_training",
+      "html_sha256": "9848562b1da12a46f6fd718a231ddcc24d1605b0540d1a5ec343f002aa3d827a",
+      "local_html": "finetuning/data/public-candidates/ttdares-evidence/4052.html",
+      "qa_record_commit": "52004a8"
+    },
+    {
+      "url": "https://www.ttdares.gov.tw/ws.php?id=4055",
+      "source_id": "ttdares-4055",
+      "fetched_at": "2026-12-03T15:40:12.559458+00:00",
+      "content_hash": "73401ec5f1383effe639d1fb5e24ff539b2b23cb6e70048ef32791d10e4d18bd",
+      "license_basis": "臺東區農業改良場政府網站資料開放宣告 https://www.ttdares.gov.tw/ws.php?id=3346&print=Y ; 食譜示範：吳菁菁、楊玉華；提取網頁食譜正文，不含圖片",
+      "training_eligible": false,
+      "seed_name": "京酱肉丝",
+      "match": "variant",
+      "quality": "incomplete_material_list",
+      "html_sha256": "32161a52ec7fef7aa0a14e4a3e67e31b2a534045a29085ed4bcdd79450ea4581",
+      "local_html": "finetuning/data/public-candidates/ttdares-evidence/4055.html",
+      "qa_record_commit": "03c9760"
+    },
+    {
+      "url": "https://www.ttdares.gov.tw/ws.php?id=4053",
+      "source_id": "ttdares-4053",
+      "fetched_at": "2026-12-03T15:43:16.879466+00:00",
+      "content_hash": "cb21786f618f38fd2d0b7a944acaa6aca457c1e24bd67f3be046d6e5b98d58e7",
+      "license_basis": "臺東區農業改良場政府網站資料開放宣告 https://www.ttdares.gov.tw/ws.php?id=3346&print=Y ; 食譜示範：吳菁菁、楊玉華；提取網頁食譜正文，不含圖片",
+      "training_eligible": false,
+      "seed_name": "味噌汤",
+      "match": "variant",
+      "quality": "unreviewed_for_training",
+      "html_sha256": "dc2518bc99be28b94262528cf3fa956c01f4188536ec86163a1710aa3d2a2a9a",
+      "local_html": "finetuning/data/public-candidates/ttdares-evidence/4053.html",
+      "qa_record_commit": "d291509"
+    },
+    {
+      "url": "https://www.ttdares.gov.tw/ws.php?id=3195",
+      "source_id": "ttdares-3195",
+      "fetched_at": "2026-12-03T15:43:21.209466+00:00",
+      "content_hash": "767e2edb01470334e833562b3f6a9b5d3e7efcf59dfb8d03d41811953748c3b6",
+      "license_basis": "臺東區農業改良場政府網站資料開放宣告 https://www.ttdares.gov.tw/ws.php?id=3346&print=Y ; 食譜示範：吳菁菁、楊玉華；提取網頁食譜正文，不含圖片",
+      "training_eligible": false,
+      "seed_name": "白切鸡",
+      "match": "variant",
+      "quality": "unreviewed_for_training",
+      "html_sha256": "d91c4a52e6f1260ea08bcb8ba48bb3fec3f77fb8a278f3325713052b70a6ca25",
+      "local_html": "finetuning/data/public-candidates/ttdares-evidence/3195.html",
+      "qa_record_commit": "d291509"
+    },
+    {
+      "url": "https://www.ttdares.gov.tw/ws.php?id=2423",
+      "source_id": "ttdares-2423",
+      "fetched_at": "2026-12-03T15:43:27.059467+00:00",
+      "content_hash": "f9d5a166d3db168a1a13059d62c05fd47e601ad624352bcee2d1c8bad4bd3f9d",
+      "license_basis": "臺東區農業改良場政府網站資料開放宣告 https://www.ttdares.gov.tw/ws.php?id=3346&print=Y ; 食譜示範：吳菁菁、楊玉華；提取網頁食譜正文，不含圖片",
+      "training_eligible": false,
+      "seed_name": "白切鸡",
+      "match": "variant",
+      "quality": "unreviewed_for_training",
+      "html_sha256": "71b904bc6a15535dac709eb566b71f440aa03b0359e328bd77e7e414f10c08ec",
+      "local_html": "finetuning/data/public-candidates/ttdares-evidence/2423.html",
+      "qa_record_commit": "d291509"
+    },
+    {
+      "url": "https://www.ttdares.gov.tw/ws.php?id=1525",
+      "source_id": "ttdares-1525",
+      "fetched_at": "2026-12-03T23:50:40.919442+00:00",
+      "content_hash": "6154a870ce6d48d84b0f9b45be22976b909fddc883da3df00ac2a2053c1c9855",
+      "license_basis": "臺東區農業改良場政府網站資料開放宣告 https://www.ttdares.gov.tw/ws.php?id=3346&print=Y ; 食譜示範：吳菁菁、楊玉華；提取網頁食譜正文，不含圖片",
+      "training_eligible": false,
+      "seed_name": "烤羊排",
+      "match": "variant",
+      "quality": "unreviewed_for_training",
+      "html_sha256": "19889de3dc987bd916633c56762cdafc37123e7b045638be529cea57edb1ff54",
+      "local_html": "finetuning/data/public-candidates/ttdares-evidence/1525.html",
+      "qa_record_commit": "8299e40"
+    }
+  ]
+}

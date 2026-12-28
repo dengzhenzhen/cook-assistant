@@ -12,6 +12,12 @@ from datetime import date
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
+from .teacher_line_evidence import (
+    require_coupled_fields,
+    require_evidence_arrays,
+    resolve_line_evidence,
+)
+
 LEDGER_VERSION = "t19-cost-ledger-1.1"
 RESERVATION_KINDS = frozenset({"generic", "search", "fetch", "initial", "repair", "training"})
 
@@ -69,13 +75,31 @@ def _rows(db: sqlite3.Connection, table: str, columns: str) -> list[dict]:
     return [dict(row) for row in db.execute(f"SELECT {columns} FROM {table} ORDER BY id")]
 
 
-def _answer_matches(row: dict, label: dict) -> bool:
+def _answer_matches(row: dict, label: dict, raw_text: str | None) -> bool:
     answer = row.get("answer_content")
     if not isinstance(answer, str) or _sha(answer.encode()) != row["answer_sha256"]:
         return False
     try:
-        return json.loads(answer) == label.get("output")
-    except ValueError:
+        parsed = json.loads(answer)
+        if label.get("evidence_protocol") == "line_quote_v1":
+            if (row.get("prompt_version") not in {
+                    "t08-1.2-line", "t08-1.3-line-schema", "t08-1.4-line-evidence",
+                    "t08-1.5-line-coupled", "t08-1.6-line-duration-guide"} or
+                    not isinstance(raw_text, str) or _sha(raw_text.encode()) != row["raw_hash"]):
+                return False
+            if row["prompt_version"] in {"t08-1.5-line-coupled",
+                                         "t08-1.6-line-duration-guide"}:
+                require_coupled_fields(parsed, row["route"])
+            elif row["prompt_version"] == "t08-1.4-line-evidence":
+                require_evidence_arrays(parsed, row["route"])
+            parsed = resolve_line_evidence(parsed, raw_text)
+        elif (label.get("evidence_protocol") is not None or
+              row.get("prompt_version") in {
+                  "t08-1.2-line", "t08-1.3-line-schema", "t08-1.4-line-evidence",
+                  "t08-1.5-line-coupled", "t08-1.6-line-duration-guide"}):
+            return False
+        return parsed == label.get("output")
+    except (TypeError, ValueError):
         return False
 
 
@@ -121,6 +145,35 @@ def reconcile(database: Path, rate_card: Path, invoices: Path | None = None,
         sources = ([(row[0], row[1], row[2]) for row in db.execute(
             "SELECT source_id,version,content_hash FROM sources ORDER BY source_id,version")]
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='sources'").fetchone() else [])
+        source_columns = ({row[1] for row in db.execute("PRAGMA table_info(sources)")}
+                          if sources else set())
+        raw_sources = ({(row[0], row[1]): row[2] for row in db.execute(
+            "SELECT source_id,version,raw_text FROM sources")}
+            if "raw_text" in source_columns else {})
+        line_attestations = {}
+        for stage in stages:
+            if stage["status"] != "succeeded" or stage["payload_json"] is None:
+                continue
+            payload = json.loads(stage["payload_json"])
+            label = payload.get("label") if isinstance(payload, dict) else None
+            if not isinstance(label, dict) or label.get("evidence_protocol") != "line_quote_v1":
+                continue
+            if "raw_text" not in source_columns:
+                line_attestations[stage["task_id"]] = False
+                continue
+            # T10's already versioned LIVE attempt verifier checks prompt/model/usage
+            # and replays the raw answer. Import here to keep ledger import acyclic.
+            from .gold_review import SourceRef, _live_attempt_matches
+
+            try:
+                ref = SourceRef(source_id=label["source_id"],
+                                source_version=label["source_version"],
+                                raw_hash=label["raw_hash"], clean_hash=label["clean_hash"],
+                                family_id="ledger-snapshot", mode="retrieve_by_name")
+                line_attestations[stage["task_id"]] = _live_attempt_matches(
+                    db, stage["task_id"], ref, label)
+            except (KeyError, TypeError, ValueError):
+                line_attestations[stage["task_id"]] = False
         db.commit()
     finally:
         db.close()
@@ -175,7 +228,7 @@ def reconcile(database: Path, rate_card: Path, invoices: Path | None = None,
             raise ValueError("teacher attempt has unknown historical transport mode")
         live = row["transport_mode"] == "LIVE"
         provider = row["provider"]
-        if provider not in ("deepseek", "local"):
+        if provider not in ("deepseek", "local", "ollama"):
             raise ValueError("unknown teacher provider")
         api_live = live and provider == "deepseek"
         if api_live and (card.get("teacher_provider") != provider or
@@ -187,7 +240,7 @@ def reconcile(database: Path, rate_card: Path, invoices: Path | None = None,
                                   any(type(v) is not int or v < 0 for v in usage.values())):
             raise ValueError("invalid teacher usage")
         invoice = invoice_map.pop(key, None)
-        if (not live or provider == "local") and invoice is not None:
+        if not api_live and invoice is not None:
             raise ValueError("non-API teacher cannot carry API invoice cash")
         tariff = (None if usage is None or not api_live else
                   (input_price * usage["prompt_tokens"] +
@@ -203,7 +256,10 @@ def reconcile(database: Path, rate_card: Path, invoices: Path | None = None,
             label.get("clean_hash") == row["clean_hash"] and
             label.get("model") == row["model"] and
             label.get("provider_mode") == row["transport_mode"] and
-            _answer_matches(row, label))
+            (label.get("evidence_protocol") != "line_quote_v1" or
+             line_attestations.get(row["task_id"], False)) and
+            _answer_matches(row, label, raw_sources.get((row["source_id"],
+                                                         row["source_version"]))))
         lines.append({"attempt_key": f"teacher:{row['id']}", "kind": row["request_kind"],
                       "reservation_id": row.get("reservation_id"),
                       "identity": {"task_id": row["task_id"], "source_id": row["source_id"],
@@ -222,7 +278,7 @@ def reconcile(database: Path, rate_card: Path, invoices: Path | None = None,
                       "recorded_actual_usd": None,
                       "unknown_actual": api_live and invoice is None,
                       "candidate_bound": bound_candidate,
-                      "unknown_local_resources": live and provider == "local"})
+                      "unknown_local_resources": live and provider in {"local", "ollama"}})
     if invoice_map:
         raise ValueError("invoice references missing attempt")
     real = [item for item in lines if item["mode"] == "LIVE"]
@@ -238,7 +294,7 @@ def reconcile(database: Path, rate_card: Path, invoices: Path | None = None,
     tariff_total = sum((Decimal(item["tariff_usd"]) for item in real
                         if item["tariff_usd"] is not None), Decimal(0))
     unknown = sum(item["unknown_actual"] for item in real)
-    local_rows = [item for item in real if item.get("provider") == "local"]
+    local_rows = [item for item in real if item.get("provider") in {"local", "ollama"}]
     local_latency = sum((Decimal(item["request_latency_ms"]) for item in local_rows
                          if item["request_latency_ms"] is not None), Decimal(0))
     local_missing_latency = sum(item["request_latency_ms"] is None for item in local_rows)

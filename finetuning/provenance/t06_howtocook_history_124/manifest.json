@@ -1,0 +1,40 @@
+{
+  "calibration_signed_off": false,
+  "clean_version": "t06-1.0",
+  "files": {
+    "clean.jsonl": {
+      "count": 104,
+      "sha256": "09d318eee804dc0af2e02ff8d537ffe2efeb82f1073c7afdefce5d250cd9d714"
+    },
+    "history_mapping.jsonl": {
+      "count": 24,
+      "sha256": "98105d73ce0d6e404b748c2f2582eee3f5422192fb6593f7d01c89af9e3e19a0"
+    },
+    "review_pairs.jsonl": {
+      "count": 124,
+      "sha256": "09516f1d682a1b529f47ef02a212060c6a8d706c1e5a4238884eb2ebbb2cd24c"
+    },
+    "sources.sqlite": {
+      "count": 104,
+      "sha256": "f466f9fe1de3a210a0110f31985994d232c727b88be6aceed0e5d6ed147fe59e"
+    }
+  },
+  "historical_evidence": {
+    "current_manifest_sha256": "ed6df091a766f456afb78f9ec174f66a3767edf7ac97dadde46a6627e424fa05",
+    "current_sources_sha256": "f81bc9f1f780532ba1d6852ee07800f57e8d90aa682d7fccc2aeea2e02ab7039",
+    "history_manifest_sha256": "7f4c8308fb32fea4dd68ab1512eaf23d1a30805faef4c0a54e62ac607602539a",
+    "history_queue_sha256": "e92ccc32e6ad64ad5cfcaa4e8576a5e03b888d2c226719d4e28c46557f549ab6",
+    "history_worksheet_sha256": "0037cbadbf20f0a642b96c70540252e8077440318c4fe98ea53b799f01ac735a",
+    "original_database_sha256": "1581891d6fb40e79bf39d0ab26653c20b37da89ce58a7556bc60d1a7290a2b91",
+    "original_manifest_sha256": "888e761e03b3846b4f74c569fac2c18fde25bbb2dd267b0a4fe99adb77f5c768",
+    "original_provenance_sha256": "f998abf025340388d73636c056c2b237d977563d759be81dc9e6f7b34b6966c5"
+  },
+  "history_fetched_at_semantics": "local_materialization_utc_not_remote_fetch",
+  "history_materialized_at": "2026-12-04T00:13:50.632039+00:00",
+  "input_commit": "58c1b9af7900a9489c340bca39ef94a9a62314b1",
+  "input_dataset_semantics": "sorted_source_id_version_raw_hash_jsonl",
+  "input_dataset_sha256": "53f57b4b0f0042872cf6e8f1dedb0b7b6dd2e97c263f516a7b667fdff3f9e666",
+  "purpose": "unsigned_history_calibration_prepare",
+  "training_eligible": false,
+  "version": "howtocook-history-124-v1"
+}

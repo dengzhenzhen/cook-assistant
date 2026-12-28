@@ -1,4 +1,23 @@
+## T05/T08 集成检查点
+
+- `6945f60` 的相关主分支回归 300 项通过，覆盖采集、存储、清洗、范围证据、教师接入、Gold 回执和对账工具。古籍隔离导入三项缺陷均已关闭，独立 QA `ac8457c`。
+- T08 配对运行器 `08f016c` 尚未合入，DEV 正在修复两项签收和回执完整性缺陷。100 个计划来源与教师实际选择一致，正式实验未开始。
+
+## T08 Ollama 正式接入检查点
+
+- T06 签收阈值 0.863309 已通过 T08 验证。T08 试跑回执和 T07 用时区间修复见 `6743143`；基线 T07/T08/T10 定向 104 项通过。
+- DEV 工作区 `/tmp/recipe-t08-line-ollama` 基于 `6743143`，负责 Ollama 原生入口、行号引文转换及原始回复审计。QA 准备提交 `02baed5`，等待固定开发提交。正式候选与付费配对未运行。
+- 签收样本池 104 篇、80 家族、1 发布者，覆盖核查 `78961f5`。
+
 # 当前可靠检查点（2026-12-01）
+
+- T05 最新固定快照 `10daf7b` 后端 154 项与采集/清洗/校准定向 143 项通过，JUnit 为 `finetuning/artifacts/t05-live-{backend,targeted}.xml`。锁定依赖恢复会话 `57895` 已退出 0。普通微调回归 892 项通过、5 项跳过及 1 项排除；锁定 Transformers 5.3 重放 0.8B 工程冒烟后逐项补测 6 项均通过。报告和回执位于 `finetuning/artifacts/t05-live-{integration-phase1.xml,regression-locked.xml,native-replay.json}`。
+
+- T06 历史校准准备与汇总已集成，固定快照 `6d231f8` 全量回归 JUnit 已生成，后端 154 项通过，微调 885 项通过、5 项跳过；5 项与锁定环境独立补测逐项匹配且均通过。报告位于 `finetuning/artifacts/t06-history-{backend,integration,regression-locked}.xml`。真实历史仍待新的审核记录。
+
+- T06 纯文字兼容集成快照 `ab5bdcd`，后端回归 154 项通过、锁定 Transformers 5.3 补测 5 项通过。全量微调会话 `1420` 已退出 0，869 项通过、5 项跳过，跳过项与锁定环境补测 5 项逐一匹配；产物 `finetuning/artifacts/t06-ttdares-{backend,integration,regression-locked}.xml`。
+
+- 固定快照 `3a6b1de` 的 T06 Wikibooks 集成回归：后端 154 项通过，JUnit `finetuning/artifacts/t06-wikibooks-backend.xml`。实际 0.8B 冒烟回执 `/tmp/cook-t06-t23-native-replay.json`，锁定 Transformers 5.3 定向 3 项通过。微调全量会话 `38776` 已退出 0，852 项通过、5 项跳过。跳过的 5 项使用固定 0.8B 文件和 Transformers 5.3 重跑，全部通过；JUnit `finetuning/artifacts/t06-wikibooks-integration.xml` 和 `finetuning/artifacts/t06-wikibooks-regression-locked.xml`。
 
 - T23 固定 0.8B 分片（1,746,942,600 字节）SHA-256 校验通过，下载会话 `54330` 成功退出。原比较锁定环境同步 `45038` 与原生 CPU 冒烟 `95557` 均已成功；工程回归 3 项通过。
 - T21 模拟工具已在 `fc15a6a` 集成，真实流量尚未运行。T22 前置未满足，未启动扩量。
@@ -20,6 +39,10 @@
 - T23 双模型容量/成本工具集成 `5bc10ec`，独立 QA `d709500` 定向 23 项、MAIN 66 项通过。干净快照 `/tmp/cook-t23-capacity-main-qPPz7y` 后端会话 `36186` 154 项通过、exit 0，JUnit `finetuning/artifacts/t23-recovery/capacity-backend.xml`；微调全量 `47288` exit 0、823 项通过、1 项跳过（锁定环境已单跑 tokenizer），报告 `finetuning/artifacts/t23-recovery/capacity-full.xml`。T06 审核表仍为 0/100，未发现冻结 Gold 或训练包。
 
 - T06 校准工具已集成 `a1aec2c`。干净快照的 JUnit 收据 `finetuning/artifacts/t23-recovery/t06-final-{backend,full}.xml` 分别显示后端 154 项通过、微调 831 项通过和 1 项跳过，均无失败或错误；跳过的 Transformers 5.3 用例已有锁定环境实跑证据。真人审核仍 0/100。另生成本地 `finetuning/data/reviews/t06-howtocook-0ef484a-difference-guide.csv`，已核与审核表的 100 个编号一一对应。
+
+- T05 Wikibooks 试导入 `78e6b2e` 已独立复核，两道菜各有两篇不同发布者候选，复跑新增 0 条，付费调用 0 次。全量多来源与真实 API 门槛待完成。
+
+- T05 第二批试导入 `7e6f251` 经独立 QA 重放 5 条、重跑 0 条，两批合计 7 道菜具备两个不同发布者的候选，真实 DeepSeek 和全量覆盖待完成。
 
 ## 历史检查点
 

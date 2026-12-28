@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import json
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +20,8 @@ def import_reviews(queue: Path, worksheet: Path, output: Path) -> int:
         key = (pair["left"], pair["right"])
         if key in pairs:
             raise ValueError("duplicate pair in the original queue")
+        if ("left_sha256" in pair) != ("right_sha256" in pair):
+            raise ValueError(f"original queue must pin both source texts: {key}")
         pairs[key] = pair
 
     decisions = []
@@ -35,6 +38,12 @@ def import_reviews(queue: Path, worksheet: Path, output: Path) -> int:
             label = row["human_label"].strip()
             if not label:
                 continue
+            for side in ("left", "right"):
+                hash_field = f"{side}_sha256"
+                if hash_field in pair:
+                    raw = row.get(f"{side}_raw_text")
+                    if not raw or hashlib.sha256(raw.encode("utf-8")).hexdigest() != pair[hash_field]:
+                        raise ValueError(f"worksheet {side} source text changed: {key}")
             reviewer = row["reviewer_id"].strip()
             reviewed_at = row["reviewed_at"].strip()
             if label not in {"same", "different"} or not reviewer:

@@ -68,6 +68,19 @@ def test_explicit_claim_must_support_asserted_value_not_just_quote():
         convert_layered(case["source_text"], LayeredOutput.model_validate(layered))
 
 
+@pytest.mark.parametrize("replacement", ["翻炒1~2分钟", "翻炒1分钟至2分钟", "翻炒1–2 分钟"])
+def test_duration_ranges_cannot_support_exact_endpoint(replacement):
+    case = pair()
+    text = case["source_text"].replace("翻炒2分钟", replacement)
+    for route, model, convert in (
+        ("direct", DirectOutput, convert_direct),
+        ("layered", LayeredOutput, convert_layered),
+    ):
+        output = reanchor_evidence(case[route], text, "翻炒2分钟", replacement)
+        with pytest.raises(ValueError, match="duration is not supported"):
+            convert(text, model.model_validate(output))
+
+
 def test_evidence_offset_must_match_original_text():
     case = pair()
     layered = copy.deepcopy(case["layered"])
@@ -140,6 +153,15 @@ def test_hold_cannot_double_count_task_resource():
     }]
     with pytest.raises(ValueError, match="both task demand and hold"):
         convert_layered(case["source_text"], LayeredOutput.model_validate(layered))
+
+
+def test_layered_servings_accept_explicit_people_count():
+    case = pair()
+    text = case["source_text"] + "\n一份正好够 2 个人吃。"
+    layered = copy.deepcopy(case["layered"])
+    layered.update(servings=2, servings_state="explicit",
+                   servings_evidence=[span(text, "一份正好够 2 个人吃。")])
+    assert convert_layered(text, LayeredOutput.model_validate(layered)).servings == 2
 
 
 def test_missing_servings_remain_program_default_in_result_envelope():
@@ -245,6 +267,97 @@ def test_supported_fraction_range_and_decimal_quantities(quantity, kind):
     result_b = convert_layered(text, LayeredOutput.model_validate(layered))
     assert result_a.ingredients[0].amount.kind == kind
     assert result_b.ingredients[0].amount.kind == kind
+
+
+def _ingredient_range_case(source_amount, quantity, unit="ml", *,
+                           source_name="橄榄油", claimed_name=None, quantity_quote=None,
+                           amount_before_name=False):
+    case = pair()
+    old = "鸡蛋2个"
+    citation = (f"{source_amount}{source_name}" if amount_before_name else
+                f"{source_name}{source_amount}")
+    text = case["source_text"].replace(old, citation)
+    direct = reanchor_evidence(case["direct"], text, old, citation)
+    layered = reanchor_evidence(case["layered"], text, old, citation)
+    name = claimed_name or source_name
+    direct["recipe"]["ingredients"][0].update(name=name, quantity=quantity, unit=unit)
+    layered["ingredients"][0].update(name=name, quantity_raw=quantity, unit=unit)
+    if quantity_quote:
+        claim = next(item for item in direct["claims"] if item["path"] == "ingredients[0].quantity")
+        claim["evidence"] = [span(text, quantity_quote)]
+        layered["ingredients"][0]["quantity_evidence"] = [span(text, quantity_quote)]
+    return text, direct, layered
+
+
+@pytest.mark.parametrize("source_amount,unit", [
+    ("10ml–15ml", "ml"), ("10 ml ~ 15 ml", "ml"),
+    ("10毫升至15毫升", "毫升"), ("10ml–15毫升", "ml"),
+    ("10–15ml", "ml"),
+])
+def test_same_unit_full_range_supports_both_routes(source_amount, unit):
+    text, direct, layered = _ingredient_range_case(source_amount, "10-15", unit)
+    result_a = convert_direct(text, DirectOutput.model_validate(direct))
+    result_b = convert_layered(text, LayeredOutput.model_validate(layered))
+    for recipe in (result_a, result_b):
+        amount = recipe.ingredients[0].amount
+        assert (amount.kind, amount.value, amount.upper, amount.unit) == (
+            "range", "10", "15", "ml")
+
+
+@pytest.mark.parametrize("source_name,before", [
+    ("橄榄油", True), ("加入橄榄油", False),
+])
+def test_range_can_precede_ingredient_or_follow_cooking_verb(source_name, before):
+    text, direct, layered = _ingredient_range_case(
+        "10ml–15ml", "10-15", source_name=source_name,
+        claimed_name="橄榄油", amount_before_name=before,
+    )
+    assert convert_direct(text, DirectOutput.model_validate(direct)).ingredients[0].amount.kind == "range"
+    assert convert_layered(text, LayeredOutput.model_validate(layered)).ingredients[0].amount.kind == "range"
+
+
+def test_separate_scalar_amount_for_same_ingredient_remains_source_supported():
+    text, direct, layered = _ingredient_range_case(
+        "5ml", "5", source_name="橄榄油10ml–15ml，另加橄榄油",
+        claimed_name="橄榄油", quantity_quote="橄榄油5ml",
+    )
+    assert convert_direct(text, DirectOutput.model_validate(direct)).ingredients[0].amount.value == "5"
+    assert convert_layered(text, LayeredOutput.model_validate(layered)).ingredients[0].amount.value == "5"
+
+
+def test_range_does_not_accept_suffix_of_a_longer_ingredient_name():
+    text, direct, layered = _ingredient_range_case(
+        "10ml–15ml", "10-15", source_name="食用橄榄油", claimed_name="橄榄油",
+    )
+    for model, convert, output in ((DirectOutput, convert_direct, direct),
+                                   (LayeredOutput, convert_layered, layered)):
+        with pytest.raises(ValueError, match="quantity"):
+            convert(text, model.model_validate(output))
+
+
+@pytest.mark.parametrize("source_amount,quantity,unit,claimed_name,quote,before", [
+    ("10ml–15g", "10-15", "ml", None, None, False),
+    ("10ml–15ml", "10-20", "ml", None, None, False),
+    ("10ml–15ml", "10-15", "ml", "油", None, False),
+    ("10ml–15ml", "10-15", "ml", None, "橄榄油10ml", False),
+    ("10ml–15ml", "10", "ml", None, "橄榄油10ml", False),
+    ("10ml–15ml", "15", "ml", None, "15ml橄榄油", True),
+    ("约10ml", "10", "ml", None, "10ml橄榄油", True),
+    ("10ml左右", "10", "ml", None, "橄榄油10ml", False),
+    ("约10ml–15ml", "10-15", "ml", None, None, True),
+    ("10ml–15ml左右", "10-15", "ml", None, None, False),
+])
+def test_range_endpoints_approximation_mixed_units_and_name_aliases_are_rejected(
+    source_amount, quantity, unit, claimed_name, quote, before,
+):
+    text, direct, layered = _ingredient_range_case(
+        source_amount, quantity, unit, claimed_name=claimed_name,
+        quantity_quote=quote, amount_before_name=before,
+    )
+    for model, convert, output in ((DirectOutput, convert_direct, direct),
+                                   (LayeredOutput, convert_layered, layered)):
+        with pytest.raises(ValueError, match="quantity"):
+            convert(text, model.model_validate(output))
 
 
 @pytest.mark.parametrize("name,model", [("direct-v1", DirectOutput), ("layered-v1", LayeredOutput)])

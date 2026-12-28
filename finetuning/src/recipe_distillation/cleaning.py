@@ -10,8 +10,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .data_store import DataStore
+from .ttdares_cleaning import is_inspected_document
+from .ttdares_cleaning import quarantine_reason as ttdares_quarantine_reason
+from .wikibooks_cleaning import is_fixed_revision
+from .wikibooks_cleaning import quarantine_reason as wiki_quarantine_reason
 
-CLEAN_VERSION = "t06-1.0"
+CLEAN_VERSION = "t06-1.2"
 NEAR_THRESHOLD = 0.88  # Provisional until 100 pairs receive human review.
 FOOTER = "如果您遵循本指南的制作流程而发现有问题或可以改进的流程，请提出 Issue 或 Pull request 。"
 IMAGE_LINE = re.compile(r"^\s*!\[[^\]]*\]\([^)]*\)\s*$")
@@ -31,9 +35,31 @@ def clean_text(raw: str) -> str:
     return "\n".join(kept).strip() + "\n"
 
 
-def quarantine_reason(raw: str, clean: str) -> str | None:
+def quarantine_reason(raw: str, clean: str, source_url: str | None = None) -> str | None:
     if len(clean.strip()) < 80:
         return "short_body"
+    if is_fixed_revision(source_url):
+        reason = wiki_quarantine_reason(clean)
+        if reason:
+            return reason
+        if not any(char.isdigit() for char in clean):
+            return "missing_quantities_and_steps"
+        recipe_lines = "\n".join(line for line in raw.splitlines()
+                                 if not IMAGE_LINE.fullmatch(line))
+        if not set(QUANTITY.findall(recipe_lines)).issubset(set(QUANTITY.findall(clean))):
+            return "quantity_loss"
+        return None
+    if is_inspected_document(source_url):
+        reason = ttdares_quarantine_reason(clean)
+        if reason:
+            return reason
+        if not any(char.isdigit() for char in clean):
+            return "missing_quantities_and_steps"
+        recipe_lines = "\n".join(line for line in raw.splitlines()
+                                 if not IMAGE_LINE.fullmatch(line))
+        if not set(QUANTITY.findall(recipe_lines)).issubset(set(QUANTITY.findall(clean))):
+            return "quantity_loss"
+        return None
     if (len(H1.findall(clean)) > 1 or len(TOP_STEP_HEADING.findall(clean)) > 1
             or len(TOP_INGREDIENT_HEADING.findall(clean)) > 1):
         return "multiple_recipe_titles"
@@ -156,7 +182,7 @@ def run_cleaning(store: DataStore, output_root: Path, version: str,
     quarantined: list[dict] = []
     for row in rows:
         cleaned = clean_text(row["raw_text"])
-        reason = quarantine_reason(row["raw_text"], cleaned)
+        reason = quarantine_reason(row["raw_text"], cleaned, row["url"])
         previous = store.stage(row["task_id"], "clean")
         if reason:
             if previous and previous["status"] == "succeeded":

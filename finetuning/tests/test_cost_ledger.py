@@ -6,17 +6,22 @@ import os
 import sqlite3
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
+import httpx
 import pytest
 
 from recipe_distillation.collection import CallBudget, RequestFailure
+from recipe_distillation.contract import TaskMode
 from recipe_distillation.cost_ledger import (
     PersistentBudget,
     project_scenarios,
     reconcile,
     reconcile_training,
 )
+from recipe_distillation.data_store import DataStore, SourceInput
+from recipe_distillation.teacher import TeacherClient, TeacherConfig, TeacherPipeline
 
 
 def _fixture(tmp_path):
@@ -125,14 +130,111 @@ def test_rejected_answer_hash_does_not_become_candidate(tmp_path):
     assert result["summary"]["api_invoice_per_candidate_usd"] is None
 
 
-def test_live_local_teacher_cost_stays_unknown_without_resource_measurement(tmp_path):
+@pytest.mark.parametrize("provider", ["local", "ollama"])
+def test_live_local_teacher_cost_stays_unknown_without_resource_measurement(tmp_path, provider):
     database, card = _fixture(tmp_path)
     with sqlite3.connect(database) as db:
-        db.execute("UPDATE teacher_attempts SET transport_mode='LIVE' WHERE id=3")
+        db.execute("UPDATE teacher_attempts SET transport_mode='LIVE', provider=? WHERE id=3", (provider,))
     result = reconcile(database, card)
     assert result["status"] == "PARTIAL_UNKNOWN"
     assert result["summary"]["unknown_local_resource_attempts"] == 1
     assert result["cost_categories"]["local_teacher"]["cash_usd"] is None
+
+
+def _line_candidate_fixture(tmp_path, prompt_version="t08-1.4-line-evidence"):
+    pair = json.loads((Path(__file__).resolve().parents[1] / "examples/t07_pair.json").read_text())
+
+    def as_line(node):
+        if isinstance(node, list):
+            return [as_line(item) for item in node]
+        if isinstance(node, dict):
+            if set(node) == {"start", "end", "quote"}:
+                return {"line": 1, "quote": node["quote"]}
+            return {key: as_line(item) for key, item in node.items()}
+        return node
+
+    wire = as_line(pair["direct"])
+    if prompt_version in {"t08-1.5-line-coupled", "t08-1.6-line-duration-guide"}:
+        for claim in wire["claims"]:
+            claim["estimate_reason"] = None
+    answer = json.dumps(wire, ensure_ascii=False)
+    digest = "7f7bbba6c2f821efa809745bb04bfe53de9110622717f4da487731fb9796f646"
+    database = tmp_path / "line-teacher.sqlite"
+    store = DataStore(database)
+    source = SourceInput(source_id="self-authored", family_id="self-authored",
+                         url="https://example.org/fixture", fetched_at=datetime.now(timezone.utc),
+                         license_basis="self-authored test fixture", raw_text=pair["source_text"])
+    version, _ = store.import_source(source)
+    task = store.create_task(source.source_id, version, TaskMode.RETRIEVE_BY_NAME, "t05-import-1.0")
+    assert store.claim_stage(task, "clean")
+    store.complete_stage(task, "clean", {"text": pair["source_text"]})
+
+    def handler(request):
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "qwen3.8-27b-q3:latest",
+                                                           "digest": digest}]})
+        return httpx.Response(200, json={"model": "qwen3.8-27b-q3:latest", "done_reason": "stop",
+                                         "message": {"content": answer},
+                                         "prompt_eval_count": 100, "eval_count": 50})
+
+    client = TeacherClient(TeacherConfig(
+        provider="ollama", model="qwen3.8-27b-q3:latest", revision=digest,
+        model_digest=digest, route="direct", prompt_version=prompt_version,
+        evidence_protocol="line_quote_v1", local_base_url="http://127.0.0.1:11434"),
+        httpx.MockTransport(handler))
+    try:
+        result = TeacherPipeline(store, client, CallBudget(
+            1, 0, simulated=True, price_per_call_usd=0)).run(source.source_id)
+        assert result["status"] == "candidate"
+        stage = store.stage(result["task_id"], "labeled")["payload"]
+        stage["label"]["provider_mode"] = "LIVE"
+        with store.connection:
+            store.connection.execute("UPDATE teacher_attempts SET transport_mode='LIVE'")
+            store.connection.execute("UPDATE stages SET payload_json=? WHERE task_id=? AND layer='labeled'",
+                                     (json.dumps(stage, ensure_ascii=False), result["task_id"]))
+    finally:
+        client.close()
+        store.close()
+    _, card = _fixture(tmp_path)
+    return database, card, answer, result["task_id"]
+
+
+@pytest.mark.parametrize("prompt_version", ["t08-1.3-line-schema", "t08-1.4-line-evidence",
+                                           "t08-1.5-line-coupled", "t08-1.6-line-duration-guide"])
+def test_line_answer_replay_attests_local_candidate_without_zeroing_hardware(tmp_path, prompt_version):
+    database, card, _, task_id = _line_candidate_fixture(tmp_path, prompt_version)
+    report = reconcile(database, card)
+    assert report["summary"]["live_candidates"] == 1
+    assert report["summary"]["unknown_local_resource_attempts"] == 1
+    assert report["cost_categories"]["local_teacher"]["cash_usd"] is None
+    assert report["summary"]["all_in_unit_cost_usd"] is None
+    assert report["lines"][0]["status"] == "candidate"
+    with sqlite3.connect(database) as db:
+        stage = json.loads(db.execute("SELECT payload_json FROM stages WHERE task_id=? AND layer='labeled'",
+                                      (task_id,)).fetchone()[0])
+        stage["label"]["output"]["claims"][0]["evidence"][0]["quote"] = "forged"
+        db.execute("UPDATE stages SET payload_json=? WHERE task_id=? AND layer='labeled'",
+                   (json.dumps(stage, ensure_ascii=False), task_id))
+    assert reconcile(database, card)["summary"]["live_candidates"] == 0
+
+
+@pytest.mark.parametrize("change", ["wrapped", "missing_evidence"])
+def test_line_answer_sha_and_prompt_binding_reject_changed_wire(tmp_path, change):
+    database, card, answer, _ = _line_candidate_fixture(tmp_path)
+    with sqlite3.connect(database) as db:
+        wire = json.loads(answer)
+        if change == "wrapped":
+            wire = {"t07_success": wire}
+        else:
+            wire["claims"][0].pop("evidence")
+        changed = json.dumps(wire, ensure_ascii=False)
+        db.execute("UPDATE teacher_attempts SET answer_content=?,answer_sha256=?",
+                   (changed, hashlib.sha256(changed.encode()).hexdigest()))
+    assert reconcile(database, card)["summary"]["live_candidates"] == 0
+    with sqlite3.connect(database) as db:
+        db.execute("UPDATE teacher_attempts SET answer_content=?,answer_sha256=?,prompt_hash=?",
+                   (answer, hashlib.sha256(answer.encode()).hexdigest(), "0" * 64))
+    assert reconcile(database, card)["summary"]["live_candidates"] == 0
 
 
 def test_replay_rejects_stale_snapshot_and_source_mismatch(tmp_path):

@@ -3,13 +3,14 @@
 import hashlib
 import re
 import unicodedata
+from decimal import Decimal
 from enum import Enum
 from typing import Literal
 from uuid import NAMESPACE_URL, uuid5
 
 from cook_scheduler.models import Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from service.quantities import parse_amount
+from service.quantities import UNITS, parse_amount
 from service.schemas import DEFAULT_CAPACITIES, Recipe
 
 OUTPUT_VERSION = "1.0"
@@ -25,7 +26,16 @@ RESOURCE_ALIASES = {
 }
 ORDER_WORDS = ("后", "再", "之前", "先", "然后", "接着", "立即", "随即", "紧接着")
 CONTINUOUS_WORDS = ("立即", "马上", "连续", "不停", "紧接着", "随即", "趁热")
-DURATION_PATTERN = re.compile(r"(\d+(?:\.\d+)?)\s*(小时|分钟|分|秒钟|秒)")
+DURATION_NUMBER = r"\d+(?:[.．]\d+)?"
+DURATION_UNIT = r"小时|分钟|分|秒钟|秒"
+DURATION_SPACE = r"[^\S\r\n]*"
+DURATION_PATTERN = re.compile(
+    rf"(?<![\d./．])(?:"
+    rf"(?P<range>{DURATION_NUMBER}{DURATION_SPACE}(?:{DURATION_UNIT})?"
+    rf"{DURATION_SPACE}[-－—–~～−至到]{DURATION_SPACE}{DURATION_NUMBER}"
+    rf"{DURATION_SPACE}(?:{DURATION_UNIT}))|"
+    rf"(?P<value>{DURATION_NUMBER}){DURATION_SPACE}(?P<unit>{DURATION_UNIT}))"
+)
 
 
 class SourceState(str, Enum):
@@ -59,19 +69,23 @@ def _check_spans(text: str, spans: list[EvidenceSpan], required: bool = True) ->
         span.check(text)
 
 
-def _duration_supported(seconds: int, spans: list[EvidenceSpan]) -> bool:
+def _duration_supported(text: str, seconds: int, spans: list[EvidenceSpan]) -> bool:
+    # Inspect the source so a citation cannot turn the end of a range into an exact time.
+    unit_seconds = {"小时": 3600, "分钟": 60, "分": 60, "秒钟": 1, "秒": 1}
     return any(
-        int(float(value) * {"小时": 3600, "分钟": 60, "分": 60, "秒钟": 1, "秒": 1}[unit]) == seconds
-        for span in spans for value, unit in DURATION_PATTERN.findall(span.quote)
+        match["range"] is None
+        and Decimal(match["value"].replace("．", ".")) * unit_seconds[match["unit"]] == seconds
+        and any(span.start <= match.start() and match.end() <= span.end for span in spans)
+        for match in DURATION_PATTERN.finditer(text)
     )
 
 
 def _servings_supported(value: int, spans: list[EvidenceSpan]) -> bool:
-    pattern = re.compile(rf"(?<![\d./]){value}(?![\d./])\s*(?:人份|人|份)")
+    pattern = re.compile(rf"(?<![\d./]){value}(?![\d./])\s*(?:人份|个人(?:吃|食用)|個人(?:吃|食用)|人|份)")
     return any(pattern.search(span.quote) for span in spans)
 
 
-def _evidence_clauses(quote: str):
+def _evidence_clauses_with_offsets(quote: str):
     """Split sentences/lists, keeping punctuation inside quantity expressions."""
     start = 0
     for index, char in enumerate(quote):
@@ -85,23 +99,75 @@ def _evidence_clauses(quote: str):
             "FULL STOP", "QUESTION MARK", "EXCLAMATION MARK", "SEMICOLON", "COMMA", "ELLIPSIS",
         ))
         if not decimal_point and (boundary or category in {"Zl", "Zp"} or char in "\r\n\v\f\x85"):
-            yield quote[start:index]
+            yield start, quote[start:index]
             start = index + 1
-    yield quote[start:]
+    yield start, quote[start:]
+
+
+def _evidence_clauses(quote: str):
+    for _, clause in _evidence_clauses_with_offsets(quote):
+        yield clause
+
+
+_SOURCE_NUMBER = r"(?:\d+/\d+|\d+(?:[.．]\d+)?|[零一二三四五六七八九两十半]+)"
+_RANGE_SEPARATOR = r"[-－—–~～−至到]"
+_APPROX_BEFORE = re.compile(r"(?:约|大约|大概|将近|近|至少|至多|不少于|不超过|超过|不到)\s*$")
+_APPROX_AFTER = re.compile(r"^\s*(?:左右|上下|以内|以上|以下|余|多)")
+_RANGE_CONTINUATION = re.compile(rf"^\s*{_RANGE_SEPARATOR}\s*{_SOURCE_NUMBER}")
+
+
+def _exact_amount_context(text: str, start: int, end: int, units: str) -> bool:
+    """Do not certify a clipped range endpoint or an approximate amount as exact."""
+    left, right = text[max(0, start - 40):start], text[end:end + 40]
+    left_range = re.search(rf"{_SOURCE_NUMBER}\s*(?:{units})?\s*{_RANGE_SEPARATOR}\s*$", left)
+    return not (left_range or _RANGE_CONTINUATION.match(right) or
+                _APPROX_BEFORE.search(left) or _APPROX_AFTER.match(right))
 
 
 def _ingredient_quantity_supported(
-    name: str, quantity: str, unit: str, spans: list[EvidenceSpan],
+    name: str, quantity: str, unit: str, spans: list[EvidenceSpan], text: str,
 ) -> bool:
-    # A complete number and its unit must be adjacent to this ingredient.
-    number = rf"(?<![\d./]){re.escape(quantity)}(?![\d./])"
+    # Require the exact ingredient token and both endpoints of any source range.
     unit_pattern = re.escape(unit)
-    after = re.compile(rf"{re.escape(name)}\s*[:：]?\s*{number}\s*{unit_pattern}")
-    before = re.compile(rf"{number}\s*{unit_pattern}\s*{re.escape(name)}")
-    return any(
-        after.search(clause) or before.search(clause)
-        for span in spans for clause in _evidence_clauses(span.quote)
-    )
+    number = rf"(?<![\d./．]){re.escape(quantity)}(?![\d./．])"
+    scalar = rf"{number}\s*{unit_pattern}"
+    aliases = sorted(set(UNITS) | ({unit} if unit else set()), key=len, reverse=True)
+    units = "|".join(re.escape(alias) for alias in aliases)
+    amount_pattern = scalar
+    claimed = parse_amount(quantity, unit)
+    if unit and claimed["kind"] == "range":
+        repeated = (rf"(?P<low>{_SOURCE_NUMBER})\s*(?P<low_unit>{units})?\s*"
+                    rf"{_RANGE_SEPARATOR}\s*(?P<high>{_SOURCE_NUMBER})\s*"
+                    rf"(?P<high_unit>{units})")
+        amount_pattern = rf"(?:{repeated}|{scalar})"
+        # Permit an adjacent cooking verb, but not a suffix alias of another ingredient.
+        name_after = (rf"(?:(?<![0-9A-Za-z\u4e00-\u9fff])|(?<=加入)|"
+                      rf"(?<=放入)|(?<=加)|(?<=取)){re.escape(name)}")
+        name_before = rf"{re.escape(name)}(?![0-9A-Za-z\u4e00-\u9fff])"
+    else:
+        # Preserve the existing scalar name matching; source-context checks below
+        # still reject clipped range endpoints and approximate scalar amounts.
+        name_after = name_before = re.escape(name)
+    after = re.compile(rf"{name_after}\s*[:：]?\s*(?P<amount>{amount_pattern})")
+    before = re.compile(rf"(?P<amount>{amount_pattern})\s*{name_before}")
+    for span in spans:
+        for clause_start, clause in _evidence_clauses_with_offsets(span.quote):
+            for pattern in (after, before):
+                for match in pattern.finditer(clause):
+                    start = span.start + clause_start + match.start("amount")
+                    end = span.start + clause_start + match.end("amount")
+                    if not _exact_amount_context(text, start, end, units):
+                        continue
+                    if match.groupdict().get("low") is None:
+                        return True
+                    low = parse_amount(match["low"], match["low_unit"] or match["high_unit"])
+                    high = parse_amount(match["high"], match["high_unit"])
+                    if (low["kind"] == high["kind"] == "exact" and
+                            low["unit"] == high["unit"] == claimed["unit"] and
+                            low["value"] == claimed["value"] and
+                            high["value"] == claimed["upper"]):
+                        return True
+    return False
 
 
 def _resource_quantity_supported(
@@ -249,11 +315,11 @@ def convert_direct(text: str, direct: DirectOutput) -> Recipe:
         if claim.state == SourceState.EXPLICIT:
             if path.endswith(".duration_seconds"):
                 index = int(re.match(r"tasks\[(\d+)\]", path)[1])
-                if (not _duration_supported(value, claim.evidence)
+                if (not _duration_supported(text, value, claim.evidence)
                         or not any(direct.recipe.tasks[index].name in span.quote for span in claim.evidence)):
                     raise ValueError("duration is not supported by cited source")
             elif path == "max_holding_seconds":
-                if not _duration_supported(value, claim.evidence):
+                if not _duration_supported(text, value, claim.evidence):
                     raise ValueError("holding time is not supported by cited source")
             elif path == "servings":
                 if not _servings_supported(value, claim.evidence):
@@ -261,7 +327,9 @@ def convert_direct(text: str, direct: DirectOutput) -> Recipe:
             elif path.endswith(".quantity"):
                 index = int(re.match(r"ingredients\[(\d+)\]", path)[1])
                 ingredient = direct.recipe.ingredients[index]
-                if not _ingredient_quantity_supported(ingredient.name, value, ingredient.unit, claim.evidence):
+                if not _ingredient_quantity_supported(
+                    ingredient.name, value, ingredient.unit, claim.evidence, text,
+                ):
                     raise ValueError("quantity is not supported by cited source")
             elif ".resources." in path:
                 key = path.rsplit(".", 1)[-1]
@@ -285,7 +353,7 @@ def convert_direct(text: str, direct: DirectOutput) -> Recipe:
                 _relation(claim.evidence, text, continuous=True)
                 index = int(re.match(r"continuous_groups\[(\d+)\]", path)[1])
                 gap = direct.recipe.continuous_groups[index].max_gap_seconds
-                if gap and not _duration_supported(gap, claim.evidence):
+                if gap and not _duration_supported(text, gap, claim.evidence):
                     raise ValueError("continuous gap is not supported by cited source")
             elif str(value) not in " ".join(span.quote for span in claim.evidence):
                 raise ValueError("asserted value is absent from cited source")
@@ -426,7 +494,7 @@ def convert_layered(text: str, output: LayeredOutput) -> Recipe:
         if ingredient.quantity_state == SourceState.EXPLICIT:
             _check_spans(text, ingredient.quantity_evidence)
             if not quantity or not _ingredient_quantity_supported(
-                ingredient.name, quantity, ingredient.unit, ingredient.quantity_evidence,
+                ingredient.name, quantity, ingredient.unit, ingredient.quantity_evidence, text,
             ):
                 raise ValueError("ingredient quantity not supported by source")
             if ingredient.unit and not any(ingredient.unit in span.quote for span in ingredient.quantity_evidence):
@@ -464,7 +532,7 @@ def convert_layered(text: str, output: LayeredOutput) -> Recipe:
             raise ValueError("duration value required")
         if step.duration_state == SourceState.EXPLICIT:
             _check_spans(text, step.duration_evidence)
-            if (not _duration_supported(step.duration_seconds, step.duration_evidence)
+            if (not _duration_supported(text, step.duration_seconds, step.duration_evidence)
                     or not any(step.name in span.quote for span in step.duration_evidence)):
                 raise ValueError("duration is not supported by cited source")
         elif not step.estimate_reason:
@@ -504,7 +572,7 @@ def convert_layered(text: str, output: LayeredOutput) -> Recipe:
                               "end_task": ids[hold.end_task] if hold.end_task else None})
     for group in output.continuous_groups:
         _relation(group.evidence, text, continuous=True)
-        if group.max_gap_seconds and not _duration_supported(group.max_gap_seconds, group.evidence):
+        if group.max_gap_seconds and not _duration_supported(text, group.max_gap_seconds, group.evidence):
             raise ValueError("continuous gap is not supported by cited source")
         if any(local not in ids for local in group.task_ids):
             raise ValueError("unknown continuous-group member")

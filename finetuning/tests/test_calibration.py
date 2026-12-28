@@ -62,6 +62,22 @@ def test_report_uses_inclusive_threshold_and_exact_override(tmp_path):
                for row in result["threshold_tradeoff"])
 
 
+def test_unsigned_single_class_report_keeps_partial_cohort_statistics(tmp_path):
+    queue, decisions, manifest = _fixture(tmp_path)
+    rows = [json.loads(line) for line in decisions.read_text().splitlines()]
+    for row in rows:
+        row["human_label"] = "different"
+    decisions.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    result = report(queue, decisions, manifest)
+    assert result["calibration_signed_off"] is False
+    assert result["selected_threshold"] is None
+    assert result["original_threshold_counts"]["same_count"] == 0
+    assert result["original_threshold_counts"]["different_count"] == len(rows)
+    for row in result["threshold_tradeoff"]:
+        assert row["missed_merge_rate_among_same"] is None
+        assert row["false_merge_rate_among_different"] is not None
+
+
 def test_report_rejects_source_mismatch_and_tampered_queue(tmp_path):
     queue, decisions, manifest = _fixture(tmp_path)
     changed = [json.loads(line) for line in decisions.read_text().splitlines()]

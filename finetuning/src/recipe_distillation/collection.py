@@ -13,19 +13,93 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from urllib.parse import parse_qsl, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlsplit, urlunsplit
 from uuid import uuid4
 
 import httpx
+from pydantic import ValidationError
 
 from .contract import TaskMode
 from .data_store import DataStore, SourceInput
 
 API_ORIGIN = "https://api.deepseek.com"
 REQUEST_PRICE_USD = 0.00075
+PROSE_IMPORT_PIPELINE = "t05-prose-import-1.0"
 ACTION_WORDS = ("加入", "放入", "翻炒", "煮", "蒸", "烤", "搅拌", "切", "焖", "炖", "腌", "煎")
 LOGIN_WORDS = ("登录后可见", "请先登录", "扫码登录", "注册后查看", "登录查看全文")
 SENSITIVE_QUERY = ("token", "key", "secret", "password", "credential", "auth", "session")
+STRUCTURED_INGREDIENTS = re.compile(r"(?m)^[ \t]*(?:主料|配料)[ \t]*[：:][ \t]*(\S[^\n]*)$")
+INGREDIENT_PLACEHOLDER = re.compile(r"^(?:待补充|待更新|暂无|未提供|点击|查看|详见|无内容)")
+WIKI_STEP = re.compile(r"^[ \t]*#(?!#)[ \t]*\S")
+NUMBERED_STEP = re.compile(r"^[ \t]*\d+[.、)][ \t]+\S")
+NAVIGATION_WORDS = ("分类", "收藏", "栏目", "导航", "目录", "跳转", "点击", "查看", "浏览", "链接", "页面", "文章")
+KNOWN_PUBLISHER_HOSTS = {
+    "meishichina.com": "meishichina.com",
+    "www.meishichina.com": "meishichina.com",
+    "home.meishichina.com": "meishichina.com",
+    "m.meishichina.com": "meishichina.com",
+}
+
+
+def publisher_identity(url: str) -> tuple[str, str]:
+    """Use verified platform aliases; otherwise retain the exact host as provisional evidence."""
+    host = urlsplit(url).hostname
+    if not host:
+        raise ValueError("source URL has no publisher host")
+    host = host.lower().rstrip(".")
+    if host in KNOWN_PUBLISHER_HOSTS:
+        return KNOWN_PUBLISHER_HOSTS[host], "explicit_platform_alias"
+    return host, "host_only_unverified"
+MARKDOWN_HEADING = re.compile(r"^[ \t]*(#{1,4})[ \t]+(.+?)\s*$")
+MARKDOWN_INGREDIENT_TITLE = re.compile(
+    r"(?:(?:必备|所需|准备)?(?:食材|材料|用料|原料)(?:明细|清单|和工具|及用量|准备)?|主料|配料)"
+)
+INGREDIENT_LIST = re.compile(r"^[ \t]*[-*+][ \t]+(.+)$")
+INGREDIENT_PLACEHOLDER_LINE = re.compile(r"^(?:待补充|待更新|暂无|未提供|无|無|点击|查看|详见)")
+
+
+def _ingredient_content_line(line: str) -> bool:
+    """Count visible material rows, never a table header or later cooking prose."""
+    line = line.strip()
+    if not line or line.startswith("![") or any(word in line for word in NAVIGATION_WORDS):
+        return False
+    if line.startswith("|"):
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) < 2 or not re.search(r"[\u4e00-\u9fff]", cells[0]):
+            return False
+        if cells[0] in {"食材", "材料", "用料", "原料", "名称", "名称/规格"}:
+            return False
+        return not INGREDIENT_PLACEHOLDER_LINE.match(cells[0]) and bool(cells[1]) and not re.fullmatch(
+            r"[:\-\s]+", cells[1]
+        )
+    listed = INGREDIENT_LIST.fullmatch(line)
+    value = listed.group(1).strip() if listed else line
+    if INGREDIENT_PLACEHOLDER_LINE.match(value):
+        return False
+    if not re.search(r"[\u4e00-\u9fff]", value):
+        return False
+    return listed is not None or bool(re.search(r"\d|少许|適量|适量|一[块個个]|两[朵块個个]", value))
+
+
+def _empty_markdown_ingredients(text: str) -> bool:
+    lines = text.splitlines()
+    headings = [(index, len(match.group(1)), match.group(2))
+                for index, line in enumerate(lines) if (match := MARKDOWN_HEADING.match(line))]
+    for index, level, title in headings:
+        if not MARKDOWN_INGREDIENT_TITLE.fullmatch(title.strip()):
+            continue
+        end = next((later for later, depth, _ in headings if later > index and depth <= level),
+                   len(lines))
+        if not any(_ingredient_content_line(line) for line in lines[index + 1:end]
+                   if not MARKDOWN_HEADING.match(line)):
+            return True
+    return False
+
+
+def _cooking_step_line(line: str, marker: re.Pattern[str]) -> bool:
+    return (marker.match(line) is not None and
+            not any(word in line for word in NAVIGATION_WORDS) and
+            any(word in line for word in ACTION_WORDS))
 
 
 def safe_source_url(url: str) -> str:
@@ -72,14 +146,68 @@ def full_recipe_text(content: object) -> str:
         raise ValueError("incomplete_body")
     if any(word in text for word in LOGIN_WORDS):
         raise ValueError("login_wall")
-    if not any(word in text for word in ("食材", "材料", "用料", "原料")):
+    if _empty_markdown_ingredients(text):
         raise ValueError("missing_ingredients_section")
+    named_ingredients = any(word in text for word in ("食材", "材料", "用料", "原料"))
+    if not named_ingredients:
+        fields = [match.group(1).strip() for match in STRUCTURED_INGREDIENTS.finditer(text)]
+        if not any(value and not INGREDIENT_PLACEHOLDER.match(value) for value in fields):
+            raise ValueError("missing_ingredients_section")
     numbered_steps = re.findall(r"(?m)^\s*\d+[.、)]\s+\S", text)
     has_markdown_steps = bool(re.search(r"(?m)^#{1,4}\s*(?:操作|做法|步骤)\s*$", text))
+    if not named_ingredients:
+        lines = text.splitlines()
+        wiki_steps = [_cooking_step_line(line, WIKI_STEP) for line in lines]
+        markdown_steps = [_cooking_step_line(line, NUMBERED_STEP) for line in lines]
+        if (not any(first and second for first, second in zip(wiki_steps, wiki_steps[1:])) and
+                not (has_markdown_steps and any(first and second for first, second in
+                    zip(markdown_steps, markdown_steps[1:])))):
+            raise ValueError("missing_cooking_steps")
     if sum(text.count(word) for word in ACTION_WORDS) < 2 and not (
         has_markdown_steps and len(numbered_steps) >= 2
     ):
         raise ValueError("missing_cooking_steps")
+    return content
+
+
+def _prose_recipe_text(url: str, content: object, evidence: object) -> str:
+    """Check an offline operator's annotations against one pinned source section."""
+    parsed = urlsplit(url)
+    if (parsed.scheme != "https" or parsed.netloc != "zh.wikisource.org" or
+            parsed.path != "/w/index.php" or not re.fullmatch(r"oldid=[1-9][0-9]*", parsed.query)):
+        raise ValueError("prose import requires a pinned Chinese Wikisource revision")
+    if (not isinstance(content, str) or not 80 <= len(content.strip()) <= 20000 or
+            any(word in content for word in LOGIN_WORDS)):
+        raise ValueError("invalid prose recipe body")
+    heading = re.match(r"\A===([^=\n]+)===\r?\n", content)
+    if (not heading or unquote(parsed.fragment) != heading.group(1) or
+            re.search(r"(?m)^=+[^=\n]+=+ *$", content[heading.end():])):
+        raise ValueError("prose import requires a matching single source section")
+    if not isinstance(evidence, dict) or evidence.keys() != {"ingredients", "steps"}:
+        raise ValueError("invalid prose evidence")
+
+    for kind, spans in evidence.items():
+        if not isinstance(spans, list) or len(spans) < 2:
+            raise ValueError("prose evidence requires at least two ingredients and two steps")
+        end = heading.end()
+        quotes = set()
+        for span in spans:
+            if not isinstance(span, dict) or span.keys() != {"start", "text"}:
+                raise ValueError("invalid prose evidence span")
+            start, quote = span["start"], span["text"]
+            if (type(start) is not int or start < end or not isinstance(quote, str) or
+                    len(quote) > 160 or quote != quote.strip() or "\n" in quote or "\r" in quote or
+                    not re.search(r"[\u4e00-\u9fff]", quote) or
+                    content[start:start + len(quote)] != quote or quote in quotes or
+                    INGREDIENT_PLACEHOLDER_LINE.match(quote) or
+                    any(word in quote for word in NAVIGATION_WORDS)):
+                raise ValueError("prose evidence is not a distinct ordered source span")
+            if kind == "steps" and not any(
+                word in quote for word in (*ACTION_WORDS, "浸", "搓", "加", "拌", "燉", "燒", "炙")
+            ):
+                raise ValueError("prose step evidence lacks a cooking action")
+            quotes.add(quote)
+            end = start + len(quote)
     return content
 
 
@@ -302,7 +430,7 @@ class CollectionLedger:
 
     def start(self, seed_id: str, name: str, mode: str) -> None:
         now = datetime.now(timezone.utc).isoformat()
-        with self.db:
+        with self.store.atomic_write():
             self.db.execute(
                 "INSERT INTO collection_jobs VALUES (?,?,?,'running',1,NULL,?) "
                 "ON CONFLICT(seed_id) DO UPDATE SET status='running',attempts=attempts+1,updated_at=excluded.updated_at",
@@ -332,7 +460,7 @@ class CollectionLedger:
 
     def outcome(self, seed_id: str, mode: str, url: str | None, source_id: str | None,
                 outcome: str, detail: str | None = None) -> None:
-        with self.db:
+        with self.store.atomic_write():
             self.db.execute(
                 "INSERT INTO collection_outcomes "
                 "(seed_id,mode,target_url,source_id,outcome,detail,recorded_at) VALUES (?,?,?,?,?,?,?)",
@@ -364,19 +492,34 @@ class CollectionLedger:
                  datetime.now(timezone.utc).isoformat()),
             )
 
-    def completed(self, seed_id: str, mode: str) -> list[str]:
+    def completed_groups(self, seed_id: str, mode: str) -> list[dict]:
         job = self.db.execute(
             "SELECT status,mode FROM collection_jobs WHERE seed_id=?", (seed_id,),
         ).fetchone()
         if job is None or job["status"] != "succeeded" or job["mode"] != mode:
             return []
         rows = self.db.execute(
-            "SELECT DISTINCT source_id FROM collection_outcomes "
+            "SELECT source_id,target_url FROM collection_outcomes "
             "WHERE seed_id=? AND mode=? AND source_id IS NOT NULL AND outcome IN "
-            "('search_content','fetch_content','cache_hit','simulated')",
+            "('search_content','fetch_content','cache_hit','simulated') ORDER BY id",
             (seed_id, mode),
         ).fetchall()
-        return [row["source_id"] for row in rows]
+        groups = []
+        seen_publishers = set()
+        for row in rows:
+            try:
+                publisher, basis = publisher_identity(row["target_url"])
+            except (TypeError, ValueError):
+                continue  # An old outcome without a source URL cannot establish a publisher.
+            if publisher in seen_publishers:
+                continue
+            seen_publishers.add(publisher)
+            groups.append({"source_id": row["source_id"], "publisher_key": publisher,
+                           "basis": basis})
+        return groups
+
+    def completed(self, seed_id: str, mode: str) -> list[str]:
+        return [row["source_id"] for row in self.completed_groups(seed_id, mode)]
 
 
 class Collector:
@@ -391,6 +534,7 @@ class Collector:
         self.budget = budget
         if client.simulated != budget.simulated:
             raise ValueError("client transport and call budget modes differ")
+        _require_collection_database(store, prose=False)
         self.ledger = CollectionLedger(store)
         self.license_basis = license_basis
         self.deadline_seconds = deadline_seconds
@@ -399,15 +543,21 @@ class Collector:
     def collect(self, seed_id: str, dish_name: str, desired: int = 2) -> dict:
         if desired not in {2, 3} or not dish_name.strip():
             raise ValueError("collect requires a dish name and 2–3 desired sources")
-        cached_search = self.ledger.cached_search(seed_id, self.mode, dish_name)
-        completed = self.ledger.completed(seed_id, self.mode)
-        if len(completed) >= desired:
-            return {"seed_id": seed_id, "mode": self.mode, "status": "succeeded",
-                    "source_ids": completed[:desired], "source_count": desired,
-                    "paid_calls": 0, "cache_hit": True}
-        self.ledger.start(seed_id, dish_name, self.mode)
+        with self.store.atomic_write():
+            _require_collection_database(self.store, prose=False)
+            cached_search = self.ledger.cached_search(seed_id, self.mode, dish_name)
+            completed_groups = self.ledger.completed_groups(seed_id, self.mode)
+            if len(completed_groups) >= desired:
+                return {"seed_id": seed_id, "mode": self.mode, "status": "succeeded",
+                        "source_ids": [row["source_id"] for row in completed_groups[:desired]],
+                        "source_count": desired, "publisher_groups": completed_groups[:desired],
+                        "paid_calls": 0, "cache_hit": True}
+            recounting_legacy_success = bool(completed_groups)
+            self.ledger.start(seed_id, dish_name, self.mode)
         deadline = time.monotonic() + self.deadline_seconds
         found: list[str] = []
+        publisher_groups: list[dict] = []
+        seen_publishers: set[str] = set()
         seen_urls: set[str] = set()
         seen_hashes: set[str] = set()
         transient_fetch_failure = False
@@ -434,6 +584,10 @@ class Collector:
                 if url in seen_urls:
                     continue
                 seen_urls.add(url)
+                publisher, basis = publisher_identity(url)
+                if publisher in seen_publishers:
+                    self.ledger.outcome(seed_id, self.mode, url, None, "rejected", "same_publisher")
+                    continue
                 cached = self.ledger.cached(url) if self.mode != "SIMULATED" else None
                 if cached is not None:
                     content = cached["raw_text"]
@@ -481,6 +635,9 @@ class Collector:
                     if not created:
                         outcome = "cache_hit"
                 found.append(source_id)
+                seen_publishers.add(publisher)
+                publisher_groups.append({"source_id": source_id, "publisher_key": publisher,
+                                         "basis": basis})
                 self.ledger.outcome(seed_id, self.mode, url, source_id,
                                     "simulated" if self.mode == "SIMULATED" else outcome)
             status = ("succeeded" if len(found) >= desired else
@@ -488,21 +645,46 @@ class Collector:
             self.ledger.finish(seed_id, status, None if status == "succeeded" else "fewer_than_two_sources")
             return {"seed_id": seed_id, "mode": self.mode, "status": status,
                     "source_ids": found, "source_count": len(found),
+                    "publisher_groups": publisher_groups,
+                    "recounted_legacy_success": recounting_legacy_success,
                     "paid_calls": 0 if self.mode == "SIMULATED" else self.budget.calls}
         except RequestFailure as error:
             self.ledger.attempts(seed_id, self.mode, None, error.attempts)
             self.ledger.finish(seed_id, "retryable" if error.retryable else "failed", error.code)
             return {"seed_id": seed_id, "mode": self.mode, "status": "retryable" if error.retryable else "failed",
-                    "source_ids": found, "source_count": len(found), "error": error.code,
+                    "source_ids": found, "source_count": len(found),
+                    "publisher_groups": publisher_groups, "error": error.code,
+                    "recounted_legacy_success": recounting_legacy_success,
                     "paid_calls": 0 if self.mode == "SIMULATED" else self.budget.calls}
 
 
-def import_manifest(store: DataStore, path: Path) -> dict:
-    """Import independently obtained public-license originals, with verified hashes."""
+def _require_collection_database(store: DataStore, *, prose: bool) -> None:
+    """Keep the opt-in offline candidate database apart from regular collection."""
+    db = store.connection
+    if not prose:
+        if db.execute("SELECT 1 FROM tasks WHERE pipeline_version=? LIMIT 1",
+                      (PROSE_IMPORT_PIPELINE,)).fetchone():
+            raise ValueError("use a different database for regular collection")
+        return
+    if (db.execute(
+        "SELECT 1 FROM sources s WHERE NOT EXISTS (SELECT 1 FROM tasks t "
+        "WHERE t.source_id=s.source_id AND t.source_version=s.version AND t.pipeline_version=?) LIMIT 1",
+        (PROSE_IMPORT_PIPELINE,),
+    ).fetchone() or db.execute("SELECT 1 FROM collection_jobs LIMIT 1").fetchone()):
+        raise ValueError("prose import requires an isolated candidate database")
+
+
+def import_manifest(store: DataStore, path: Path, *, prose: bool = False) -> dict:
+    """Import licensed originals, or opt in to isolated offline prose candidates."""
     ledger = CollectionLedger(store)
+    _require_collection_database(store, prose=prose)
+    mode = "IMPORT_PROSE" if prose else "IMPORT"
+    pipeline = PROSE_IMPORT_PIPELINE if prose else "t05-import-1.0"
+    manifest = path.read_bytes()
+    manifest_digest = hashlib.sha256(manifest).hexdigest() if prose else None
     imported = 0
     errors = []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(manifest.decode("utf-8").splitlines(), 1):
         if not line.strip():
             continue
         try:
@@ -512,7 +694,13 @@ def import_manifest(store: DataStore, path: Path) -> dict:
             )):
                 raise ValueError("missing provenance field")
             url = safe_source_url(row["url"])
-            text = full_recipe_text(row["raw_text"])
+            if prose:
+                if row.get("training_eligible") is not False:
+                    raise ValueError("prose import requires training_eligible=false")
+                text = _prose_recipe_text(row["url"], row["raw_text"], row.get("prose_evidence"))
+                url = row["url"]
+            else:
+                text = full_recipe_text(row["raw_text"])
             digest = hashlib.sha256(text.encode()).hexdigest()
             if digest != row["content_hash"]:
                 raise ValueError("content hash mismatch")
@@ -532,12 +720,17 @@ def import_manifest(store: DataStore, path: Path) -> dict:
                 fetched_at=fetched_at.astimezone(timezone.utc),
                 license_basis=row["license_basis"], raw_text=text,
             )
-            version, created = store.import_source(source)
-            store.create_task(source_id, version, TaskMode.RETRIEVE_BY_NAME, "t05-import-1.0")
-            ledger.outcome(source_id, "IMPORT", url, source_id,
-                           "imported" if created else "cache_hit")
+            with store.atomic_write():
+                _require_collection_database(store, prose=prose)
+                version, created = store.import_source(source)
+                store.create_task(source_id, version, TaskMode.RETRIEVE_BY_NAME, pipeline)
+                ledger.outcome(source_id, mode, url, source_id,
+                               "imported" if created else "cache_hit", manifest_digest)
             imported += int(created)
         except (ValueError, KeyError, TypeError) as error:
-            errors.append({"line": number, "error": str(error)})
-    return {"mode": "IMPORT", "imported": imported, "errors": errors,
-            "deepseek_calls": 0}
+            detail = "invalid prose source metadata" if prose and isinstance(error, ValidationError) else str(error)
+            errors.append({"line": number, "error": detail})
+    result = {"mode": mode, "imported": imported, "errors": errors, "deepseek_calls": 0}
+    if prose:
+        result["manifest_sha256"] = manifest_digest
+    return result

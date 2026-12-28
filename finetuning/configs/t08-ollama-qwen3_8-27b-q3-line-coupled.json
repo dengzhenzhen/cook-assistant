@@ -1,0 +1,15 @@
+{
+  "provider": "ollama",
+  "model": "qwen3.8-27b-q3:latest",
+  "revision": "7f7bbba6c2f821efa809745bb04bfe53de9110622717f4da487731fb9796f646",
+  "model_digest": "7f7bbba6c2f821efa809745bb04bfe53de9110622717f4da487731fb9796f646",
+  "route": "layered",
+  "evidence_protocol": "line_quote_v1",
+  "prompt_version": "t08-1.5-line-coupled",
+  "max_tokens": 4096,
+  "temperature": 0.0,
+  "timeout_seconds": 220.0,
+  "max_http_attempts": 2,
+  "max_repairs": 1,
+  "local_base_url": "http://127.0.0.1:11434"
+}

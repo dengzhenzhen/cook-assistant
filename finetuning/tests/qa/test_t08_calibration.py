@@ -63,9 +63,12 @@ def synthetic_proof(tmp_path: Path, monkeypatch):
                           "left_version": left_version, "right_version": right_version,
                           "similarity": 0.1, "exact": False})
     queue = queue[:100]
-    decisions = [{**row, "human_label": "different", "human_reviewed": True,
+    # A valid signoff needs reviewed examples from both truth classes.
+    queue[0]["similarity"] = 0.9
+    decisions = [{**row, "human_label": "same" if index == 0 else "different",
+                  "human_reviewed": True,
                   "reviewer_id": "synthetic-only", "reviewed_at": "2026-11-18T12:00:00Z"}
-                 for row in queue]
+                 for index, row in enumerate(queue)]
     clean_path = run / "clean.jsonl"
     queue_path = run / "review_pairs.jsonl"
     decisions_path = run / "decisions.jsonl"
@@ -120,6 +123,27 @@ def test_synthetic_proof_exercises_positive_gate_without_model_call(tmp_path: Pa
         pipeline = construct_live_local(store, proof_path)
         assert len(pipeline.calibrated_sources) == 15
         assert store.connection.execute("SELECT count(*) FROM teacher_attempts").fetchone()[0] == 0
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize("label", ["same", "different"])
+def test_single_class_review_cannot_sign_off(tmp_path: Path, monkeypatch, label):
+    store, proof_path, proof, _, _, decisions_path = synthetic_proof(tmp_path, monkeypatch)
+    decisions = [json.loads(line) for line in decisions_path.read_text().splitlines()]
+    for decision in decisions:
+        decision["human_label"] = label
+    write_jsonl(decisions_path, decisions)
+    proof["calibration"]["decision_sha256"] = digest(decisions_path)
+    proof["calibration"]["false_merge_count"] = 1 if label == "different" else 0
+    proof["calibration"]["missed_merge_count"] = 99 if label == "same" else 0
+    proof_path.write_text(json.dumps(proof))
+    try:
+        with pytest.raises(ValueError, match="calibration proof"):
+            construct_live_local(store, proof_path)
+        assert store.connection.execute(
+            "SELECT count(*) FROM sqlite_master WHERE name='teacher_attempts'",
+        ).fetchone()[0] == 0
     finally:
         store.close()
 

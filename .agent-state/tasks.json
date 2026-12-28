@@ -3,7 +3,7 @@
   "goal": "docs/RECIPE_DISTILLATION_PLAN.md",
   "integration_branch": "main",
   "initial_commit": "5364f13",
-  "current_task": "T23",
+  "current_task": "T08",
   "tasks": [
     {
       "id": "T01",
@@ -78,8 +78,7 @@
       "qa": "TOOLS_IMPORT_PASSED_EXTERNAL_BLOCKED",
       "commit": "7e90ba9",
       "blockers": [
-        "DeepSeek真实调用NOT_RUN",
-        "每菜2-3独立来源未达成"
+        "真实 Search 与 Fetch 已试跑；10 条真实记录隔离，候选许可、独立性与全量每菜多来源待验收"
       ],
       "qa_commit": "6e3add6",
       "integration_commit": "6873a32"
@@ -93,13 +92,17 @@
       ],
       "scope": "首版",
       "development": "COMPLETE",
-      "qa": "TOOLS_PASSED_HUMAN_BLOCKED",
+      "qa": "SIGNED_CALIBRATION_VERIFIED",
       "commit": "2e3f723",
       "blockers": [
-        "100对真人审核仍0；0.88阈值未人工校准"
+        "0.863309 已签收，入口验证 104 条；全量来源及最终验收仍待完成"
       ],
       "qa_commit": "af63321",
-      "integration_commit": "0ef484a"
+      "integration_commit": "0ef484a",
+      "latest_clean_format": {
+        "integration_commit": "b30cbee",
+        "qa_commit": "03400be"
+      }
     },
     {
       "id": "T07",
@@ -127,15 +130,15 @@
         "T07"
       ],
       "scope": "首版",
-      "development": "COMPLETE",
+      "development": "OLLAMA_TOOLING_INTEGRATED",
       "qa": "TOOLS_PASSED_REAL_EXPERIMENT_BLOCKED",
-      "commit": "31bb348",
+      "commit": "e63c738",
       "blockers": [
-        "真实教师100配对与教师选型NOT_RUN",
-        "T06真人校准0，真实批量标注仍阻断"
+        "100 条配对正文已准备，真实配对与教师选型未运行",
+        "真实 Ollama 已提供显式用量和用时证据，响应缺少明确时长秒数，仍无候选"
       ],
-      "qa_commit": "3c72555",
-      "integration_commit": "fab4d29"
+      "qa_commit": "c45faed",
+      "integration_commit": "6ea2390"
     },
     {
       "id": "T09",
@@ -266,7 +269,7 @@
       "commit": "d5d3d39",
       "blockers": [
         "真实2k数据/Gold/原模型基线/T01冻结目标未就绪",
-        "小样本入口已实现；冒烟产物结构校验缺口007待修"
+        "工具缺陷007已关闭，真实训练证据待验收"
       ],
       "qa_commit": "89120a7",
       "integration_commit": "3648774",
@@ -390,7 +393,9 @@
       "qa_commit": "facc40b",
       "quality_chain_qa_commit": "94e0a8d",
       "commit": "88bede8d11e56a1021496102b0557161e46521ff",
-      "blockers": ["正式压测尚缺 T17 通过质量门槛的候选、目标机器和 T01 冻结预算"]
+      "blockers": [
+        "正式压测尚缺 T17 通过质量门槛的候选、目标机器和 T01 冻结预算"
+      ]
     },
     {
       "id": "T19",
@@ -404,9 +409,12 @@
       "scope": "首版",
       "development": "TOOLING_INTEGRATED",
       "qa": "TOOLING_PASSED_REAL_BLOCKED",
-      "qa_commit": "2b2ddc9",
+      "qa_commit": "1093309",
       "commit": "27fd55c8ab3a20f4f1fa27206521a665399262f6",
-      "blockers": ["真实费用对账需要付费教师账单、人工审核分钟、GPU 训练和目标部署测量"]
+      "blockers": [
+        "真实费用对账需要付费教师账单、人工审核分钟、GPU 训练和目标部署测量"
+      ],
+      "integration_commit": "84feb93"
     },
     {
       "id": "T20",
@@ -423,7 +431,9 @@
       "qa": "TOOLING_PASSED_REAL_BLOCKED",
       "qa_commit": "53cae22",
       "commit": "a68171b",
-      "blockers": ["正式启用需要通过 T16/T18 的候选、目标 CPU 和冻结预算"]
+      "blockers": [
+        "正式启用需要通过 T16/T18 的候选、目标 CPU 和冻结预算"
+      ]
     },
     {
       "id": "T21",
@@ -438,7 +448,9 @@
       "qa": "TOOLING_PASSED_REAL_BLOCKED",
       "qa_commit": "339aee1",
       "commit": "173e2255ad0eea85d713bc874d93128b48a96650",
-      "blockers": ["正式影子与灰度待 T19 实测成本、T20 合格模型、冻结服务指标和授权流量"]
+      "blockers": [
+        "正式影子与灰度待 T19 实测成本、T20 合格模型、冻结服务指标和授权流量"
+      ]
     },
     {
       "id": "T22",
@@ -452,7 +464,9 @@
       "development": "PENDING",
       "qa": "NOT_RUN",
       "commit": null,
-      "blockers": ["条件未满足：T16 真实试点收益、T19 实测成本与扩量预算未确认"],
+      "blockers": [
+        "条件未满足：T16 真实试点收益、T19 实测成本与扩量预算未确认"
+      ],
       "entry_audit_commit": "ef6f9db"
     },
     {
@@ -464,23 +478,22 @@
         "T12"
       ],
       "scope": "首版",
-      "development": "STAGE1_COMPONENTS_INTEGRATED",
-      "qa": "STAGE1_TOOLS_PASSED_REAL_BASELINE_BLOCKED",
+      "development": "COMPARISON_TOOLS_INTEGRATED",
+      "qa": "TOOLS_PASSED_REAL_COMPARISON_BLOCKED",
       "commit": "fb3e6be",
       "blockers": [
-        "真实Gold0，两个模型Gold基线/稳定性/来源审核NOT_RUN",
-        "工程验证仅本地CPU/POSIX；非目标CPU发布性能",
-        "微调/RAG/量化/CPU/成本完整阶段待前置"
+        "真实 Gold 为 0；正式双模型基线、训练和四组对照待执行",
+        "正式候选、目标 CPU、实测成本和选型待确认"
       ],
-      "qa_commit": "b78009c",
-      "integration_commit": "9fb053e"
+      "qa_commit": "d709500",
+      "integration_commit": "5bc10ec"
     }
   ],
-  "next_action": "核对 T23 固定 0.8B 权重与独立依赖恢复，随后复跑工程收据；DEV 推进阶段2兼容，QA 审计阶段2–4。",
+  "next_action": "接收 T06 的24对历史修订复核并计算阈值统计；正式教师/Gold 和训练依次等待上游真实证据。",
   "environment_blockers": [
     "目标生产CPU、性能/质量及预算目标尚未冻结",
     "真实人工审核/Gold未建立；351公开正文候选仍不具训练资格",
-    "DeepSeek真实付费API未执行；Mock/IMPORT不等于live集成"
+    "DeepSeek 真实 Search 已单菜试跑；真实 Fetch 成功与账单对照待验证"
   ],
   "workflow_preferences": {
     "commit_message": "简要叙述本次具体修改内容，必要时关联Task/Bug ID"
@@ -567,6 +580,14 @@
         "qa/test_t15_preflight_2k.py (独立批次8项通过)",
         "qa/test_t23_engineering.py"
       ]
+    },
+    "t06_plain_text_retest": {
+      "commit": "ab5bdcd",
+      "status": "PASSED",
+      "backend_passed": 154,
+      "finetuning_passed": 869,
+      "finetuning_skipped": 5,
+      "locked_retest_passed": 5
     }
   }
 }

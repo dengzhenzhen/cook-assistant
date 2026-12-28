@@ -18,6 +18,8 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     imported = commands.add_parser("import", help="Import licensed JSONL originals without API calls")
     imported.add_argument("manifest", type=Path)
+    prose = commands.add_parser("import-prose", help="Import annotated Wikisource sections into a candidate database")
+    prose.add_argument("manifest", type=Path)
     live = commands.add_parser("deepseek", help="Use paid Search/Fetch with explicit limits")
     live.add_argument("--seed-id", required=True)
     live.add_argument("--dish-name", required=True)
@@ -49,8 +51,8 @@ def main() -> int:
             parser.error(str(error))
     store = DataStore(args.database)
     try:
-        if args.command == "import":
-            result = import_manifest(store, args.manifest)
+        if args.command in {"import", "import-prose"}:
+            result = import_manifest(store, args.manifest, prose=args.command == "import-prose")
         else:
             client = DeepSeekClient(key)
             try:
@@ -61,6 +63,8 @@ def main() -> int:
                 client.close()
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0 if result.get("status", "succeeded") == "succeeded" and not result.get("errors") else 1
+    except ValueError as error:
+        parser.error(str(error))
     finally:
         store.close()
 

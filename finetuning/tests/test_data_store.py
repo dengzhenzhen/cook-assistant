@@ -73,6 +73,33 @@ def test_stage_failure_retry_and_ordered_recovery(tmp_path):
     store.close()
 
 
+@pytest.mark.parametrize("status", ["succeeded", "failed"])
+def test_stage_result_does_not_commit_an_outer_transaction(tmp_path, status):
+    db = tmp_path / "db.sqlite"
+    store = DataStore(db)
+    try:
+        with pytest.raises(RuntimeError, match="cancel transaction"):
+            with store.atomic_write():
+                version, _ = store.import_source(source())
+                task = store.create_task("synthetic-rice", version, "extract_text", "v1")
+                assert store.claim_stage(task, "clean")
+                if status == "succeeded":
+                    store.complete_stage(task, "clean", {"text": "清理后的原文"})
+                else:
+                    store.fail_stage(task, "clean", "parse_error")
+                assert store.stage(task, "clean")["status"] == status
+                raise RuntimeError("cancel transaction")
+    finally:
+        store.close()
+
+    reopened = DataStore(db)
+    try:
+        assert reopened.stage(task, "clean") is None
+        assert reopened.connection.execute("SELECT count(*) FROM sources").fetchone()[0] == 0
+    finally:
+        reopened.close()
+
+
 def test_interrupted_stage_is_retryable_with_attempt_budget(tmp_path):
     db = tmp_path / "db.sqlite"
     store = DataStore(db)

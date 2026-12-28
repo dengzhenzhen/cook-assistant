@@ -83,3 +83,18 @@ def test_duplicate_worksheet_pair_is_rejected_without_output(tmp_path):
     with pytest.raises(ValueError, match="duplicate worksheet pair"):
         importer.import_reviews(queue, worksheet, output)
     assert not output.exists()
+
+
+@pytest.mark.parametrize("side", ["left", "right"])
+def test_queue_cannot_pin_only_one_recipe_text(tmp_path, side):
+    importer = _importer()
+    queue, worksheet, output = _files(tmp_path, rows=[{
+        "human_label": "same", "reviewer_id": "TEST_ONLY",
+        "reviewed_at": "2026-12-04T00:00:00+08:00",
+    }])
+    pair = json.loads(queue.read_text())
+    pair[f"{side}_sha256"] = "a" * 64
+    queue.write_text(json.dumps(pair) + "\n")
+    with pytest.raises(ValueError, match="must pin both source texts"):
+        importer.import_reviews(queue, worksheet, output)
+    assert not output.exists()
