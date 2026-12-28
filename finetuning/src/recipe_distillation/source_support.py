@@ -144,12 +144,12 @@ def _evidence_supports_claim(row: dict, layer: str, claim: dict, spans: list[Evi
         if ingredient_match[2] == "name":
             return ingredient["name"] in quoted
         return _ingredient_quantity_supported(ingredient["name"], ingredient["quantity"],
-                                              ingredient.get("unit", ""), spans)
+                                              ingredient.get("unit", ""), spans, row["source_text"])
     task_match = re.fullmatch(r"tasks\[(\d+)\]\.(name|duration_seconds|notes)", path)
     if task_match:
         task = recipe["tasks"][int(task_match[1])]
         if task_match[2] == "duration_seconds":
-            return task["name"] in quoted and _duration_supported(task["duration_seconds"], spans)
+            return task["name"] in quoted and _duration_supported(row["source_text"], task["duration_seconds"], spans)
         return str(claim["value"]) in quoted
     temperature_match = re.fullmatch(r"tasks\[(\d+)\]\.temperature\[\d+\]", path)
     if temperature_match:
@@ -191,7 +191,7 @@ def _evidence_supports_claim(row: dict, layer: str, claim: dict, spans: list[Evi
             return False
         return (all(name in quoted for name in value["tasks"])
                 and (not value["max_gap_seconds"] or
-                     _duration_supported(value["max_gap_seconds"], spans)))
+                     _duration_supported(row["source_text"], value["max_gap_seconds"], spans)))
     return False
 
 

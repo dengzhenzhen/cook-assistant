@@ -205,3 +205,30 @@ DEV 提交 `2b9f894` 后，独立 QA 在 `66a9612` 运行采集定向测试 36 �
 古籍隔离导入三项事务缺陷已在 `0bb68b4` 通过独立 QA，共 152 项通过，报告 `ac8457c`。主分支合入至 `260e806`，采集、存储、清洗及教师邻近回归 130 项通过。以固定原文和行内证据在 `finetuning/data/public-candidates/wikisource-prose-pilot/` 首次导入粉蒸肉古籍原文 1 条，再跑新增 0 条，无错误或付费请求。该独立库继续隔离，尚无 T06 古籍清洗或正式覆盖验收。
 
 从已核验上游 SHA-1 的《清稗类钞》固定修订 `1740819` 截取[东坡肉原文](https://zh.wikisource.org/w/index.php?oldid=1740819#東坡肉)，保留章节原字节。证据仅引用章节末尾实际烹饪段落，排除段内历史诗句。隔离库 `finetuning/data/public-candidates/wikisource-dongpo-pilot/` 首导 1 条、重跑 0 条，错误及付费请求均 0；正文 SHA-256 `0a51da936c14bf13b12a30c50d7230f7639624fc853cbf7bb24b39f17654e722`。现阶段保留为单发布者候选，未进入正式覆盖。
+
+复查袁枚[《随园食单》公有领域说明](https://zh.wikisource.org/w/index.php?oldid=2264082)。五个固定修订 `1488906`、`7911739`、`7911742`、`7911748`、`9733386` 的完整正文 SHA-1 均与上游相符。简体化的 376 个标题与种子、别名精确匹配，命中粉蒸肉、茶叶蛋、醉虾。粉蒸肉与《清稗类钞》第一方共享肥瘦各半、炒米粉、面酱和白菜垫底的做法，来源独立性不足，暂不重复计数。茶叶蛋有真实材料和做法，但正文 43 字，醉虾正文 34 字，均低于当前导入长度门槛。本轮仅记录线索，未导入或调用付费 API。
+
+筛查[《养小录》固定修订 2365344](https://zh.wikisource.org/w/index.php?oldid=2365344)及[《山家清供》固定修订 2621257](https://zh.wikisource.org/w/index.php?oldid=2621257)。正文校验值均与上游 SHA-1 一致，简体标题分别比对 300 项和 106 项。《山家清供》无精确匹配；《养小录》命中 3 道目前零来源的种子菜。醉虾、蒸腊肉的正文分别为 40 字和 53 字，低于现行历史正文导入门槛；醉蟹正文为 89 字，仍需明确用途和与其他古籍做法的独立性。本轮均保留为来源线索，未导入或付费。
+
+2026-12-20 工程分支使用 XiaChuFang_Recipe_Corpus 的 train 前 18,000 行，180 页保存在 finetuning/data/app-2k-v1/pages。过滤得到 4,132 条候选，合并试采后 inputs.jsonl 有 3,504 条。按 Decision-026 隔离，未认定为正式授权来源。
+
+离线重建 DEV 6607499，集成 799584e。独立 QA 2 项通过，使用缓存重建 3,504 条输入与原文件逐字节相同。原始缓存来自 Hugging Face datasets-server /rows，default 配置，train 分片，offset 为 0 至 17900，步长和 length 均为 100。请保留本地原页，远端内容可能变化。
+
+```bash
+D=finetuning/data/app-2k-v1
+PYTHONPATH=backend:finetuning/src .venv/bin/python finetuning/scripts/rebuild_app_inputs.py --pages "$D/pages" --triage finetuning/data/t08-app-deepseek-initial/review-triage-78.json --reservations "$D/live/reservations.jsonl" --output "$D/inputs-rebuilt.jsonl"
+cmp "$D/inputs.jsonl" "$D/inputs-rebuilt.jsonl"
+```
+
+### 2026-12-20 公开缓存与种子对照
+
+以 T04 规范名和别名精确匹配缓存标题或 dish。180 页、18,000 行中匹配 1,330 行，剔除 128 行，保留 1,202 行隔离候选。514 个规范菜名中 295 个有候选，207 个同时具有多名作者与多份正文。按训练、验证与旧 78 条同名排除后，124 个菜名至少有两条候选、60 个只有一条、330 个没有可用候选。单一站点的不同作者不证明独立来源，新增正式覆盖为 0。缓存摘要 f3705a3c9dfc92f7bad83631b17494d0fc18ba95b438d5c936eb9df8c6287577。
+
+本批训练与验证的标题及 dish 经 T04 别名归并后没有跨集精确交集。此检查无法排除所有语义近似。另查 2,000 条训练来源的 description，发现 xcf-1228（训练第 1433 行）注明转载需保留出处及相应链接。原始描述未作为教师输入，原页保存在本地 pages/001200.json。发布前需复核[该行来源](https://huggingface.co/datasets/xzm1999/XiaChuFang_Recipe_Corpus/viewer/default/train?row=1228)及上游要求，未经复核不得据此授予发布资格。没有发布权重或数据。
+
+开发 bef817b，集成 341f94b。独立 QA 8 项通过，主分支、DEV、QA 实际输出逐字节一致。含 T09、T19 近期工具的定向回归 25 项通过。复现时选择新输出路径。
+
+```bash
+D=finetuning/data/app-2k-v1
+PYTHONPATH=backend:finetuning/src .venv/bin/python finetuning/scripts/audit_cached_sources.py --pages "$D/pages" --data "$D/pack-v1" --triage finetuning/data/t08-app-deepseek-initial/review-triage-78.json --output "$D/quarantine-coverage.json"
+```

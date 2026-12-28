@@ -1,0 +1,73 @@
+{
+  "scope": "smoke_only",
+  "model": "Qwen/Qwen3-0.6B",
+  "gpu": "NVIDIA GeForce RTX 2080 Ti",
+  "runs": {
+    "app-smoke-v1": {
+      "steps": 1,
+      "validation_loss_before": 0.9790447950363159,
+      "validation_loss_after": 0.8338053077459335,
+      "peak_training_bytes": 5920510464,
+      "elapsed_seconds": 727.1269576110062,
+      "passed": {
+        "student": {
+          "json": 4,
+          "parse_result": 2,
+          "name_match": 4,
+          "default_kitchen": 2
+        },
+        "teacher": {
+          "json": 4,
+          "parse_result": 4,
+          "name_match": 4,
+          "default_kitchen": 3
+        }
+      },
+      "adapter_sha256": "7aad5b5e96ecf41e852c09dc72a115ad8b81de2bbf075620f7416fa97e0e4588"
+    },
+    "app-smoke-v1-step8": {
+      "steps": 8,
+      "validation_loss_before": 0.9790447950363159,
+      "validation_loss_after": 0.6249983906745911,
+      "peak_training_bytes": 6001251328,
+      "elapsed_seconds": 474.7026644790312,
+      "passed": {
+        "student": {
+          "json": 0,
+          "parse_result": 0,
+          "name_match": 0,
+          "default_kitchen": 0
+        },
+        "teacher": {
+          "json": 4,
+          "parse_result": 4,
+          "name_match": 4,
+          "default_kitchen": 3
+        }
+      },
+      "adapter_sha256": "d6885ffcd476db824881166793a4d1f79a98e55f5de6a06bed987a707439d644"
+    },
+    "app-smoke-v2-step8": {
+      "steps": 8,
+      "validation_loss_before": 0.8860073983669281,
+      "validation_loss_after": 0.5801439434289932,
+      "peak_training_bytes": 6001251328,
+      "elapsed_seconds": 270.19973886199296,
+      "passed": {
+        "student": {
+          "json": 1,
+          "parse_result": 0,
+          "name_match": 1,
+          "default_kitchen": 0
+        },
+        "teacher": {
+          "json": 4,
+          "parse_result": 4,
+          "name_match": 4,
+          "default_kitchen": 3
+        }
+      },
+      "adapter_sha256": "dfa6ba1e66967af70927c7c5f54d5e1acdf5b6fa487d0d97d7aaf3b502aa29ee"
+    }
+  }
+}

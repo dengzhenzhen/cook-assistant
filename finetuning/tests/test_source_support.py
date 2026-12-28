@@ -204,3 +204,14 @@ def test_program_defaults_are_excluded_and_estimate_needs_authorization():
                                     dataset_version="self-authored",
                                     evaluation_manifest_sha256=MANIFEST_SHA)
     assert not rejected["complete"]
+
+
+def test_duration_support_checks_full_source_around_a_clipped_range():
+    claim = {"field_path": "tasks[0].duration_seconds", "value": 120}
+    recipe = {"tasks": [{"name": "焖煮", "duration_seconds": 120}]}
+    source = "焖煮1至2分钟"
+    spans = [EvidenceSpan(start=0, end=2, quote="焖煮"), EvidenceSpan(start=4, end=7, quote="2分钟")]
+    assert not _evidence_supports_claim({"raw_recipe": recipe, "source_text": source}, "raw", claim, spans)
+    exact = "焖煮2分钟"
+    assert _evidence_supports_claim({"raw_recipe": recipe, "source_text": exact}, "raw", claim,
+                                    [EvidenceSpan(start=0, end=len(exact), quote=exact)])

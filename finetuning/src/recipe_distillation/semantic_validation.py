@@ -21,7 +21,7 @@ from .output_contract import (
     convert_layered,
 )
 
-RULE_VERSION = "t09-1.0"
+RULE_VERSION = "t09-1.1"
 NEGATION = re.compile(r"(?:不要|无需|不需要|别|禁止|未|没有|不放|不加)")
 DURATION = re.compile(r"(\d+(?:\.\d+)?)\s*(小时|分钟|分|秒钟|秒)")
 ACTION = re.compile(r"翻炒|搅拌|预热|浸泡|泡发|加入|切|打|焖|炖|煮|蒸|烤|泡|炒|煎|拌|炸")
@@ -88,8 +88,14 @@ def _normalized_action(text: str) -> str:
 def _relation_status(evidence: list[dict], before: str, after: str) -> str:
     quote = " ".join(item["quote"] for item in evidence)
     normalized = _normalized_action(quote)
-    first, second = normalized.find(_normalized_action(before)), normalized.find(_normalized_action(after))
+    left, right = _normalized_action(before).strip(), _normalized_action(after).strip()
+    if not left or not right or left == right:
+        return "uncertain"
+    first, second = normalized.find(left), normalized.find(right)
     if first < 0 or second < 0:
+        return "uncertain"
+    # A shared substring cannot establish an ordering between distinct steps.
+    if first < second + len(right) and second < first + len(left):
         return "uncertain"
     return "supported" if first < second else "contradicted"
 

@@ -1,10 +1,10 @@
 {
   "role": "DEV",
-  "branch": "main",
-  "worktree": "/tmp/recipe-distillation-t21-dev",
-  "current_task": "T21 自动止扩、回滚和纠错入口",
-  "status": "RUNNING",
-  "last_successful_commit": "58b7e43",
-  "agent": "/root/dev_teacher",
+  "branch": "dev/t10-evidence-import",
+  "worktree": "/tmp/app2k-import-dev",
+  "current_task": "T10",
+  "status": "T10 复核表读回及身份时间回归通过，正式审核待提交",
+  "last_successful_commit": "f9a894b",
+  "agent": "bulkfinish",
   "commit_message_policy": "简述具体修改，必要时关联任务/Bug ID"
 }

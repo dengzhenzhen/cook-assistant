@@ -130,3 +130,7 @@ finetuning/comparison/.venv/bin/python finetuning/comparison/smoke_qwen35_text.p
 - 2026-12-02 0.8B 目标 CPU 工具集成。验证完整导出质量审批链、冻结硬件预算、原始样本的逐病例/档位/预热/冷暖/并发覆盖，复用现有 T18 计量。独立 QA `f7af60c` 关闭 QA-001/002，独立和 MAIN 定向各 49 项通过。正式量化候选、目标硬件、双模型同机结果及成本仍未运行。[独立复测](../../../finetuning/reports/qa/t23-cpu-fixed-52c0cce-35f3f1c.md)
 
 - 2026-12-02 双模型 CPU/成本对照工具集成。使用 `finetuning/scripts/compare_t23_capacity.py` 重放两套 CPU 报告并绑定同目标设备、workload、服务器二进制、相同路线和四试验共享冻结预算；用 T19 对账区分 GPU 实测时间、租金估算、共享 API 与未知部署现金。独立 QA `d709500` 关闭两项 P1、定向 23 项通过；MAIN 集成定向 66 项通过。真实 Gold、训练、同机 CPU、成本和最终选型仍未运行。[复测报告](../../../finetuning/reports/qa/t23-capacity-fixed-a636488.md)
+
+## 2026-12-15 App 输入预检
+
+78 条 App 回执以固定版本分词器做完整消息和答案掩码预检，4096 token 内两模型共同容纳 67 条，9 条均超限，烤鱼和水煮肉片仅 0.6B 超限。未截断、未训练。0.8B 最长 5592 token。使用本地固定权重目录和比较环境重跑 T23 的模板、权重清单及 RAG 上限测试，5 项通过。长度覆盖率不能用于判断模型质量。本地报告见 `finetuning/data/t08-app-deepseek-initial/paired-mask-preflight-78.json`。

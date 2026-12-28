@@ -10,9 +10,18 @@ import sqlite3
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+from typing import Annotated
 from urllib.parse import quote
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 from .contract import TaskRequest, TaskResult
 from .output_contract import DirectOutput, LayeredOutput, convert_direct, convert_layered
@@ -67,8 +76,11 @@ class MetricAnnotations(StrictModel):
     continuous_groups: list[MetricLabel]
 
 
+PersonId = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
 class Review(StrictModel):
-    reviewer_id: str = Field(min_length=1)
+    reviewer_id: PersonId
     reviewed_at: datetime
     independent: bool
     decision: str = Field(pattern="^(approved|rejected|needs_edit)$")
@@ -89,7 +101,7 @@ class Resolution(StrictModel):
     field_path: str = Field(min_length=1)
     decision: str = Field(min_length=1)
     explanation: str = Field(min_length=5)
-    arbitrator_id: str = Field(min_length=1)
+    arbitrator_id: PersonId
     arbitrated_at: datetime
 
     @field_validator("arbitrated_at")
@@ -102,7 +114,7 @@ class Resolution(StrictModel):
 
 class FinalReview(StrictModel):
     decision: str = Field(pattern="^(approved|rejected|needs_edit)$")
-    adjudicator_id: str = Field(min_length=1)
+    adjudicator_id: PersonId
     adjudicated_at: datetime
     kind: str = Field(pattern="^(recipe|non_success)$")
     route: str | None = None
@@ -458,6 +470,8 @@ def _audit_one(record: ReviewRecord, conn: sqlite3.Connection, clean_by_source: 
     if any(item.arbitrated_at < max(review.reviewed_at for review in record.reviews)
            for item in record.final.resolutions):
         issues.append(_issue("arbitration_before_reviews"))
+    if any(item.arbitrated_at > record.final.adjudicated_at for item in record.final.resolutions):
+        issues.append(_issue("arbitration_after_adjudication"))
     if record.final.kind == "recipe":
         route, output = record.final.route, record.final.output
         if output != (candidate or {}).get("output") and not any(review.field_errors for review in record.reviews):
@@ -550,15 +564,16 @@ def audit(database: Path, t06_manifest: Path, clean_file: Path, records_file: Pa
                                 "source_id": record.source.source_id if record.source else None,
                                 "source_version": record.source.source_version if record.source else None,
                                 "request_sha256": record.request_sha256,
-                                "strata": record.strata, "double_reviewed":
-                                len(record.reviews) >= 2, "issues": issues,
+                                "strata": record.strata, "double_reviewed": len(record.reviews) >= 2,
+                                "distinct_reviewer_count": len({r.reviewer_id for r in record.reviews}),
+                                "issues": issues,
                                 "record_sha256": hashlib.sha256(json.dumps(
                                     row, sort_keys=True, ensure_ascii=False,
                                 ).encode()).hexdigest()})
             except (ValidationError, TypeError, ValueError, KeyError) as error:
                 checked.append({"line": index, "source_id": None, "source_version": None,
                                 "request_sha256": None,
-                                "strata": [], "double_reviewed": False,
+                                "strata": [], "double_reviewed": False, "distinct_reviewer_count": 0,
                                 "issues": [_issue("review_record_invalid", str(error))],
                                 "record_sha256": None})
     finally:

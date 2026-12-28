@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>菜谱核对 · App 导入</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5ef;color:#25382f;font:16px/1.6 system-ui,sans-serif}
+header,main{max-width:1550px;margin:auto;padding:16px 3vw}
+h1,h2,p{margin:0 0 10px}
+h1{font-size:23px}h2{font-size:18px}
+nav,.tools,.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+button,select,input,textarea,.file{border:1px solid #cbd5cc;border-radius:7px;background:white;color:inherit;font:inherit;padding:7px 10px;max-width:100%}
+button,.file,select{cursor:pointer}
+.file:focus-within,button:focus-visible{outline:2px solid #ca8536}
+.file input{position:absolute;width:1px;height:1px;opacity:0;padding:0}
+.primary{background:#17604d;color:white;border-color:#17604d}
+button:disabled{opacity:.5;cursor:default}
+small,#notice{color:#53685e}
+#notice{margin-top:8px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;padding-top:0}
+section{background:white;border:1px solid #dee3d9;border-radius:12px;padding:18px;min-width:0}
+#left{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0}
+.tools{margin:14px 0 0}
+#picker{flex:1;min-width:150px}#reviewer{width:170px}
+article{padding:15px 0;border-top:1px solid #e4e7e1;overflow-wrap:anywhere}
+article strong{flex:1;min-width:120px}
+.value{font-weight:550;margin:7px 0;white-space:pre-wrap}
+.badge{font-size:13px;background:#fff0d1;color:#864404;border-radius:5px;padding:3px 7px}
+article input{flex:1;min-width:100px;width:100%}
+article .line{margin-top:7px}
+details{margin:14px 0}summary{cursor:pointer}
+@media(max-width:750px){main{grid-template-columns:1fr}#left{position:static;max-height:45vh}}
+</style>
+<header>
+<h1>菜谱核对 · App 导入</h1>
+<nav>
+<label class="file primary">打开审核表<input id="files" type="file" multiple accept=".json"></label>
+<label class="file">导入进度<input id="restore" type="file" accept=".json"></label>
+<input id="reviewer" aria-label="审核人" placeholder="审核人">
+<button id="save" disabled>导出进度</button>
+</nav>
+<div class="tools">
+<select id="picker" aria-label="选择菜谱" disabled><option>尚未打开审核表</option></select>
+<select id="filter" aria-label="筛选字段"><option value="all">全部字段</option><option value="todo">未核对</option><option value="time">步骤用时</option><option value="flag">待解决</option></select>
+<span id="count"></span>
+</div>
+<div id="notice" role="status">打开一个或多个审核表 JSON。进度仅保留在当前页面，关闭前请导出。恢复时先打开原审核表。</div>
+</header>
+<main>
+<section id="left"><h2>原始资料</h2><pre id="source">打开审核表后在这里查看原文。</pre>
+<details><summary>实际模型请求</summary><pre id="request"></pre></details>
+<details><summary>原始模型回复</summary><pre id="raw"></pre></details>
+</section>
+<section><h2>逐项核对</h2>
+<details id="revision" open hidden><summary>人工修正记录</summary><pre id="changes"></pre></details>
+<p><small>核实食材、用量和步骤。原文没有准确用时，请检查估计标记和备注。导出仅保存个人判断，仍需正式审核。</small></p>
+<div id="fields"></div>
+</section>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const queue = new Map();
+const choices = new Map([['','未核对'],['supported','原文支持'],['authorized_estimate','合理估计'],['unsupported','有误'],['unknown','待确认']]);
+const issues = {
+  estimate_note_missing:'估计用时缺少备注', estimate_field_missing:'缺少估计字段标记',
+  verify_source_duration_or_mark_estimate:'核对用时依据或补估计标记'
+};
+const labels = {name:'名称',servings:'份数',quantity:'数量',unit:'单位',role:'用途',scaling:'缩放规则',
+  notes:'操作说明',duration_seconds:'用时',dependencies:'前置步骤',resources:'资源',attention_type:'看管方式',
+  max_holding_seconds:'保温时长上限',name_only:'仅菜名'};
+const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+const identity = sheet => sheet.receipt_sha256 + '/' + sheet.capture_sha256;
+const item = () => queue.get(el('picker').value);
+let dirty = false;
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+function validate(sheet) {
+  if (sheet.version !== 'app-teacher-review-worksheet-1' || sheet.status !== 'UNREVIEWED_TEMPLATE' ||
+      sheet.training_eligible !== false || !digest(sheet.receipt_sha256) || !digest(sheet.capture_sha256) ||
+      typeof sheet.source?.text !== 'string' || typeof sheet.canonical_answer?.name !== 'string' ||
+      !Array.isArray(sheet.field_reviews) || !sheet.field_reviews.length ||
+      !sheet.field_reviews.every(f => typeof f.field_path === 'string' && digest(f.value_sha256)) ||
+      new Set(sheet.field_reviews.map(f => f.field_path)).size !== sheet.field_reviews.length)
+    throw Error('审核表格式或摘要无效');
+}
+function rowLabel(path, recipe) {
+  const match = /^(ingredients|tasks)\[(\d+)\]\.(.+)$/.exec(path);
+  if (!match) return labels[path] || path;
+  const [, group, index, field] = match;
+  const title = group === 'tasks' ? '步骤' : '食材';
+  return title + (Number(index)+1) + ' · ' + (recipe[group]?.[index]?.name || '') + ' · ' + (labels[field] || field);
+}
+function timingIssue(sheet, field) {
+  const match = /^tasks\[(\d+)\]\.duration_seconds$/.exec(field.field_path);
+  if (!match) return '';
+  const diagnostic = sheet.duration_review?.find(d => d.field_path === field.field_path);
+  if (diagnostic) return issues[diagnostic.issue] || diagnostic.issue;
+  if (sheet.duration_review) return '';
+  const recipe = sheet.canonical_answer;
+  const task = recipe.tasks[match[1]];
+  const marked = field.estimated || (recipe.estimated_fields || []).some(path =>
+    path.replace(/^recipe\./,'') === 'tasks.' + task.id + '.duration_seconds');
+  if (marked) return /估计|预估|估算|估时|推估/.test(task.notes || '') ? '' : issues.estimate_note_missing;
+  return issues.verify_source_duration_or_mark_estimate;
+}
+function updateCount() {
+  const current = item();
+  if (!current) return;
+  const done = current.rows.filter(row => row.verdict).length;
+  el('count').textContent = '已核对 ' + done + ' / ' + current.rows.length;
+}
+function render() {
+  const current = item();
+  if (!current) return;
+  const {sheet,rows} = current;
+  el('source').textContent = sheet.verified_materials?.map(m => m.content).join('\n\n') || sheet.source.text;
+  el('request').textContent = sheet.provider_request;
+  el('raw').textContent = sheet.raw_answer;
+  el('revision').hidden = !sheet.correction;
+  el('changes').textContent = sheet.correction ? [
+    sheet.correction.editor + ' · ' + sheet.correction.reason,
+    ...sheet.correction.changes.map(change => change.path + '  ' +
+      (JSON.stringify(change.before) ?? '未提供') + ' → ' + (JSON.stringify(change.after) ?? '已删除'))
+  ].join('\n') : '';
+  const list = el('fields');
+  list.replaceChildren();
+  const filter = el('filter').value;
+  sheet.field_reviews.forEach((field, index) => {
+    const row = rows[index];
+    const warning = timingIssue(sheet,field);
+    if (filter === 'todo' && row.verdict) return;
+    if (filter === 'time' && !field.field_path.endsWith('.duration_seconds')) return;
+    if (filter === 'flag' && !['unknown','unsupported'].includes(row.verdict) && !(warning && !row.verdict)) return;
+    const card = node('article','');
+    const title = rowLabel(field.field_path,sheet.canonical_answer);
+    const line = node('div','','line');
+    line.append(node('strong',title));
+    if (warning) line.append(node('span',warning,'badge'));
+    else if (field.estimated) line.append(node('span','已标估计','badge'));
+    card.append(line,node('small',field.field_path));
+    const value = typeof field.value === 'string' ? field.value : JSON.stringify(field.value);
+    card.append(node('div',value + (field.field_path.endsWith('_seconds') ? ' 秒' : ''),'value'));
+    const controls = node('div','','line');
+    const verdict = document.createElement('select');
+    verdict.setAttribute('aria-label',title + '判断');
+    choices.forEach((label,key) => verdict.add(new Option(label,key)));
+    verdict.value = row.verdict;
+    verdict.onchange = () => {row.verdict = verdict.value; dirty = true; updateCount();};
+    controls.append(verdict);
+    for (const [key,label] of [['evidence_quote','原文依据'],['note','问题或建议改法']]) {
+      const input = document.createElement('input');
+      input.placeholder = label;
+      input.setAttribute('aria-label',title + label);
+      input.value = row[key];
+      input.oninput = () => {row[key] = input.value; dirty = true;};
+      controls.append(input);
+    }
+    card.append(controls);
+    list.append(card);
+  });
+  if (!list.childElementCount) list.append(node('p','当前筛选下没有字段。'));
+  updateCount();
+}
+async function readFiles(event, load) {
+  const input = event.target;
+  try {
+    const records = await Promise.all(Array.from(input.files,async f => JSON.parse(await f.text())));
+    if (records.length) load(records);
+  } catch (error) {el('notice').textContent = '导入失败。' + error.message;}
+  finally {input.value = '';}
+}
+el('files').onchange = event => readFiles(event, sheets => {
+  sheets.forEach(validate);
+  const versions = new Map();
+  for (const sheet of [...Array.from(queue.values(), entry => entry.sheet), ...sheets]) {
+    if (versions.has(sheet.receipt_sha256) && versions.get(sheet.receipt_sha256) !== sheet.capture_sha256)
+      throw Error('同一回执的不同修订请分别在新页面审核。');
+    versions.set(sheet.receipt_sha256, sheet.capture_sha256);
+  }
+  if (!queue.size) el('picker').replaceChildren();
+  for (const sheet of sheets) {
+    const id = identity(sheet);
+    if (queue.has(id)) continue;
+    const rows = sheet.field_reviews.map(f => ({field_path:f.field_path,value_sha256:f.value_sha256,
+      verdict:'', evidence_quote:'', note:''}));
+    queue.set(id,{sheet,rows});
+    const mode = sheet.request_kind === 'repair' ? '修复' : sheet.canonical_answer.name_only ? '菜名' : '菜谱';
+    el('picker').add(new Option(sheet.canonical_answer.name + ' · ' + mode + ' · ' + id.slice(0,8),id));
+  }
+  el('picker').disabled = el('save').disabled = false;
+  el('notice').textContent = '已打开 ' + queue.size + ' 份审核表。关闭页面前请导出进度。';
+  render();
+});
+el('restore').onchange = event => readFiles(event, ([data]) => {
+  if (dirty) throw Error('请先导出当前修改，再恢复进度。');
+  if (data.version !== 'app-teacher-review-progress-1' || typeof data.reviewer !== 'string' ||
+      !Array.isArray(data.records) || !data.records.length ||
+      new Set(data.records.map(identity)).size !== data.records.length) throw Error('进度文件格式无效。');
+  for (const record of data.records) {
+    const current = queue.get(identity(record));
+    if (!current || !Array.isArray(record.rows) || record.rows.length !== current.rows.length ||
+      !record.rows.every((row,index) => row.field_path === current.rows[index].field_path &&
+        row.value_sha256 === current.rows[index].value_sha256 && choices.has(row.verdict) &&
+        typeof row.note === 'string' && typeof row.evidence_quote === 'string'))
+      throw Error('进度与当前审核表不匹配，请打开对应的原始文件。');
+  }
+  for (const record of data.records) queue.get(identity(record)).rows = record.rows;
+  el('reviewer').value = data.reviewer;
+  el('notice').textContent = '已恢复 ' + data.records.length + ' 份审核进度。';
+  render();
+});
+el('save').onclick = () => {
+  const records = Array.from(queue.values(),({sheet,rows}) => ({
+    receipt_sha256:sheet.receipt_sha256,capture_sha256:sheet.capture_sha256,rows
+  }));
+  const data = {version:'app-teacher-review-progress-1',reviewer:el('reviewer').value.trim(),records};
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  link.download = '菜谱审核进度-' + Date.now() + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),10000);
+  dirty = false;
+  el('notice').textContent = '已导出个人核对进度。请保留原始审核表。';
+};
+el('reviewer').oninput = () => {dirty = true;};
+el('filter').onchange = el('picker').onchange = render;
+window.addEventListener('beforeunload',event => {
+  if (dirty) {event.preventDefault(); event.returnValue = true;}
+});
+</script>
+</html>

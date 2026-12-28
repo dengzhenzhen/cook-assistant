@@ -375,3 +375,42 @@ def test_freeze_rejects_review_file_changed_after_audit_before_writing(tmp_path,
     with pytest.raises(ValueError, match="changed after audit"):
         freeze(database, manifest, clean, records, output, "format-race")
     assert not output.exists()
+
+
+@pytest.mark.parametrize("field", ["reviewer_id", "arbitrator_id", "adjudicator_id"])
+def test_blank_review_identity_rejected(tmp_path, field):
+    *_, record = fixture(tmp_path)
+    entry = {"reviewer_id": record["reviews"][0], "arbitrator_id": record["final"]["resolutions"][0],
+             "adjudicator_id": record["final"]}[field]
+    entry[field] = " \t　"
+    with pytest.raises(ValueError, match=field):
+        ReviewRecord.model_validate(record)
+
+
+@pytest.mark.parametrize("padding", ["", " \t　"])
+def test_duplicate_identity_does_not_count_twice(tmp_path, padding):
+    db, manifest, clean, records, record = fixture(tmp_path)
+    second = copy.deepcopy(record["reviews"][0])
+    second["reviewer_id"] = padding + second["reviewer_id"] + padding
+    record["reviews"].append(second)
+    records.write_text(json.dumps(record))
+    report, checked = audit(db, manifest, clean, records)
+    assert "duplicate_reviewer" in {issue["code"] for issue in checked[0]["issues"]}
+    assert checked[0]["double_reviewed"] is True
+    assert checked[0]["distinct_reviewer_count"] == 1
+    assert report["double_reviewed"] == 0
+    only_duplicate = dict(checked[0], issues=[{"code": "duplicate_reviewer"}])
+    assert _coverage_summary([only_duplicate])[2] == 0
+
+
+@pytest.mark.parametrize(("time", "invalid"), [
+    ("2026-11-18T17:00:00+08:00", False),
+    ("2026-11-18T17:00:01+08:00", True),
+])
+def test_arbitration_must_not_follow_final_decision(tmp_path, time, invalid):
+    db, manifest, clean, records, record = fixture(tmp_path)
+    record["final"]["resolutions"][0]["arbitrated_at"] = time
+    records.write_text(json.dumps(record))
+    _, checked = audit(db, manifest, clean, records)
+    codes = {issue["code"] for issue in checked[0]["issues"]}
+    assert ("arbitration_after_adjudication" in codes) is invalid

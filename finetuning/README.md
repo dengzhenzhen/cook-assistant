@@ -185,3 +185,49 @@ PYTHONPATH=backend:finetuning/src /root/cook-assistant/.venv/bin/python finetuni
 PYTHONPATH=backend:finetuning/src /root/cook-assistant/.venv/bin/python -m pytest -q finetuning/tests/test_rag_routing.py
 PYTHONPATH=backend:finetuning/src /root/cook-assistant/.venv/bin/python finetuning/scripts/evaluate_rag.py --database finetuning/data/CANDIDATES.sqlite --gold-dir finetuning/data/gold/GOLD_VERSION --index-dir finetuning/data/t13/INDEX_VERSION --tokenizer-dir finetuning/models/qwen3-0.6b --output-root finetuning/data/t14 --version EVAL_VERSION
 ```
+
+## App 真实小样本试跑（2026-12-17）
+
+本地试跑包 `finetuning/data/app-smoke-v1.zip` 包含 8 条训练、4 条验证和 2 条备用对话。解压后须能直接读取 `finetuning/data/app-smoke-v1/train.jsonl`。文件含来源正文，仅留在本地，Git 不跟踪。首次试跑使用已固定的 Qwen3-0.6B、CUDA、FP16 和 rank 16。保留真实 DeepSeek 的 App 请求及规范化答案。训练只监督答案和 EOS，验证生成只提供 system 和 user。
+
+在仓库根目录执行，输出目录必须不存在。每次重跑使用不同目录。运行前检查数据清单和文件哈希。
+
+```bash
+export PYTHONPATH=backend:finetuning/src
+export OMP_NUM_THREADS=2
+DATA=finetuning/data/app-smoke-v1
+RUN=finetuning/artifacts/app-smoke-replay-01
+finetuning/.venv/bin/python - "$DATA" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+manifest = json.loads((root / "manifest.json").read_bytes())
+for name, expected in manifest["files"].items():
+    content = (root / name).read_bytes()
+    if len(content.splitlines()) != expected["count"] or hashlib.sha256(content).hexdigest() != expected["sha256"]:
+        raise SystemExit(f"数据校验失败 {name}")
+PY
+finetuning/.venv/bin/python finetuning/scripts/run_app_smoke.py --data "$DATA" --output "$RUN" --steps 1
+```
+
+每步依次读取 8 个样本，累积梯度后更新一次。输出 `metrics.json`、`adapter/` 和 `predictions.jsonl`。验证损失按四条样本取平均，生成上限为 2048 个新 token 且总长不超过 4096。该脚本只用于验证本机训练、保存及重载。不含正式训练的断点续训、自动预算停机或数据准入机制。请勿把试跑数据用作冻结金标准，或将试跑适配器接入生产服务。
+
+待 metrics.json 的 status 为 completed 后运行下列命令。评测直接使用原始生成文本，既不修复 JSON，也不向学生模型提供参考答案。
+
+```bash
+finetuning/.venv/bin/python finetuning/scripts/score_app_smoke.py --data "$DATA" --output "$RUN" > "$RUN/score.json"
+```
+
+`passed.student` 与 `passed.teacher` 分别统计四条输出中的 JSON 可解析数、App 结构与依赖校验通过数、菜名匹配数、默认厨房可排程数。默认厨房缺蒸锅等设备时合法菜谱也可能无法排程。这些检查无法判定食材、火候和操作是否正确。
+
+对照包 `finetuning/data/app-smoke-v2.zip` 保持相同的菜谱和集合，只调整 assistant JSON 顶层字段顺序，先给出菜名、人数、食材和任务，再列占用与连续组。按实际分词结果更新长度。以下命令重跑 8 步的字段顺序对照。批量模式在内存合并适配器，左填充后一次生成 4 条，最长前缀决定可用生成长度。与默认逐条模式比较时须考虑 FP16 合并带来的数值差异。
+
+```bash
+export PYTHONPATH=backend:finetuning/src OMP_NUM_THREADS=2
+for version in v1 v2; do
+    DATA="finetuning/data/app-smoke-$version"
+    RUN="finetuning/artifacts/app-smoke-$version-replay-step8"
+    finetuning/.venv/bin/python finetuning/scripts/run_app_smoke.py --data "$DATA" --output "$RUN" --steps 8 --batch-generate || break
+    finetuning/.venv/bin/python finetuning/scripts/score_app_smoke.py --data "$DATA" --output "$RUN" > "$RUN/score.json" || break
+done
+```

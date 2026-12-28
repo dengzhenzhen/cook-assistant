@@ -18,6 +18,12 @@
 3. 明确训练、验证、测试 ID 清单；保留未见菜名及未见来源子集，划分规则不能只依赖随机行抽样。
 4. 导出聊天 messages、任务模式和答案；记录 tokenizer 后长度分布，超长目标分流，不直接截断。
 
+### App 导入样本的隔离要求
+
+- 每条待打包记录保留原始签收来源家族、App 请求模式、规范化请求摘要和教师回执摘要。修复与搜索后续同时保留父回执身份及其来源家族。搜索后续使用多份资料时保留每份来源身份。
+- 同一来源家族、同一规范化菜名请求或同一调用链的所有阶段分到同一集合。搜索后续关联多个家族时，将这些家族与调用链合并为一个划分单元。修复请求内含前一次模型结果，不能单独划分。
+- T10 冻结排除清单覆盖原文、同源版本和规范化菜名。审查记录或结构通过的采集回执在满足本任务全部准入条件前保持待审或待打包状态。
+
 ## 交付物
 
 - 训练/验证/测试 manifest。
@@ -47,3 +53,34 @@
 - DEV最终版本`5188e9e`；独立QA`3c72555`；MAIN集成`fab4d29`。T11-QA-001～007全部关闭，T11/T08独立定向80 passed，Ruff通过。
 - [独立最终报告](../../../finetuning/reports/qa/t11-final-retest-5188e9e.md)区分真实tokenizer、合成pack串联和真实数据发布。集成全回归565 passed，详见[集成报告](../../../finetuning/reports/split-tools-integration.md)。
 - 仅组件验收；真实Gold0、T06校准0、2000有效train未发布，真实全量防泄漏/比例/挑战集和RAG消费端NOT_RUN。上文开发阶段待QA记录为历史，不勾选真实产物验收。
+
+## App 调用链分组实测
+
+`f18f04a` 独立复测 81 项通过，集成至 `dd31c7b`。使用 `finetuning/scripts/app_exclusions.py` 和签收数据核验 5 份回执，输入及结果分别在 `finetuning/data/t08-app-deepseek-initial/exclusions-input-v1.json`、`exclusions-v1.json`。4 份待审核回执归为 3 组，玉米饭原文与同名请求同组，蛋挞修复关联初始失败请求，北非蛋单独成组。另 1 份预选材料对照回执已排除。真实训练集与金标准尚未划分。
+
+- 重新验证 79 份调用链记录，对照排除 1 份，其余 78 份待审回执归为 77 个隔离组。结果保存在 `finetuning/data/t08-app-deepseek-initial/exclusions-v3.json`，尚未分配训练集和评测集。
+
+## 2026-12-17 App 本地试跑数据
+
+本地文件 `finetuning/data/app-smoke-v1.zip` 和同名目录未纳入 Git。按 `exclusions-input-v3.json` 重验 79 条回执及调用链，重建结果与 `exclusions-v3.json` 一致。在 Luna 初审未见明显问题的 15 条中，去掉与正文同源的纯菜名路由。保留的 14 条分属不同家族。将 11 条正文按回执摘要升序排序，用 Python Random(20261120) 打乱，前 4 条验证，其余 7 条配合 1 条最短修复样本训练，另 2 条修复备用。输入取 request_payload.messages，答案取重验后 training_projection 的 UTF-8 紧凑排序 JSON。
+
+QA 在独立归档核对原文、URL、组、回执、请求、答案和文件哈希。训练最长 2454 token，验证最长 2722 token。所有训练和验证样本通过实际模板掩码校验。仅供流程试跑，真实 T11 发布计数不变。复跑命令见 finetuning/README.md。
+
+对照包 `finetuning/data/app-smoke-v2.zip` 将答案顶层字段顺序改为 App 提示词中的顺序并重算 token 数。两个版本的同一回执不得合并计数。压缩包 SHA-256 如下。
+
+- v1 `c0c59692d700345d3dcc5338f77c79fed102a9c7a2eaf1d4989a786a0085c0a9`
+- v2 `0ca670d06442c3208d2dd53bf2f7595719fd19af184022df5995a07f5ab036e8`
+
+### 2026-12-20 App 工程打包
+
+DEV 77c171b，集成 9ab70e3。独立 QA 3 项通过。真实中间快照 481 条合格，其中 73 条执行可选字段规范化，未达到 2,016 条时只写 unpublished.jsonl 和 report.json。原始响应不修改，空 max_holding_seconds 和食材 note 的移除值记录在 removed_optional_fields，重新走 App 解析、资源和掩码检查。按来源组、来源 ID、URL、正文、答案和提供方响应 ID 防重，按组摘要排序。该检查不能证明菜谱语义全部正确。
+
+在仓库根目录执行，OUT 必须指向新目录。采集中先快照完整 JSONL，正式打包等采集进程退出。
+
+```bash
+D=finetuning/data/app-2k-v1
+OUT=$D/pack-v1
+finetuning/.venv/bin/python finetuning/scripts/pack_app_sft.py --inputs "$D/inputs.jsonl" --records "$D/live/records.jsonl" --output "$OUT" --normalize-optional --app-defaults
+```
+
+DEV ec2b4d6，集成 c6bfc41。QA 12 项通过，独立打包与主分支均为 2,034 条合格。按 Decision-027，380 条合格数据有规范化记录，193 条拒绝，剩余 18 条合格数据未入选。主分支逐行重验 App 解析、摘要、来源组、回执、来源 ID 和 URL，2,000 条训练和 16 条验证无交叉，做法三元组跨集最大 Jaccard 0.07143。训练最长 2,525 tokens，验证最长 1,865。训练中 101 条按缺失人数处理，全部标记估计。验证中无默认值修订。正式 Gold 未建立。

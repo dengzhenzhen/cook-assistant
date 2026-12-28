@@ -3,7 +3,7 @@
   "goal": "docs/RECIPE_DISTILLATION_PLAN.md",
   "integration_branch": "main",
   "initial_commit": "5364f13",
-  "current_task": "T08",
+  "current_task": "T10",
   "tasks": [
     {
       "id": "T01",
@@ -81,7 +81,8 @@
         "真实 Search 与 Fetch 已试跑；10 条真实记录隔离，候选许可、独立性与全量每菜多来源待验收"
       ],
       "qa_commit": "6e3add6",
-      "integration_commit": "6873a32"
+      "integration_commit": "6873a32",
+      "cache_audit": "341f94b"
     },
     {
       "id": "T06",
@@ -130,15 +131,15 @@
         "T07"
       ],
       "scope": "首版",
-      "development": "OLLAMA_TOOLING_INTEGRATED",
+      "development": "APP_DEEPSEEK_PIPELINE_INTEGRATED",
       "qa": "TOOLS_PASSED_REAL_EXPERIMENT_BLOCKED",
       "commit": "e63c738",
       "blockers": [
-        "100 条配对正文已准备，真实配对与教师选型未运行",
-        "真实 Ollama 已提供显式用量和用时证据，响应缺少明确时长秒数，仍无候选"
+        "DeepSeek 工程批 2227 条已结束；正式对照和人工复核未完成，按用户要求暂停本地教师。"
       ],
       "qa_commit": "c45faed",
-      "integration_commit": "6ea2390"
+      "integration_commit": "6ea2390",
+      "engineering_report": "finetuning/reports/app-2k-v1.md"
     },
     {
       "id": "T09",
@@ -153,10 +154,11 @@
       "qa": "TOOLS_PASSED_REAL_DATA_BLOCKED",
       "commit": "62dec22",
       "blockers": [
-        "真实教师标签/真实误拒率NOT_RUN"
+        "工程模型 16 条中 6 条任务图断开，部分漏依赖，正式语义复核和误拒率未验收。"
       ],
       "qa_commit": "9e6c3b5",
-      "integration_commit": "a505ac0"
+      "integration_commit": "a505ac0",
+      "engineering_report": "finetuning/reports/app-2k-v1.md"
     },
     {
       "id": "T10",
@@ -168,15 +170,51 @@
         "T09"
       ],
       "scope": "首版",
-      "development": "COMPLETE",
+      "development": "APP_CORRECTION_INTEGRATED",
       "qa": "TOOLS_PASSED_HUMAN_GOLD_BLOCKED",
       "commit": "0ffcef4",
       "blockers": [
-        "真实Gold0；真人审核/双审/仲裁0，未满足300与20%门槛",
-        "真实T06校准/LIVE候选0；下游train/RAG排除待消费者验收"
+        "首批 193/194 字段有判断，完整正式签署 0。新导出待同步。",
+        "Gold 0，缺少 300–500 条及至少 20% 双人独立审核与仲裁"
       ],
       "qa_commit": "4363bab",
-      "integration_commit": "f472f92"
+      "integration_commit": "f472f92",
+      "app_signoff": {
+        "dev": "5c1c2d0",
+        "integration": "56bb199",
+        "independent_passed": 116,
+        "integration_passed": 116,
+        "real_signoffs": 0
+      },
+      "app_correction": {
+        "dev": "d0d3e0b",
+        "integration": "e5d0538",
+        "duration_fix": "5a8d584",
+        "qa_passed": 129,
+        "real_signed": 0
+      },
+      "ai_review": {
+        "model": "gpt-6-luna",
+        "priority": 28,
+        "check": 35,
+        "no_obvious_issue": 15,
+        "human_signoffs": 0,
+        "report": "finetuning/data/t08-app-deepseek-initial/luna-review-78.csv",
+        "sha256": "704ec1c46f0c6b0b776ac781e0b5b24b2542c7cf5fcb628e98e8480b975a73c9"
+      },
+      "candidate_preparation": {
+        "commit": "d92989e",
+        "rule_commit": "2b46cb6",
+        "source_versions": 5,
+        "families": 4,
+        "signed": 0,
+        "evidence_csv": "finetuning/data/reviews/t10-evidence-v11.csv",
+        "fields": 156,
+        "evidence_commit": "fcb5351",
+        "audit_commit": "f9a894b",
+        "blank_fields": 156,
+        "submitted_fields": 0
+      }
     },
     {
       "id": "T11",
@@ -192,11 +230,11 @@
       "qa": "TOOLS_PASSED_HUMAN_DATA_BLOCKED",
       "commit": "5188e9e",
       "blockers": [
-        "真实Gold0/T06真人校准0/训练0，未发布2000条有效train",
-        "真实全量防泄漏/比例/挑战集及RAG消费者验收NOT_RUN"
+        "T06 已签收 124 对，独立工程包 2000+16。正式 Gold 仍为 0，待审核训练快照、防泄漏与挑战集验收。"
       ],
       "qa_commit": "3c72555",
-      "integration_commit": "fab4d29"
+      "integration_commit": "fab4d29",
+      "engineering_report": "finetuning/reports/app-2k-v1.md"
     },
     {
       "id": "T12",
@@ -212,10 +250,11 @@
       "qa": "TOOLS_PASSED_REAL_BASELINE_BLOCKED",
       "commit": "e0bbc7d",
       "blockers": [
-        "真人Gold/来源审签/模型预测0，真实率及A-B基线NOT_RUN"
+        "工程基座与适配器 16 条对照已完成；真实 Gold 及正式 A/B 基线缺失。"
       ],
       "qa_commit": "3210b3e",
-      "integration_commit": "db63ab4"
+      "integration_commit": "db63ab4",
+      "engineering_report": "finetuning/reports/app-2k-v1.md"
     },
     {
       "id": "T13",
@@ -268,8 +307,7 @@
       "qa": "EXECUTOR_TOOLS_PASSED_REAL_TRAINING_BLOCKED",
       "commit": "d5d3d39",
       "blockers": [
-        "真实2k数据/Gold/原模型基线/T01冻结目标未就绪",
-        "工具缺陷007已关闭，真实训练证据待验收"
+        "工程 LoRA 完成 250 步，首段显存超目标；正式 Gold、T01 预算及正式基线未就绪。"
       ],
       "qa_commit": "89120a7",
       "integration_commit": "3648774",
@@ -311,7 +349,8 @@
         "passed": 8,
         "returncode": 0,
         "elapsed_seconds": 365.38
-      }
+      },
+      "engineering_report": "finetuning/reports/app-2k-v1.md"
     },
     {
       "id": "T16",
@@ -376,8 +415,9 @@
       "engineering_commit": "4b0fc08",
       "engineering_result": "原模型四档 CPU 生成，Q4_K_M 严格 JSON 失败，批次退出码 1",
       "blockers": [
-        "真实导出需要T15训练产物和T16冻结候选"
-      ]
+        "已有工程适配器，仍缺 T16 正式冻结候选和精度回归前置。"
+      ],
+      "engineering_report": "finetuning/reports/app-2k-v1.md"
     },
     {
       "id": "T18",
@@ -412,9 +452,10 @@
       "qa_commit": "1093309",
       "commit": "27fd55c8ab3a20f4f1fa27206521a665399262f6",
       "blockers": [
-        "真实费用对账需要付费教师账单、人工审核分钟、GPU 训练和目标部署测量"
+        "已核算工程教师用量和两段训练时间，正式供应商账单、人工、硬件与目标部署成本仍缺。"
       ],
-      "integration_commit": "84feb93"
+      "integration_commit": "84feb93",
+      "engineering_report": "finetuning/reports/app-2k-v1.md"
     },
     {
       "id": "T20",
@@ -489,7 +530,7 @@
       "integration_commit": "5bc10ec"
     }
   ],
-  "next_action": "接收 T06 的24对历史修订复核并计算阈值统计；正式教师/Gold 和训练依次等待上游真实证据。",
+  "next_action": "补齐独立来源、正式标签、各分层人工审核及双审证据。禁止将 16 条工程验证结果回流。",
   "environment_blockers": [
     "目标生产CPU、性能/质量及预算目标尚未冻结",
     "真实人工审核/Gold未建立；351公开正文候选仍不具训练资格",
@@ -588,6 +629,63 @@
       "finetuning_passed": 869,
       "finetuning_skipped": 5,
       "locked_retest_passed": 5
+    }
+  },
+  "app_smoke": {
+    "date": "2026-12-17",
+    "report": "finetuning/reports/app-smoke-20261217.json",
+    "integration": "93692cf",
+    "status": "EXECUTED_QUALITY_INSUFFICIENT",
+    "train": 8,
+    "validation": 4,
+    "reserve": 2,
+    "production_enabled": false
+  },
+  "app_2k": {
+    "commit": "c6bfc41",
+    "calls": 2227,
+    "cost_micro_cny": 8520885,
+    "eligible": 2034,
+    "train": 2000,
+    "validation": 16,
+    "data": "finetuning/data/app-2k-v1/pack-v1",
+    "metrics": "finetuning/artifacts/app-2k-v1/metrics.json",
+    "status": "ENGINEERING_COMPLETED",
+    "resumed_from": 10,
+    "runner": "090f14c",
+    "evaluation": "a9b06f9",
+    "resume_options": [
+      "--resume",
+      "--gradient-checkpointing"
+    ],
+    "step": 250,
+    "report": "finetuning/reports/app-2k-v1.md",
+    "production_eligible": false,
+    "app_parse": [
+      4,
+      14
+    ],
+    "default_kitchen": [
+      4,
+      13
+    ],
+    "cost_report": "finetuning/reports/app-2k-v1-cost.json",
+    "review_page": "finetuning/data/reviews/app-2k-dependencies.html",
+    "quarantine": "finetuning/data/app-2k-v1/quarantine-coverage.json",
+    "formal_coverage_added": 0,
+    "dependency_review": {
+      "reviewed": 27,
+      "parallel": 23,
+      "missing_edges": 4,
+      "validation_lines": [
+        4,
+        10,
+        13,
+        14
+      ],
+      "qa": "REPLAY_VERIFIED",
+      "report": "finetuning/artifacts/app-2k-eval-v1/review-de7e836d26/report.json",
+      "tested_commit": "96279a5"
     }
   }
 }

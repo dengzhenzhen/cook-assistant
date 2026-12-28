@@ -245,3 +245,21 @@ def test_queue_tracks_mismatched_source_and_unsupported_candidate_version(tmp_pa
     assert {row["issues"][0]["code"] for row in rows} == {
         "candidate_source_mismatch", "candidate_version_unsupported"}
     assert all(row["training_eligible"] is False for row in rows)
+
+
+def test_repeated_actions_and_overlap_require_review():
+    from recipe_distillation.semantic_validation import RULE_VERSION, _relation_status
+
+    assert RULE_VERSION == "t09-1.1"
+    for quote, before, after in [
+        ("煮汤再煮一会", "煮", "煮"),
+        ("煮好再煮", "煮好", "煮"),
+        ("煮汤", "将把", "煮"),
+        ("煮汤", "煮", "  "),
+        ("先翻炒再装盘", "炒", "翻炒"),
+        ("先翻炒再装盘", "翻炒", "炒"),
+        ("切片装盘", "切片", "片装"),
+    ]:
+        assert _relation_status([{"quote": quote}], before, after) == "uncertain"
+    assert _relation_status([{"quote": "切片装盘"}], "切片", "装盘") == "supported"
+    assert _relation_status([{"quote": "切片装盘"}], "装盘", "切片") == "contradicted"

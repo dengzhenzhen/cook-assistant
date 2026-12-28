@@ -1,0 +1,54 @@
+{
+  "scope": "app_engineering_only",
+  "manifest_sha256": "86aa39ebcbd55b6e38cde1598f459fadae4d5e82788ee6440108fb54029b188c",
+  "ledger": {
+    "reserved_micro_cny": 70268964,
+    "known_micro_cny": 8520885,
+    "off_peak_calls": 2227,
+    "prompt_tokens": 2043700,
+    "prompt_cache_hit_tokens": 1600128,
+    "prompt_cache_miss_tokens": 443572,
+    "completion_tokens": 2011066,
+    "collector_accepted": 1664,
+    "pending_calls": 0,
+    "unknown_reserved_micro_cny": 0,
+    "calls": 2227,
+    "unknown_calls": 0,
+    "collection_dates_bj": [
+      "2026-12-17",
+      "2026-12-20"
+    ]
+  },
+  "rates_cny_per_million": {
+    "hit": 0.02,
+    "miss": 1,
+    "completion": 4,
+    "peak_multiplier": 2
+  },
+  "estimated_teacher_cny": 8.520885,
+  "provider_invoice_cny": null,
+  "counts": {
+    "calls": 2227,
+    "eligible": 2034,
+    "train": 2000,
+    "collector_accepted": 1664
+  },
+  "estimated_teacher_cny_per": {
+    "calls": 0.0038261719802424785,
+    "eligible": 0.004189225663716814,
+    "train": 0.0042604425,
+    "collector_accepted": 0.005120724158653846
+  },
+  "training": {
+    "session_seconds": [
+      244.7661405140534,
+      3548.648100238992
+    ],
+    "total_seconds": 3793.4142407530453,
+    "gpu_hours": 1.0537261779869571,
+    "hardware_cny": null
+  },
+  "human_cny": null,
+  "fetch_cny": null,
+  "inference_cny": null
+}
