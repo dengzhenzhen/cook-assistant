@@ -228,3 +228,48 @@ def test_local_startup_failure_disposes_engine(tmp_path, monkeypatch):
         assert len(disposed) == 1
     finally:
         get_settings.cache_clear()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("outer", [True, False])
+@pytest.mark.parametrize("fragment", [
+    '"continuous_groups":[],"continuous_groups":[]',
+    r'"nested":[{"key":1,"\u006bey":2}]',
+    '"temperature":NaN', '"temperature":Infinity', '"temperature":-Infinity',
+    '"nested":[1e9999]', '"nested":[-1e9999]',
+])
+async def test_local_completion_rejects_ambiguous_json_before_validation(
+    monkeypatch, distillation_path, outer, fragment,
+):
+    monkeypatch.setattr("recipe_distillation.rag_routing.route_request",
+                        lambda request, route, *args: routed(request["text"]))
+
+    def respond(request):
+        answer = json.dumps({"contract_version": "1.0", "status": "insufficient_information",
+                             "error_code": "incomplete_source", "message": "原文缺步骤"})
+        if not outer:
+            answer = answer[:-1] + "," + fragment + "}"
+        body = json.dumps({"prompt": json.loads(request.content)["prompt"],
+                           "stop": True, "content": answer})
+        if outer:
+            body = body[:-1] + "," + fragment + "}"
+        return httpx.Response(200, content=body)
+
+    local = provider(httpx.MockTransport(respond))
+    try:
+        with pytest.raises(LocalInferenceError) as caught:
+            await local.complete({"mode": "extract_text", "text": "鸡蛋2个"})
+        assert caught.value.code == "validation_failed"
+        assert caught.value.status == "needs_human_review"
+        assert str(caught.value.__cause__) in {
+            "duplicate local completion key", "non-finite local completion number",
+        }
+    finally:
+        await local.close()
+
+
+def test_local_completion_allows_repeated_keys_in_separate_objects_and_finite_numbers():
+    from service.local_provider import _strict_completion_json
+
+    raw = b'{"tasks":[{"id":1,"value":1.5},{"id":2,"value":-2e2}]}'
+    assert _strict_completion_json(raw) == json.loads(raw)

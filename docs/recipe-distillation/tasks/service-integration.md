@@ -70,3 +70,7 @@
 使用独立测试环境做故障演练。端口冲突、运行证据校验失败或启动超时应使本地模式启动失败。推理后端退出后，未完成的导入应保留稳定失败码。云回退仅在部署配置显式允许且设置凭据时使用。回退失败保留 `cloud_fallback_failed` 及触发原因。切回 DeepSeek 时使用 `COOK_AI_PROVIDER=deepseek` 并按 T21 流程验证导入和缓存。正式发布流程尚待真实候选和目标机报告。
 
 - 受管进程独立复测 `53cae22`，19 项通过。主分支集成回归后端 118 项、微调 733 项均通过。因微调虚拟环境缺 FastAPI，联合收集失败后按已有两个环境分开重跑；T20 独立断言原样归入 `backend/tests/test_t20_backend_qa.py`，补测试模块路径。T15 的 2,000 行预检沿用独立批次，T23 的两项外部模型/重放测试未运行。正式目标候选未上线。[受管进程独立报告](../../../finetuning/reports/qa/t20-owned-server-retest-a68171b.md)
+
+### 2026-12-21 T20-QA-DUPKEY-001
+
+本地推理 HTTP 返回体和内部 content 均拒绝任意层重复键、NaN、正负 Infinity 与浮点溢出。错误进入 validation_failed / needs_human_review，不自动调用付费服务。真实基座第 4 条重复 continuous_groups 被严格解码拒绝。未修改 DeepSeek 解析、历史分数或生产配置。DEV 11ae119，集成 a4aebc9，独立 test_local_provider.py 23 项通过。沙箱 TestClient 等待，切换到隔离环境运行后端全套，隔离与主仓各 169 项通过，均有一条 Starlette 弃用警告。

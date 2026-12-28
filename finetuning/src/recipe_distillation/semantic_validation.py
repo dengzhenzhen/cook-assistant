@@ -21,7 +21,7 @@ from .output_contract import (
     convert_layered,
 )
 
-RULE_VERSION = "t09-1.1"
+RULE_VERSION = "t09-1.4"
 NEGATION = re.compile(r"(?:不要|无需|不需要|别|禁止|未|没有|不放|不加)")
 DURATION = re.compile(r"(\d+(?:\.\d+)?)\s*(小时|分钟|分|秒钟|秒)")
 ACTION = re.compile(r"翻炒|搅拌|预热|浸泡|泡发|加入|切|打|焖|炖|煮|蒸|烤|泡|炒|煎|拌|炸")
@@ -104,6 +104,197 @@ def _group_operations_ordered(evidence: list[dict], names: list[str]) -> bool:
     quote = _normalized_action(" ".join(item["quote"] for item in evidence))
     positions = [quote.find(_normalized_action(name)) for name in names]
     return all(position >= 0 for position in positions) and positions == sorted(positions)
+
+
+ORDER_CUE = re.compile(
+    r"(?:完成|完毕|好|完|结束)?(?:之|以)?后[ \t]*[，,]?[ \t]*(?:再|才|方可|然后|立即|接着)[ \t]*"
+)
+PARALLEL_OR_UNCERTAIN = re.compile(r"同时|分别|并行|一边|或者|如果|不必|不能|并非|菜名|标题|^\s*#")
+OTHER_ACTION = re.compile(r"腌|洗|过滤|装盘|沥|焯|揉|焙|焗|烫|调味|盛出|捞出|冷却|晾凉")
+
+
+TIMED_PREP = re.compile(
+    r"(?P<prep>腌制|浸泡|泡发|腌)\s*[约大概]*(?P<amount>[0-9一二两三四五六七八九十半.]+)\s*个?(?P<unit>小时|分钟|秒钟)"
+    r"(?:之后|以后|后)?[。；，,\s]*(?:\d+[.、]\s*)?(?:然后|再|接着)?"
+    r"(?P<cook>放入电饭煲|入电饭煲|启动电饭煲|放入锅中|入锅|下锅)"
+)
+EGG_MIX = re.compile(
+    r"(?:鸡蛋|蛋液)[^。；！\n]{0,12}打散[^。；！\n]{0,30}[。，,\s]*(?:\d+[.、]\s*)?"
+    r"(?:再|然后)?加入[^。；！\n]{0,16}(?P<liquid>温水|清水|牛奶|凉水)[^。；！\n]{0,30}搅拌均匀"
+)
+
+
+def _preparation_pairs(text, recipe):
+    """Require a specific source transition and corroborating task descriptions."""
+    for pattern in (TIMED_PREP, EGG_MIX):
+        matches = list(pattern.finditer(text))
+        if len(matches) != 1:
+            continue
+        match = matches[0]
+        start, end = match.span()
+        prefix = re.split(r"[。；！\n]", text[:start])[-1]
+        # Optional seasoning in a preceding aside does not negate beating the eggs.
+        prefix = re.sub(r"（[^（）]*可以不加）", "", prefix)
+        context = prefix + match.group()
+        if (NEGATION.search(context) or PARALLEL_OR_UNCERTAIN.search(context)
+                or match.group() in recipe.name):
+            continue
+        if pattern is TIMED_PREP:
+            prep = match["prep"]
+            appliance = "电饭煲" if "电饭煲" in match["cook"] else "锅"
+            before = [i for i, t in enumerate(recipe.tasks) if prep in t.name]
+            if len(before) != 1:
+                continue
+            amount = match["amount"]
+            number = dict(zip("一二三四五六七八九十", range(1, 11)))
+            number.update({"两": 2, "半": 0.5})
+            if re.fullmatch(r"[0-9]{1,4}(?:[.][0-9]{1,2})?", amount):
+                quantity = float(amount)
+            else:
+                quantity = number.get(amount, 0)
+            seconds = quantity * DURATION_SCALE[match["unit"]]
+            timed = seconds > 0 and getattr(recipe.tasks[before[0]], "duration_seconds", None) == seconds
+            after = [i for i, t in enumerate(recipe.tasks)
+                     if re.search("启动|入锅|下锅|放入|入电饭煲", t.name)
+                     and appliance in t.name + t.notes
+                     and (re.search(prep + "(?:好|过|完|后)", t.notes)
+                          or (timed and match["cook"] in t.name
+                              and not PARALLEL_OR_UNCERTAIN.search(t.name + t.notes)
+                              and not re.search("另取|另将|另外|另起", t.notes)))]
+        else:
+            before = [i for i, t in enumerate(recipe.tasks)
+                      if "打散" in t.name and re.search("鸡蛋|蛋液", t.name + t.notes)]
+            after = [i for i, t in enumerate(recipe.tasks)
+                     if re.search("混合|搅拌|加入", t.name) and match["liquid"] in t.name + t.notes
+                     and re.search("鸡蛋|蛋液", t.name + t.notes)]
+        if len(before) == len(after) == 1 and before != after:
+            yield before, after[0], {"start": start, "end": end, "quote": match.group()}
+
+
+def _blanch_pairs(text, recipe):
+    """Require the same ingredient in both the source operations and both tasks."""
+    if not re.search("焯|过水", text):
+        return
+    ingredients = [item.name.strip() for item in getattr(recipe, "ingredients", ())]
+    for name in sorted(set(ingredients)):
+        if len(name) < 2 or ingredients.count(name) != 1:
+            continue
+        # A later step may omit the fresh qualifier, but only for a unique referent.
+        alias = name.removeprefix("鲜") if len(name) >= 3 else name
+        if sum(alias in other for other in ingredients) != 1:
+            continue
+        prep = re.compile(
+            rf"{re.escape(name)}(?:水洗干净|洗净|用水|沸水里|先|放入沸水中)*?(?:焯|过水)"
+            rf"|(?:焯水|焯一下|焯){re.escape(name)}"
+        )
+        ingredient = rf"(?:{re.escape(name)}|{re.escape(alias)})"
+        cook = re.compile(
+            rf"(?:放入|加入|倒入|下入|拌入)(?:焯好(?:的)?|焯过的|过水后的)?{ingredient}"
+            rf"(?:和[^。，；\n]{{1,10}})?[，, ]?(?:再|一起)?(?:翻炒|炒|拌)"
+            rf"|(?:翻炒|凉拌|拌入)(?:焯好的|过水后的){ingredient}"
+        )
+        starts, ends = list(prep.finditer(text)), list(cook.finditer(text))
+        if len(starts) != 1 or len(ends) != 1 or starts[0].end() > ends[0].start():
+            continue
+        start, end = starts[0].start(), ends[0].end()
+        context = re.split(r"[。；！\n]", text[:start])[-1] + text[start:end]
+        if (NEGATION.search(context) or PARALLEL_OR_UNCERTAIN.search(context)
+                or re.search("不再|不需|不焯|不炒|不拌", context)):
+            continue
+        before, after = [], []
+        for i, task in enumerate(recipe.tasks):
+            description = task.name + "。" + task.notes
+            if (name not in description or NEGATION.search(description)
+                    or PARALLEL_OR_UNCERTAIN.search(description)):
+                continue
+            if re.search("焯|过水", task.name) and name in task.name:
+                before.append(i)
+            if re.search("炒|拌", task.name) and (name in task.name or cook.search(task.notes)):
+                after.append(i)
+        if len(before) == len(after) == 1 and before != after:
+            yield before, after[0], {"start": start, "end": end, "quote": text[start:end]}
+
+
+def missing_explicit_edges(text: str, recipe, route: str = "direct") -> list[dict]:
+    """Check literal, unambiguous ordering clauses against a validated App Recipe DAG."""
+    tasks = recipe.tasks
+    parents = {task.id: set(task.dependencies) for task in tasks}
+    names = [_normalized_action(task.name).strip() for task in tasks]
+
+    def match(phrase, clause):
+        key = _normalized_action(phrase.strip())
+        if not key or names.count(key) != 1 or clause.count(key) != 1:
+            return None
+        if not ACTION.search(key) and not OTHER_ACTION.search(key):
+            return None
+        if any(other and other != key and (other in key or key in other) for other in names):
+            return None
+        return names.index(key)
+
+    pairs = list(_preparation_pairs(text, recipe))
+    pairs.extend(_blanch_pairs(text, recipe))
+    for segment in re.finditer(r"[^。！？；;\n]+", text):
+        clause = segment.group()
+        cues = list(ORDER_CUE.finditer(clause))
+        if (len(cues) != 1 or NEGATION.search(clause) or PARALLEL_OR_UNCERTAIN.search(clause)
+                or clause.strip() in recipe.name or recipe.name in clause and ORDER_CUE.search(recipe.name)):
+            continue
+        cue = cues[0]
+        left = re.sub(r"^\s*(?:\d+[.、]|先)\s*", "", clause[:cue.start()])
+        right = re.sub(r"^用(?:炒锅|平底锅|蒸锅|烤箱|砂锅|锅|刀)", "", clause[cue.end():])
+        right = re.sub(DURATION.pattern + r"\s*$", "", right)
+        normalized = _normalized_action(clause)
+        after = match(right, normalized)
+        before = [match(part, normalized) for part in left.split("、")]
+        if after is None or None in before or after in before or len(set(before)) != len(before):
+            continue
+        pairs.append((before, after, {"start": segment.start(), "end": segment.end(), "quote": clause}))
+    issues = []
+    for before, after, evidence in pairs:
+        ancestors = set()
+        pending = list(parents[tasks[after].id])
+        while pending:
+            key = pending.pop()
+            if key not in ancestors:
+                ancestors.add(key)
+                pending.extend(parents[key])
+        if any(tasks[index].id not in ancestors for index in before):
+            field = "steps" if route == "layered" else "tasks"
+            issues.append(_issue("explicit_dependency_missing", f"{field}[{after}].dependencies",
+                                 [evidence]))
+    return issues
+
+
+# Capture the food from the source itself, even when the model dropped the ingredient.
+PAN_ACTION = re.compile(
+    r"(?:下锅|入锅)(?:翻|爆|煸|快)?炒(?P<object>[一-龥]{2,8}?)(?=即可|至熟|后出锅|[，,。！；;\n]|$)"
+    r"|(?:将|把|放入|加入|倒入)(?P<subject>[一-龥]{2,8}?)(?:下锅|入锅)(?:翻|爆|煸|快)?炒"
+)
+OPTIONAL_ACTION = re.compile(r"(?<!即)可|可以|随意|按需|或|替代|代替|换成|不|无需|别|若|如果|建议|省略|跳过")
+
+
+def missing_explicit_steps(text: str, recipe, route: str = "direct") -> list[dict]:
+    """Report omitted frying operations for review, without changing the App recipe."""
+    issues = []
+    for sentence in re.finditer(r"[^。！？；;\n]+", text):
+        clause = sentence.group()
+        if OPTIONAL_ACTION.search(clause) or PARALLEL_OR_UNCERTAIN.search(clause):
+            continue
+        for match in PAN_ACTION.finditer(clause):
+            food = match["object"] or match["subject"]
+            start, end = (sentence.start() + pos for pos in match.span())
+            # A second source mention helps distinguish ingredients from result phrases.
+            if food not in text[:start] or match.group() in recipe.name:
+                continue
+            if any(food in task.name + "。" + task.notes
+                   and re.search(r"炒(?!锅|勺|铲)", task.name + "。" + task.notes)
+                   for task in recipe.tasks):
+                continue
+            field = "steps" if route == "layered" else "tasks"
+            issues.append(_issue("explicit_step_missing", field, [
+                {"start": start, "end": end, "quote": match.group()},
+            ]))
+    return issues
 
 
 def _semantic_issues(output: dict, route: str) -> tuple[list[dict], list[dict]]:
@@ -228,6 +419,8 @@ def validate_candidate(raw_text: str, candidate: dict, *,
     invalid, review = _semantic_issues(output, route)
     if invalid:
         return _result("label_invalid", "quarantine", "not_checked", invalid + review)
+    review.extend(missing_explicit_edges(raw_text, recipe, route))
+    review.extend(missing_explicit_steps(raw_text, recipe, route))
     kitchen = DEFAULT_CAPACITIES.copy() if capacities is None else capacities
     if set(kitchen) - DEFAULT_CAPACITIES.keys() or any(
         type(value) is not int or value < 0 for value in kitchen.values()

@@ -1,0 +1,86 @@
+{
+  "scope": "ai_review_only",
+  "sha256": "816eeb9a49a3e462a0893d6d8e574dbcbdcdb92065798ae84640b0b01238d0ac",
+  "cases": [
+    {
+      "line": 1,
+      "cooks": 1,
+      "added_edge": false,
+      "predecessor": "beat_egg",
+      "successor": "mix_water",
+      "end": 120,
+      "start": 120,
+      "early_seconds": 0
+    },
+    {
+      "line": 1,
+      "cooks": 2,
+      "added_edge": false,
+      "predecessor": "beat_egg",
+      "successor": "mix_water",
+      "end": 120,
+      "start": 60,
+      "early_seconds": 60
+    },
+    {
+      "line": 1,
+      "cooks": 1,
+      "added_edge": true,
+      "predecessor": "beat_egg",
+      "successor": "mix_water",
+      "end": 120,
+      "start": 120,
+      "early_seconds": 0
+    },
+    {
+      "line": 1,
+      "cooks": 2,
+      "added_edge": true,
+      "predecessor": "beat_egg",
+      "successor": "mix_water",
+      "end": 120,
+      "start": 120,
+      "early_seconds": 0
+    },
+    {
+      "line": 4,
+      "cooks": 1,
+      "added_edge": false,
+      "predecessor": "marinate",
+      "successor": "load",
+      "end": 4500,
+      "start": 600,
+      "early_seconds": 3900
+    },
+    {
+      "line": 4,
+      "cooks": 2,
+      "added_edge": false,
+      "predecessor": "marinate",
+      "successor": "load",
+      "end": 4020,
+      "start": 300,
+      "early_seconds": 3720
+    },
+    {
+      "line": 4,
+      "cooks": 1,
+      "added_edge": true,
+      "predecessor": "marinate",
+      "successor": "load",
+      "end": 4020,
+      "start": 4020,
+      "early_seconds": 0
+    },
+    {
+      "line": 4,
+      "cooks": 2,
+      "added_edge": true,
+      "predecessor": "marinate",
+      "successor": "load",
+      "end": 4020,
+      "start": 4020,
+      "early_seconds": 0
+    }
+  ]
+}

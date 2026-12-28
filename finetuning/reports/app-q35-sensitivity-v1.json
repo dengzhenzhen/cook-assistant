@@ -1,0 +1,98 @@
+{
+  "scope": "engineering_only",
+  "source_sha256": "c14a1d2f443e04c8f912cf12f432eb24f93d8d1c6a7a0e5782acb758dd32eb66",
+  "server_sha256": "026e4b406f8b921383fe0872605b197336726303518f374377c02c9ee7baa009",
+  "seed": 20261224,
+  "resamples": 10000,
+  "action_delta_from_f16": {
+    "q8_0": {
+      "all48": {
+        "count": 48,
+        "delta_pp": -6.2112,
+        "paired_bootstrap_pp": [
+          -12.8125,
+          -0.9494
+        ]
+      },
+      "independent31": {
+        "count": 31,
+        "delta_pp": -8.9552,
+        "paired_bootstrap_pp": [
+          -19.4175,
+          -0.5025
+        ]
+      }
+    },
+    "q5_k_m": {
+      "all48": {
+        "count": 48,
+        "delta_pp": -19.2547,
+        "paired_bootstrap_pp": [
+          -31.1526,
+          -8.6093
+        ]
+      },
+      "independent31": {
+        "count": 31,
+        "delta_pp": -15.9204,
+        "paired_bootstrap_pp": [
+          -28.7879,
+          -4.7847
+        ]
+      }
+    },
+    "q4_k_m": {
+      "all48": {
+        "count": 48,
+        "delta_pp": -5.9006,
+        "paired_bootstrap_pp": [
+          -16.9643,
+          3.7618
+        ]
+      },
+      "independent31": {
+        "count": 31,
+        "delta_pp": 6.4677,
+        "paired_bootstrap_pp": [
+          1.0638,
+          14.7619
+        ]
+      }
+    }
+  },
+  "q4_64_tokens": [
+    {
+      "parallel": 1,
+      "requests": 32,
+      "waves": 32,
+      "waves_all_active": 32,
+      "vm_hwm_bytes": 1018945536,
+      "median_ttft_ms": 8788.301500000001,
+      "median_total_ms": 12474.631000000001,
+      "aggregate_output_tokens_per_second_including_prefill": 5.0288776849336285,
+      "timings_sha256": "0d9f07b47971fa706516d7c235028ebbfb39f9f9db69a271c1c770035eefeb46"
+    },
+    {
+      "parallel": 2,
+      "requests": 32,
+      "waves": 16,
+      "waves_all_active": 16,
+      "vm_hwm_bytes": 1138417664,
+      "median_ttft_ms": 17297.434500000003,
+      "median_total_ms": 23236.9455,
+      "aggregate_output_tokens_per_second_including_prefill": 5.490055266364536,
+      "timings_sha256": "cbaabe14deac290049c357b754b2e48008e33495e2b7f13d8f1100ac046f710b"
+    },
+    {
+      "parallel": 4,
+      "requests": 32,
+      "waves": 8,
+      "waves_all_active": 8,
+      "vm_hwm_bytes": 1374085120,
+      "median_ttft_ms": 35166.763999999996,
+      "median_total_ms": 45509.713,
+      "aggregate_output_tokens_per_second_including_prefill": 5.630079618347704,
+      "timings_sha256": "424e592dad2a3eec84015de581a35e453dfe6caf7961330f7983a4132fdc71b2"
+    }
+  ]
+}

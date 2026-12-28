@@ -22,6 +22,7 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+from service.completion_json import strict_completion_json
 
 from .contract import TaskRequest, TaskResult
 from .output_contract import DirectOutput, LayeredOutput, convert_direct, convert_layered
@@ -349,7 +350,7 @@ def _live_attempt_matches(conn: sqlite3.Connection, task_id: str,
             answer = row["answer_content"]
             if row["status_code"] == 200 and row["error_code"] is None and answer is not None:
                 usage = json.loads(row["usage_json"])
-                parsed = json.loads(answer)
+                parsed = strict_completion_json(answer)
                 if line_protocol:
                     sampling = json.loads(row["sampling_json"])
                     config = TeacherConfig(provider=row["provider"], model=row["model"],
@@ -380,7 +381,7 @@ def _live_attempt_matches(conn: sqlite3.Connection, task_id: str,
                             "output_token_count": usage["completion_tokens"],
                         }):
                     found_answer = True
-    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+    except (KeyError, TypeError, ValueError, RecursionError):
         return False
     return found_answer
 

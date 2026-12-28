@@ -18,6 +18,7 @@ RULE_FILES = (
     "finetuning/src/recipe_distillation/contract.py",
     "finetuning/src/recipe_distillation/split_pack.py",
     "finetuning/prompts/t11-system-v2.txt",
+    "backend/service/completion_json.py",
     "backend/service/schemas.py",
     "backend/service/quantities.py",
     "backend/cook_scheduler/models.py",

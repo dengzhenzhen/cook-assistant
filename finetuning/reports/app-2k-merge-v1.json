@@ -1,0 +1,75 @@
+{
+  "count": 16,
+  "different_receipts": [
+    "2d0ad5da75c1310d99df650ef8624b403f9798e325635704a3a45beeac9593a3",
+    "cb613043ae9fa0876fa4ab247e9f755b89ab53c5d0d2edadc0fdb14b4c3898d0",
+    "3b0f78909a9914906806bc0dd8ec2b37a9c78807c3cdb5fe2d27a8ea9caa5ef7"
+  ],
+  "passed": {
+    "premerge": {
+      "json": 16,
+      "parse_result": 14,
+      "name_match": 14,
+      "default_kitchen": 13
+    },
+    "merged": {
+      "json": 16,
+      "parse_result": 14,
+      "name_match": 14,
+      "default_kitchen": 13
+    }
+  },
+  "scope": "engineering_only",
+  "release_eligible": false,
+  "conversion_approved": false,
+  "binding": {
+    "training": {
+      "manifest": "86aa39ebcbd55b6e38cde1598f459fadae4d5e82788ee6440108fb54029b188c",
+      "config": "363536135135827b5d9c113ee6d96dc5909c418ce663bab840b800a0ffd229fb",
+      "student": {
+        "repo": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "model_safetensors_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+        "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "mode": "text-only, non-thinking",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    },
+    "batch_size": 4,
+    "context": 4096,
+    "max_new_tokens": 2048,
+    "adapter": "a2b20b25db21b58b629606aff1c8a348056e14eef7cda4ba8d680a7d9e2b1ff7",
+    "adapter_config": "34d482f5656ed491366f2be3b2c2c99128483870291b739ecd212fd37987ccef"
+  },
+  "tokenizer": {
+    "repo": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+  },
+  "historical_merged_prediction_sha256": "5c1dc18c8ab4101321c60e986dc67129cce6a46d98ebd05342b53df61b237b0d",
+  "prompt_batches_sha256": "ff2d28c423dc8325ab9d890ed6b1df5a609e42854c9834f712da89f6a6bd2d6f",
+  "do_sample": false,
+  "num_beams": 1,
+  "dtype": "float16",
+  "historical_merged_agreement": {
+    "equal": 16,
+    "rate": 1.0,
+    "different_receipts": []
+  },
+  "merged_prediction_sha256": "5c1dc18c8ab4101321c60e986dc67129cce6a46d98ebd05342b53df61b237b0d",
+  "premerge_prediction_sha256": "f4c17968186fdefbd8e775b62d32cdcf2ee03f040730efbe012d4f12fd00c57d",
+  "verified_weight_count": 311,
+  "hf_sha256": {
+    "config.json": "1b14a34326b70436a008403efb03210e98490e4ec31a430c38a6aef46983833e",
+    "generation_config.json": "8b9afb365eaab1c8fc2395f618067ee2307b9821e207f12c5c52cf371a14b0e0",
+    "model.safetensors": "d6f93dd27bf3f3f1f939a4c315d40c563875f91f6d9040e87f3a6548f2437d90",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+  },
+  "identical_tokenized_teacher_messages": 2016
+}

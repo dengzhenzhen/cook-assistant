@@ -1,0 +1,212 @@
+{
+  "scope": "engineering_repeat_only",
+  "manifest": "86aa39ebcbd55b6e38cde1598f459fadae4d5e82788ee6440108fb54029b188c",
+  "binding_sha256": {
+    "eval": "e7905ba0e0c610e99f8226d0ce96fb18cfc1a6f7a4ea9dbf559f1d4bb4a0d83a",
+    "q35": "b9cfd3a6d182a659c65ba717bc177fe813cd0fe698243d05e728beb724e204a2"
+  },
+  "results": {
+    "qwen3_base": {
+      "prediction_sha256": [
+        "80a5fde2f6943ea62ea99fe0abfa7f8268fd46d6b8f09375691df52c77e5b382",
+        "80a5fde2f6943ea62ea99fe0abfa7f8268fd46d6b8f09375691df52c77e5b382"
+      ],
+      "count": 16,
+      "passed_first_repeat": {
+        "json": [
+          16,
+          16
+        ],
+        "parse_result": [
+          4,
+          4
+        ],
+        "name_match": [
+          14,
+          14
+        ],
+        "default_kitchen": [
+          4,
+          4
+        ]
+      },
+      "non_comparable_objects": [
+        "8451e5bfcde49e5f4f6c0670b0661e3f806c424f23b6c5cc1c73d4f8c072cb45",
+        "3330b385eb4248ce07e4705d63aea56ebb173e0282e8ff39ebf06d254d72164f",
+        "95649e3edf4e364792499054b70620daae4b2d838eef74052c7005d04df4504a",
+        "c1ebed4e4c051ba41feeb943d37d77539443e29e9d3222c65cbc2c51cc1a5392",
+        "cb613043ae9fa0876fa4ab247e9f755b89ab53c5d0d2edadc0fdb14b4c3898d0",
+        "3b0f78909a9914906806bc0dd8ec2b37a9c78807c3cdb5fe2d27a8ea9caa5ef7",
+        "f6bc81d129781caa27f169fb578ddb55d5c1e14d23d600ea651b77c21e07f30f",
+        "9922138228dc159897fe910ef55dbfa9a5644558eeed4fd87edd61f9e2c85076",
+        "65c4e50f65d7fbf8607cd1f735af03d45babc6a194e4ef400eebee8c92ffc3c4",
+        "bf70ee61fbb0c0225e555d9e2214eca5ad1d91b2939130044af44fcc6cd6fd58"
+      ],
+      "agreement": {
+        "text": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "json_object": {
+          "count": 6,
+          "rate": 0.375,
+          "different_receipts": [
+            "8451e5bfcde49e5f4f6c0670b0661e3f806c424f23b6c5cc1c73d4f8c072cb45",
+            "3330b385eb4248ce07e4705d63aea56ebb173e0282e8ff39ebf06d254d72164f",
+            "95649e3edf4e364792499054b70620daae4b2d838eef74052c7005d04df4504a",
+            "c1ebed4e4c051ba41feeb943d37d77539443e29e9d3222c65cbc2c51cc1a5392",
+            "cb613043ae9fa0876fa4ab247e9f755b89ab53c5d0d2edadc0fdb14b4c3898d0",
+            "3b0f78909a9914906806bc0dd8ec2b37a9c78807c3cdb5fe2d27a8ea9caa5ef7",
+            "f6bc81d129781caa27f169fb578ddb55d5c1e14d23d600ea651b77c21e07f30f",
+            "9922138228dc159897fe910ef55dbfa9a5644558eeed4fd87edd61f9e2c85076",
+            "65c4e50f65d7fbf8607cd1f735af03d45babc6a194e4ef400eebee8c92ffc3c4",
+            "bf70ee61fbb0c0225e555d9e2214eca5ad1d91b2939130044af44fcc6cd6fd58"
+          ]
+        },
+        "json": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "parse_result": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "name_match": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "default_kitchen": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        }
+      }
+    },
+    "qwen3_lora": {
+      "prediction_sha256": [
+        "5c1dc18c8ab4101321c60e986dc67129cce6a46d98ebd05342b53df61b237b0d",
+        "5c1dc18c8ab4101321c60e986dc67129cce6a46d98ebd05342b53df61b237b0d"
+      ],
+      "count": 16,
+      "passed_first_repeat": {
+        "json": [
+          16,
+          16
+        ],
+        "parse_result": [
+          14,
+          14
+        ],
+        "name_match": [
+          14,
+          14
+        ],
+        "default_kitchen": [
+          13,
+          13
+        ]
+      },
+      "non_comparable_objects": [],
+      "agreement": {
+        "text": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "json_object": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "json": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "parse_result": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "name_match": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "default_kitchen": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        }
+      }
+    },
+    "qwen35_base": {
+      "prediction_sha256": [
+        "74313c1892f70008a91938c741e1ab6ad87d90cd7e1ee6700bfcfbcf4990dc7a",
+        "74313c1892f70008a91938c741e1ab6ad87d90cd7e1ee6700bfcfbcf4990dc7a"
+      ],
+      "count": 16,
+      "passed_first_repeat": {
+        "json": [
+          14,
+          14
+        ],
+        "parse_result": [
+          0,
+          0
+        ],
+        "name_match": [
+          13,
+          13
+        ],
+        "default_kitchen": [
+          0,
+          0
+        ]
+      },
+      "non_comparable_objects": [
+        "95649e3edf4e364792499054b70620daae4b2d838eef74052c7005d04df4504a",
+        "3b0f78909a9914906806bc0dd8ec2b37a9c78807c3cdb5fe2d27a8ea9caa5ef7"
+      ],
+      "agreement": {
+        "text": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "json_object": {
+          "count": 14,
+          "rate": 0.875,
+          "different_receipts": [
+            "95649e3edf4e364792499054b70620daae4b2d838eef74052c7005d04df4504a",
+            "3b0f78909a9914906806bc0dd8ec2b37a9c78807c3cdb5fe2d27a8ea9caa5ef7"
+          ]
+        },
+        "json": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "parse_result": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "name_match": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        },
+        "default_kitchen": {
+          "count": 16,
+          "rate": 1.0,
+          "different_receipts": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "scope": "engineering_only",
+  "selection_eligible": false,
+  "code": "a575c58",
+  "training": {
+    "scope": "app_engineering_sft",
+    "production_eligible": false,
+    "gpu": "NVIDIA GeForce RTX 2080 Ti",
+    "train_count": 3136,
+    "validation_count": 16,
+    "steps": 392,
+    "resumed_from": 0,
+    "status": "completed",
+    "step": 392,
+    "session_seconds": 33577.2652074279,
+    "peak_bytes": 5778951168,
+    "cumulative_seconds": 33607.370917908964,
+    "cumulative_peak_bytes": 5778951168,
+    "runtime_policy": {
+      "mode": "app_qwen35_steps",
+      "steps": 392,
+      "limit_seconds": null,
+      "original_seconds": 3600,
+      "changed_at_elapsed": 0.0,
+      "changed_at_utc": "2026-12-23T13:47:25.765275+00:00"
+    },
+    "gradient_checkpointing_policy": "forced",
+    "gradient_checkpointing": true,
+    "trainable_parameters": 10822656,
+    "validation_loss_before": 0.679497430101037,
+    "validation_loss_after": 0.2885120753198862,
+    "generated": 4
+  },
+  "adapter_sha256": "e219bf70aa8ce1bb0272ecd8884e46d26a97a7c10612f3e92e99297f1827aa7a",
+  "qwen3": {
+    "json": 15,
+    "parse_result": 12,
+    "name_match": 13,
+    "default_kitchen": 10
+  },
+  "qwen35": {
+    "json": 16,
+    "parse_result": 16,
+    "name_match": 15,
+    "default_kitchen": 13
+  },
+  "paired": {
+    "qwen3_prediction_sha256": "1b8e2c64739dd915bb0773e9039383e58fdac74dc93ba41e6a6df123e0a33acf",
+    "qwen3_passed": {
+      "json": 15,
+      "parse_result": 12,
+      "name_match": 13,
+      "default_kitchen": 10
+    },
+    "pairs": {
+      "json": {
+        "both_pass": 15,
+        "qwen35_lora": 1
+      },
+      "parse_result": {
+        "both_pass": 12,
+        "qwen35_lora": 4
+      },
+      "name_match": {
+        "both_pass": 12,
+        "qwen3_lora": 1,
+        "qwen35_lora": 3
+      },
+      "default_kitchen": {
+        "both_fail": 3,
+        "both_pass": 10,
+        "qwen35_lora": 3
+      }
+    }
+  },
+  "coverage_06": {
+    "recipes": 16,
+    "complete": 9,
+    "complete_rate": 0.5625,
+    "actions": 115,
+    "covered": 75,
+    "micro_coverage": 0.6521739130434783
+  },
+  "coverage_08": {
+    "scope": "engineering_diagnostic_only",
+    "gold_eligible": false,
+    "index_base": 1,
+    "sha256": {
+      "reference": "bbf2de25f4c0c47ba378e34010912e573b813f85be28827df115e01df8cea80d",
+      "validation": "a2a28419f3ec4b7cee398b2173b760e5bcbe471004935b2a19ee1dc3b0ed9397",
+      "predictions": "5c4e52f5b180d8f82a3b6dc6783ed9ad576bbb95ac1c6d5eab7b79828f0e0672"
+    },
+    "status_counts": {
+      "parsed": 16
+    },
+    "primary": {
+      "recipes": 16,
+      "complete": 10,
+      "complete_rate": 0.625,
+      "actions": 115,
+      "covered": 109,
+      "micro_coverage": 0.9478260869565217
+    },
+    "task_text_diagnostic": {
+      "recipes": 16,
+      "complete": 10,
+      "complete_rate": 0.625,
+      "actions": 115,
+      "covered": 109,
+      "micro_coverage": 0.9478260869565217
+    },
+    "rows": [
+      {
+        "line": 1,
+        "receipt": "2d0ad5da75c1310d99df650ef8624b403f9798e325635704a3a45beeac9593a3",
+        "total": 9,
+        "missing": [
+          2
+        ],
+        "task_text_missing": [
+          2
+        ],
+        "status": "parsed"
+      },
+      {
+        "line": 2,
+        "receipt": "6ff6d6a70b037db50de5c91000e01aa5d7a897ad06466c341885d1f5405e4865",
+        "total": 7,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      },
+      {
+        "line": 3,
+        "receipt": "8451e5bfcde49e5f4f6c0670b0661e3f806c424f23b6c5cc1c73d4f8c072cb45",
+        "total": 7,
+        "missing": [
+          1
+        ],
+        "task_text_missing": [
+          1
+        ],
+        "status": "parsed"
+      },
+      {
+        "line": 4,
+        "receipt": "3330b385eb4248ce07e4705d63aea56ebb173e0282e8ff39ebf06d254d72164f",
+        "total": 6,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      },
+      {
+        "line": 5,
+        "receipt": "95649e3edf4e364792499054b70620daae4b2d838eef74052c7005d04df4504a",
+        "total": 5,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      },
+      {
+        "line": 6,
+        "receipt": "c1ebed4e4c051ba41feeb943d37d77539443e29e9d3222c65cbc2c51cc1a5392",
+        "total": 7,
+        "missing": [
+          4
+        ],
+        "task_text_missing": [
+          4
+        ],
+        "status": "parsed"
+      },
+      {
+        "line": 7,
+        "receipt": "cb613043ae9fa0876fa4ab247e9f755b89ab53c5d0d2edadc0fdb14b4c3898d0",
+        "total": 8,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      },
+      {
+        "line": 8,
+        "receipt": "3b0f78909a9914906806bc0dd8ec2b37a9c78807c3cdb5fe2d27a8ea9caa5ef7",
+        "total": 7,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      },
+      {
+        "line": 9,
+        "receipt": "bd5b006761ba65cf6eee7b131eb40d0b2435a7685be33b42d67bd63091977179",
+        "total": 6,
+        "missing": [
+          6
+        ],
+        "task_text_missing": [
+          6
+        ],
+        "status": "parsed"
+      },
+      {
+        "line": 10,
+        "receipt": "f6bc81d129781caa27f169fb578ddb55d5c1e14d23d600ea651b77c21e07f30f",
+        "total": 5,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      },
+      {
+        "line": 11,
+        "receipt": "9922138228dc159897fe910ef55dbfa9a5644558eeed4fd87edd61f9e2c85076",
+        "total": 4,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      },
+      {
+        "line": 12,
+        "receipt": "65c4e50f65d7fbf8607cd1f735af03d45babc6a194e4ef400eebee8c92ffc3c4",
+        "total": 5,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      },
+      {
+        "line": 13,
+        "receipt": "ee0665d472cc88539c17e50f9fa7646711bf5c93023768e3dab4ef6a5cb43e4a",
+        "total": 12,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      },
+      {
+        "line": 14,
+        "receipt": "e31a947554fc17bfc8feb48bfc789744da45e8baef977d71719b4092dca170fe",
+        "total": 13,
+        "missing": [
+          10
+        ],
+        "task_text_missing": [
+          10
+        ],
+        "status": "parsed"
+      },
+      {
+        "line": 15,
+        "receipt": "bf70ee61fbb0c0225e555d9e2214eca5ad1d91b2939130044af44fcc6cd6fd58",
+        "total": 5,
+        "missing": [
+          4
+        ],
+        "task_text_missing": [
+          4
+        ],
+        "status": "parsed"
+      },
+      {
+        "line": 16,
+        "receipt": "a868c426abb3684476f2e36c5eaeb9067b09ddb2bae78334136b596bc3ec3922",
+        "total": 9,
+        "missing": [],
+        "task_text_missing": [],
+        "status": "parsed"
+      }
+    ]
+  },
+  "original_08": {
+    "recipes": 16,
+    "complete": 9,
+    "complete_rate": 0.5625,
+    "actions": 115,
+    "covered": 82,
+    "micro_coverage": 0.7130434782608696
+  },
+  "schedule_08": {
+    "rule_version": "t09-1.4",
+    "scope": "offline_schedule_handler_only",
+    "validation_sha256": "a2a28419f3ec4b7cee398b2173b760e5bcbe471004935b2a19ee1dc3b0ed9397",
+    "predictions_sha256": "5c4e52f5b180d8f82a3b6dc6783ed9ad576bbb95ac1c6d5eab7b79828f0e0672",
+    "total": 16,
+    "counts": {
+      "conflict": 3,
+      "scheduled": 13
+    },
+    "rows": [
+      {
+        "line": 1,
+        "receipt": "2d0ad5da75c1310d99df650ef8624b403f9798e325635704a3a45beeac9593a3",
+        "status": "conflict"
+      },
+      {
+        "line": 2,
+        "receipt": "6ff6d6a70b037db50de5c91000e01aa5d7a897ad06466c341885d1f5405e4865",
+        "status": "scheduled"
+      },
+      {
+        "line": 3,
+        "receipt": "8451e5bfcde49e5f4f6c0670b0661e3f806c424f23b6c5cc1c73d4f8c072cb45",
+        "status": "conflict"
+      },
+      {
+        "line": 4,
+        "receipt": "3330b385eb4248ce07e4705d63aea56ebb173e0282e8ff39ebf06d254d72164f",
+        "status": "scheduled"
+      },
+      {
+        "line": 5,
+        "receipt": "95649e3edf4e364792499054b70620daae4b2d838eef74052c7005d04df4504a",
+        "status": "scheduled"
+      },
+      {
+        "line": 6,
+        "receipt": "c1ebed4e4c051ba41feeb943d37d77539443e29e9d3222c65cbc2c51cc1a5392",
+        "status": "scheduled"
+      },
+      {
+        "line": 7,
+        "receipt": "cb613043ae9fa0876fa4ab247e9f755b89ab53c5d0d2edadc0fdb14b4c3898d0",
+        "status": "scheduled"
+      },
+      {
+        "line": 8,
+        "receipt": "3b0f78909a9914906806bc0dd8ec2b37a9c78807c3cdb5fe2d27a8ea9caa5ef7",
+        "status": "scheduled"
+      },
+      {
+        "line": 9,
+        "receipt": "bd5b006761ba65cf6eee7b131eb40d0b2435a7685be33b42d67bd63091977179",
+        "status": "scheduled"
+      },
+      {
+        "line": 10,
+        "receipt": "f6bc81d129781caa27f169fb578ddb55d5c1e14d23d600ea651b77c21e07f30f",
+        "status": "scheduled"
+      },
+      {
+        "line": 11,
+        "receipt": "9922138228dc159897fe910ef55dbfa9a5644558eeed4fd87edd61f9e2c85076",
+        "status": "scheduled"
+      },
+      {
+        "line": 12,
+        "receipt": "65c4e50f65d7fbf8607cd1f735af03d45babc6a194e4ef400eebee8c92ffc3c4",
+        "status": "conflict"
+      },
+      {
+        "line": 13,
+        "receipt": "ee0665d472cc88539c17e50f9fa7646711bf5c93023768e3dab4ef6a5cb43e4a",
+        "status": "scheduled"
+      },
+      {
+        "line": 14,
+        "receipt": "e31a947554fc17bfc8feb48bfc789744da45e8baef977d71719b4092dca170fe",
+        "status": "scheduled"
+      },
+      {
+        "line": 15,
+        "receipt": "bf70ee61fbb0c0225e555d9e2214eca5ad1d91b2939130044af44fcc6cd6fd58",
+        "status": "scheduled"
+      },
+      {
+        "line": 16,
+        "receipt": "a868c426abb3684476f2e36c5eaeb9067b09ddb2bae78334136b596bc3ec3922",
+        "status": "scheduled"
+      }
+    ]
+  },
+  "extra_steamer_retest": {
+    "lines": [
+      1,
+      3,
+      12
+    ],
+    "passed": 3,
+    "default_changed": false
+  }
+}

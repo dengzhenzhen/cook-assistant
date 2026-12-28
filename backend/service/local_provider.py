@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from .completion_json import strict_completion_json as _strict_completion_json
 from .schemas import Recipe
 from .deepseek import AIError
 
@@ -308,11 +309,11 @@ class LocalRecipeProvider:
                 (self.process is not None and self.process.returncode is not None)):
             raise LocalInferenceError("inference_failed", "本地推理服务不可用。")
         try:
-            body = response.json()
+            body = _strict_completion_json(response.content)
             if (not isinstance(body, dict) or body.get("prompt") != prompt or
                     body.get("stop") is not True or not isinstance(body.get("content"), str)):
                 raise ValueError("completion response shape or prompt mismatch")
-            answer = json.loads(body["content"])
+            answer = _strict_completion_json(body["content"])
             if not isinstance(answer, dict):
                 raise ValueError("answer is not a JSON object")
             kind = validate_answer(routed["source_text"], self.release["route"], answer)
@@ -340,6 +341,6 @@ class LocalRecipeProvider:
                     "routing_state": routed["state"]}
         except LocalInferenceError:
             raise
-        except (ValueError, KeyError, TypeError) as error:
+        except (ValueError, KeyError, TypeError, RecursionError) as error:
             raise LocalInferenceError("validation_failed", "本地模型输出未通过校验，请人工确认。",
                                       status="needs_human_review") from error

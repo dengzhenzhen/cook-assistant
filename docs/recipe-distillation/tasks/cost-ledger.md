@@ -2,7 +2,7 @@
 
 [返回总方案](../../RECIPE_DISTILLATION_PLAN.md#10-任务索引与执行顺序)
 
-- 状态：成本和预算工具通过独立测试。真实对账待上游费用和时间记录。
+- 状态：工程批 2,227 次调用按用量估算 8.520885 元，训练 3,793 秒。正式预算及账单核验未完成。
 - 范围：首版。
 - 前置任务：[T03](./data-schema.md)、[T08](./teacher-pipeline.md)、[T15](./lora-pilot.md)。
 - 执行前填写：负责人、开始日期、产物版本与实际验证命令。
@@ -87,3 +87,7 @@ App 2k 账本含 2,227 次不同请求，2,043,700 个输入 token（1,600,128 �
 短菜谱优先，不能外推为硬上限。更长输入、缓存率变化、高峰、复核和修复均可能增费。没有启动 T22 或新付费批次。
 
 DEV 93751e7，主分支 0ccffcf，独立 QA 9 项通过，已核对 2,227 笔，未结和用量未知均为 0。复现命令为 `PYTHONPATH=backend:finetuning/src .venv/bin/python finetuning/scripts/audit_app_sft_cost.py --batch finetuning/data/app-2k-v1 --training finetuning/artifacts/app-2k-v1`。[主分支汇总](../../../finetuning/reports/app-2k-v1-cost.json)。正式成本门槛未通过。
+
+### 2026-12-23 T10-QA-DUPKEY-002
+
+DEV aedac0d，集成 f085415。T08 教师回答、T10 LIVE 复核与 T19 对账统一拒绝重复键、非有限值与过深嵌套，保留失败调用费用。独立 112 项通过。真实三库 AI 表读回与原报告字节一致，156 个字段均保留，仍未人工签署。

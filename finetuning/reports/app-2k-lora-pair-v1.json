@@ -1,0 +1,66 @@
+{
+  "status": "completed",
+  "step": 250,
+  "train_count": 2000,
+  "validation_count": 16,
+  "gpu": "NVIDIA GeForce RTX 2080 Ti",
+  "trainable_parameters": 10822656,
+  "validation_loss_before": 0.679497430101037,
+  "validation_loss_after": 0.29937164206057787,
+  "resumed_from": 10,
+  "runtime_policy": {
+    "mode": "app_qwen35_steps",
+    "steps": 250,
+    "limit_seconds": null,
+    "original_seconds": 3600,
+    "changed_at_elapsed": 932.7983892420307,
+    "changed_at_utc": "2026-12-23T00:39:43.498669+00:00"
+  },
+  "elapsed": 16446.975264632027,
+  "peak_bytes": 5500245504,
+  "scope": "engineering_only",
+  "report_sha256": "0b7a6a4b580215dcd078eae8f9cae8d961006e234ae54eff188873b5d372b34f",
+  "artifacts": {
+    "checkpoint.pt": "ef4a67ac04a4dcedc090a7bfa9715a6a2b64d5ba16130a1d243bc5120a2cc5ac",
+    "metrics.json": "54d965b3c5e50cb77cb45ea4e2bde0df9f1d1f6839766dd43a626ceb91a36d60",
+    "budget.json": "68accac971f3da9e10cfac5e73c3798135bc5940c63a1ed2ebc38ec4d92589b4",
+    "adapter/adapter_config.json": "56e3c009ca71335ab52234c849deb08f343403958bf15460a84c9dfec8a79880",
+    "adapter/adapter_model.safetensors": "19d84b9f602304337187873d83589d1fbd1e8792a1615486adfcfa931b73a84a"
+  },
+  "passed": {
+    "json": 16,
+    "parse_result": 12,
+    "name_match": 15,
+    "default_kitchen": 10
+  },
+  "comparison": {
+    "qwen3_prediction_sha256": "5c1dc18c8ab4101321c60e986dc67129cce6a46d98ebd05342b53df61b237b0d",
+    "qwen3_passed": {
+      "json": 16,
+      "parse_result": 14,
+      "name_match": 14,
+      "default_kitchen": 13
+    },
+    "pairs": {
+      "json": {
+        "both_pass": 16
+      },
+      "parse_result": {
+        "qwen35_lora": 2,
+        "both_pass": 10,
+        "qwen3_lora": 4
+      },
+      "name_match": {
+        "both_pass": 13,
+        "qwen3_lora": 1,
+        "qwen35_lora": 2
+      },
+      "default_kitchen": {
+        "qwen35_lora": 1,
+        "both_pass": 9,
+        "both_fail": 2,
+        "qwen3_lora": 4
+      }
+    }
+  }
+}

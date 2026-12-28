@@ -1,0 +1,29 @@
+{
+  "status": "completed",
+  "step": 687,
+  "steps": 687,
+  "train_count": 5496,
+  "validation_loss_before": 0.6794672012329102,
+  "validation_loss_after": 0.27146846055984497,
+  "cumulative_seconds": 6990.60598454508,
+  "cumulative_peak_bytes": 6142886400,
+  "runtime_policy": {
+    "mode": "app_qwen35_steps",
+    "steps": 687,
+    "limit_seconds": null,
+    "original_seconds": 3600,
+    "changed_at_elapsed": 0.0,
+    "changed_at_utc": "2026-12-25T09:52:46.778689+00:00"
+  },
+  "production_eligible": false,
+  "training_commit": "2453195",
+  "model": "Qwen3.5-0.8B",
+  "directory": "finetuning/artifacts/app-balance-q35-v1",
+  "manifest_sha256": "2ff5fb7f73d8434169291893b65ff47a60ef059022301bc0495b9ab7f2bc3f9c",
+  "verified_tensors": 372,
+  "validation_rows": 16,
+  "app_parse_first_four_passed": 4,
+  "action_coverage": "NOT_RUN",
+  "gguf": "NOT_RUN",
+  "adapter_sha256": "9b263db224ebb1b854d40389ea056630e3960e80c4ac33366ecc952eb72abca2"
+}

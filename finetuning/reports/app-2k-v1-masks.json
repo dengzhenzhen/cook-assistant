@@ -1,0 +1,27 @@
+{
+  "scope": "post_training_replay_only",
+  "manifest": "86aa39ebcbd55b6e38cde1598f459fadae4d5e82788ee6440108fb54029b188c",
+  "metrics_sha256": "502e3cb53ed24af05fbe330404c80d39bfa82baced165a52fd4574e2b1736d9a",
+  "seed": 20261120,
+  "train_first_intervals": "[0,970) 前缀忽略 | [970,1762) 回答计损失 | [1762,1763) EOS 计损失 | [1763,1764) 尾部忽略 | 预测位置 [969,1762)",
+  "train": {
+    "tokens": 3252497,
+    "ignored_prefix": 1846355,
+    "answer": 1402142,
+    "eos": 2000,
+    "ignored_tail": 2000,
+    "count": 2000,
+    "max_tokens": 2525
+  },
+  "matched_steps": 250,
+  "validation_first_intervals": "[0,982) 前缀忽略 | [982,1584) 回答计损失 | [1584,1585) EOS 计损失 | [1585,1586) 尾部忽略 | 预测位置 [981,1584)",
+  "validation": {
+    "tokens": 24892,
+    "ignored_prefix": 14580,
+    "answer": 10280,
+    "eos": 16,
+    "ignored_tail": 16,
+    "count": 16,
+    "max_tokens": 1865
+  }
+}

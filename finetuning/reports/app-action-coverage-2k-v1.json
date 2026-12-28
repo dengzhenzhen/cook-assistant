@@ -1,0 +1,198 @@
+{
+  "scope": "engineering_diagnostic_only",
+  "gold_eligible": false,
+  "index_base": 1,
+  "sha256": {
+    "reference": "bbf2de25f4c0c47ba378e34010912e573b813f85be28827df115e01df8cea80d",
+    "validation": "a2a28419f3ec4b7cee398b2173b760e5bcbe471004935b2a19ee1dc3b0ed9397",
+    "predictions": "5c1dc18c8ab4101321c60e986dc67129cce6a46d98ebd05342b53df61b237b0d"
+  },
+  "status_counts": {
+    "failed_parse": 2,
+    "parsed": 14
+  },
+  "primary": {
+    "recipes": 16,
+    "complete": 9,
+    "complete_rate": 0.5625,
+    "actions": 115,
+    "covered": 95,
+    "micro_coverage": 0.8260869565217391
+  },
+  "task_text_diagnostic": {
+    "recipes": 16,
+    "complete": 11,
+    "complete_rate": 0.6875,
+    "actions": 115,
+    "covered": 109,
+    "micro_coverage": 0.9478260869565217
+  },
+  "rows": [
+    {
+      "line": 1,
+      "receipt": "2d0ad5da75c1310d99df650ef8624b403f9798e325635704a3a45beeac9593a3",
+      "total": 9,
+      "missing": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "task_text_missing": [],
+      "status": "failed_parse"
+    },
+    {
+      "line": 2,
+      "receipt": "6ff6d6a70b037db50de5c91000e01aa5d7a897ad06466c341885d1f5405e4865",
+      "total": 7,
+      "missing": [
+        6
+      ],
+      "task_text_missing": [
+        6
+      ],
+      "status": "parsed"
+    },
+    {
+      "line": 3,
+      "receipt": "8451e5bfcde49e5f4f6c0670b0661e3f806c424f23b6c5cc1c73d4f8c072cb45",
+      "total": 7,
+      "missing": [
+        1
+      ],
+      "task_text_missing": [
+        1
+      ],
+      "status": "parsed"
+    },
+    {
+      "line": 4,
+      "receipt": "3330b385eb4248ce07e4705d63aea56ebb173e0282e8ff39ebf06d254d72164f",
+      "total": 6,
+      "missing": [],
+      "task_text_missing": [],
+      "status": "parsed"
+    },
+    {
+      "line": 5,
+      "receipt": "95649e3edf4e364792499054b70620daae4b2d838eef74052c7005d04df4504a",
+      "total": 5,
+      "missing": [],
+      "task_text_missing": [],
+      "status": "parsed"
+    },
+    {
+      "line": 6,
+      "receipt": "c1ebed4e4c051ba41feeb943d37d77539443e29e9d3222c65cbc2c51cc1a5392",
+      "total": 7,
+      "missing": [],
+      "task_text_missing": [],
+      "status": "parsed"
+    },
+    {
+      "line": 7,
+      "receipt": "cb613043ae9fa0876fa4ab247e9f755b89ab53c5d0d2edadc0fdb14b4c3898d0",
+      "total": 8,
+      "missing": [],
+      "task_text_missing": [],
+      "status": "parsed"
+    },
+    {
+      "line": 8,
+      "receipt": "3b0f78909a9914906806bc0dd8ec2b37a9c78807c3cdb5fe2d27a8ea9caa5ef7",
+      "total": 7,
+      "missing": [],
+      "task_text_missing": [],
+      "status": "parsed"
+    },
+    {
+      "line": 9,
+      "receipt": "bd5b006761ba65cf6eee7b131eb40d0b2435a7685be33b42d67bd63091977179",
+      "total": 6,
+      "missing": [
+        6
+      ],
+      "task_text_missing": [
+        6
+      ],
+      "status": "parsed"
+    },
+    {
+      "line": 10,
+      "receipt": "f6bc81d129781caa27f169fb578ddb55d5c1e14d23d600ea651b77c21e07f30f",
+      "total": 5,
+      "missing": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "task_text_missing": [],
+      "status": "failed_parse"
+    },
+    {
+      "line": 11,
+      "receipt": "9922138228dc159897fe910ef55dbfa9a5644558eeed4fd87edd61f9e2c85076",
+      "total": 4,
+      "missing": [],
+      "task_text_missing": [],
+      "status": "parsed"
+    },
+    {
+      "line": 12,
+      "receipt": "65c4e50f65d7fbf8607cd1f735af03d45babc6a194e4ef400eebee8c92ffc3c4",
+      "total": 5,
+      "missing": [],
+      "task_text_missing": [],
+      "status": "parsed"
+    },
+    {
+      "line": 13,
+      "receipt": "ee0665d472cc88539c17e50f9fa7646711bf5c93023768e3dab4ef6a5cb43e4a",
+      "total": 12,
+      "missing": [],
+      "task_text_missing": [],
+      "status": "parsed"
+    },
+    {
+      "line": 14,
+      "receipt": "e31a947554fc17bfc8feb48bfc789744da45e8baef977d71719b4092dca170fe",
+      "total": 13,
+      "missing": [
+        7,
+        8
+      ],
+      "task_text_missing": [
+        7,
+        8
+      ],
+      "status": "parsed"
+    },
+    {
+      "line": 15,
+      "receipt": "bf70ee61fbb0c0225e555d9e2214eca5ad1d91b2939130044af44fcc6cd6fd58",
+      "total": 5,
+      "missing": [
+        4
+      ],
+      "task_text_missing": [
+        4
+      ],
+      "status": "parsed"
+    },
+    {
+      "line": 16,
+      "receipt": "a868c426abb3684476f2e36c5eaeb9067b09ddb2bae78334136b596bc3ec3922",
+      "total": 9,
+      "missing": [],
+      "task_text_missing": [],
+      "status": "parsed"
+    }
+  ]
+}

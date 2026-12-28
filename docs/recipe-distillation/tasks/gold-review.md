@@ -2,7 +2,7 @@
 
 [返回总方案](../../RECIPE_DISTILLATION_PLAN.md#10-任务索引与执行顺序)
 
-- 状态：离线审核与冻结工具已独立QA通过并集成；真实真人审核和300–500 gold为0，整项BLOCKED。
+- 状态：工具通过。v11 有 5 个来源版本、156 个待审字段，正式 Gold 0 条，目标 300–500 条。
 - 范围：首版。
 - 前置任务：[T06](./clean-deduplicate.md)、[T07](./output-contract.md)、[T09](./semantic-validation.md)。
 - 执行前填写：负责人、开始日期、产物版本与实际验证命令。
@@ -132,3 +132,36 @@ PYTHONPATH=backend:finetuning/src .venv/bin/python finetuning/scripts/audit_gold
 DEV c47aebe、集成 dfad2d7。用临时单条无来源测试记录对照，正常两人审核计入 1 条，空白身份、同人 ID 两侧加空格、仲裁晚于定版原先均错误计入 1 条，修正后均为 0。QA 独立复现验证通过。首轮集成定向 94 项通过、1 项失败，原有逐条 double_reviewed 的提交数量含义与新逻辑发生冲突，见 T10-QA-COUNT-003。模拟记录未写入真实评测。
 
 T10-QA-COUNT-003 由 19c8fde 修复，集成 f9a894b。逐条 double_reviewed 表示收到至少两份意见，distinct_reviewer_count 表示去掉身份首尾空白后不同审核人的数量。汇总只统计通过所有校验的记录，重复身份不会进入有效双审。T10-QA-IDENTITY-001、T10-QA-TIME-002、T10-QA-COUNT-003 均通过复测并关闭。独立 QA 与主分支各 95 项通过，原有 QA 文件未修改。三种异常临时记录均未计入，正常双审对照通过。真实表仍为 156 个空白，没有新签署或正式 Gold。
+
+### 2026-12-21 来源预筛（仅隔离）
+
+按清单 SHA-256 和行数核验 public-pool-clean/howtocook-351-v1、t06-calibration/howtocook-history-124-v1 的 clean.jsonl 及 app-2k-v1/pack-v1 两个切分。351 条中 80 个 source_id 已在校准库，另 23 个标题与工程包相同，余 248 个标题。标题取 Markdown 首行去井号和末尾“的做法”，NFKC、小写并只保留字母数字。用 cleaning.ngrams 对清洗全文及工程包用户消息做三元组 Jaccard 比较，707,616 对最大 0.050773。明细保存在本地 reviews/t10-howtocook-screen-local.json。
+
+这 248 条没有绑定现有签收快照，不能借用原有证明。粗筛不能排除别名、改写或其他历史用途，也没有教师标签和人工定版。正式 Gold 仍为 0。
+
+DEV 13b45c3，集成 ec33a45。独立及集成各 3 项通过。根 .venv 缺 transformers，comparison 环境重算清单不符。固定 finetuning/.venv 后 DEV、QA、MAIN 三份报告逐字节一致。复现时用新输出路径。
+
+```bash
+PYTHONPATH=backend:finetuning/src finetuning/.venv/bin/python finetuning/scripts/audit_app_reserve.py --root finetuning --output finetuning/data/reviews/t10-reserve-13b45c3.json
+```
+
+2,227 条回执重放出 2,034 条合格，原训练 2,000 条和验证 16 条均逐条一致。18 条剩余记录与本地 App 切分和预测没有发现精确交叉，含 16 条曾进入未发布预筛表。报告记录 15 个对照文件及预筛文件的合计哈希条目。另按 record_line 回查 source_id 和正文，与原切分比较最大三元组 Jaccard 0.068493，18 条内部最大 0.032258。不能证明语义独立、授权或正式评测资格。未并入 v11 或发布。
+
+### 2026-12-21 离线字段审核页
+
+DEV e2c253f，集成 bc4fff7。打开本地 finetuning/data/reviews/t10-review-v11.html，左侧切换原文与清洗文本，右侧逐字段选择正确、需修改或不确定。遇到分歧，在备注写依据和漏项。换组前确认菜名、版本和模型，关闭前导出 CSV 备份。浏览器草稿按工作表哈希区分，不同审核人请使用独立浏览器配置，勿共享草稿。使用上文 audit_gold_evidence.py 读回导出文件。页面含来源全文，仅本地使用，不签署或冻结数据。
+
+```bash
+D=finetuning/data/reviews
+PYTHONPATH=backend:finetuning/src .venv/bin/python finetuning/scripts/render_gold_review.py --report "$D/t10-candidates-v11.json" --worksheet "$D/t10-evidence-v11.csv" --output "$D/t10-review-v11.html"
+```
+
+独立 QA、开发与主仓 HTML 一致。Chromium 临时配置检查 6 组、156 项、原文和清洗切换、刷新保存与下载。含引号换行的临时备注和一项“不确定”导出后通过 audit，剩余 155 空白，未将测试决定写回原件。
+
+### 2026-12-23 AI 工程初审
+
+按用户委托核对 6 组 156 个字段。finetuning/data/reviews/t10-evidence-v11-ai.csv 和 t10-review-v11-ai.html 保留逐条理由。使用上述三库命令读回 t10-evidence-v11-ai-audit.json，139 项正确、13 项需修改、4 项不确定。时间对应的步骤缺必要前置时，在时长行记录修订意见，不代表秒数错误。两个青椒酿版本的老抽、淀粉总量与分步用量存在歧义。原表未覆盖的料酒、调汁用水等漏项写入相关备注。AI 初审仅验证工作表链路，未填真人身份，未签收、冻结或用于训练。[工程汇总](../../../finetuning/reports/app-2k-ai-review-v11.json)
+
+### 2026-12-23 T10-QA-DUPKEY-002
+
+DEV aedac0d，集成 f085415。T08 教师回答、T10 LIVE 复核与 T19 对账统一拒绝重复键、非有限值与过深嵌套，保留失败调用费用。独立 112 项通过。真实三库 AI 表读回与原报告字节一致，156 个字段均保留，仍未人工签署。

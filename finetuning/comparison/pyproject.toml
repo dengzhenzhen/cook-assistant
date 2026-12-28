@@ -4,6 +4,11 @@ version = "0.1.0"
 requires-python = ">=3.10,<3.11"
 dependencies = [
   "accelerate==1.12.0",
+  "setuptools==75.8.0",
+  "einops==0.8.2",
+  "fla-core==0.3.2; sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "flash-linear-attention==0.3.2; sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "causal-conv1d @ https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.5.0.post8/causal_conv1d-1.5.0.post8%2Bcu12torch2.5cxx11abiFALSE-cp310-cp310-linux_x86_64.whl ; sys_platform == 'linux' and platform_machine == 'x86_64'",
   "datasets==5.0.1",
   "huggingface-hub==1.33.0",
   "ortools==9.15.6755",

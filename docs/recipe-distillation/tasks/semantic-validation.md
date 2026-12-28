@@ -2,7 +2,7 @@
 
 [返回总方案](../../RECIPE_DISTILLATION_PLAN.md#10-任务索引与执行顺序)
 
-- 状态：T09离线工具组件已独立QA通过；真实实验/人审门槛未完成，整项BLOCKED。
+- 状态：工具通过。人工复核 27 项，4 项漏依赖仅在副本补边，正式语义标签待验收。
 - 范围：首版。
 - 前置任务：[T07](./output-contract.md)、[T08](./teacher-pipeline.md)。
 - 执行前填写：负责人、开始日期、产物版本与实际验证命令。
@@ -115,3 +115,48 @@ MAIN 在本地 finetuning/artifacts/app-2k-eval-v1/review-de7e836d26/ 保存 ori
 QA 基于 96279a5 在独立副本核对 27 份判断及绑定，复算 16 条预测，解析 14 → 15、默认厨房排程 13 → 14，均与 MAIN 一致。只有验证第 10 行的通过状态发生变化。复测通过仅指修订副本，不关闭原模型的 T09-APP-EDGE-002、T15-APP-DAG-001。
 
 T09-REPEATED-ACTION-003 已修复。开发 088e86a、集成 2b46cb6。t09-1.1 将归一后同名、空名或文字匹配重叠标为 uncertain。test_repeated_actions_and_overlap_require_review 明确覆盖同名、重叠、正序和逆序。独立和集成回归各 71 项通过。真实汤候选任务 64e27313 从 label_invalid 改为 review_required，问题码 dependency_relation_uncertain，training_eligible=false。旧版记录保留。
+
+### 2026-12-21 复核副本剩余异常
+
+按 receipt 对齐 review-de7e836d26/corrected.jsonl 与 pack-v1/validation.jsonl，重跑 score_app_smoke.assess。第 1 条鸡蛋羹的 beat_egg 至 rest_egg 没有依赖路径，碗不可合法释放。内存试加 filter_egg → steam_egg 后通过，与“正常并行”判定冲突，保留原签收等复核。第 3 条猪肠粉缺蒸锅，临时将 steamer 从 0 调为 1 可排程。第 8、11 条仅菜名修饰或书名号缺失。未改变默认厨房、评测标准或样本。T09-APP-EDGE-002 和 T15-APP-DAG-001 仍开放。
+
+### 2026-12-23 鸡蛋羹 AI 复核
+
+根据原文第 2、3 步，蛋液过滤完成后才能放入锅中蒸。保留原签收，在 app-2k-eval-v1/review-de7e836d26-ai/corrected.jsonl 单独加 filter_egg → steam_egg。16 条按 receipt 重新调用 assess，原始模型解析 14、排程 13，原复核副本 15、14，AI 补边副本 16、15。未更改模型，未关闭原模型缺陷。
+
+### 2026-12-23 Qwen3.5 LoRA 漏依赖回放
+
+eedec1b，独立 QA 按 receipt 核对 16 条原文与 app-2k-q35-lora-v1/base.jsonl。第 1 条应先打散蛋再混水，第 4 条应先腌够一小时再装锅。第 3 条原文只写备姜末，没有明确使用时点，保留疑点，不自行补动作。
+
+MAIN 用 parse_result 还原预测，按 app_teacher_feasibility._schedule 的 Request 组装方式，默认资源、cook_count 取 1 和 2，generate_plan 限 2 秒。用任务名匹配返回计划，比较前置结束与后继开始。仅在内存追加 beat_egg → mix_water 或 marinate → load 后重算。鸡蛋羹双人提前 60 秒，豉油鸡单人提前 3900 秒、双人提前 3720 秒，补边后四组均无提前。未调整预测、排程器或原分数。[8 次回放](../../../finetuning/reports/app-2k-q35-order.json)。T09-APP-EDGE-002 仍开放，不能根据可排程推断语义正确。
+
+### 2026-12-23 t09-1.2 缺失依赖复核
+
+DEV 150c43d、d73ab6a、58d9289，集成 f40ea14、b81f3c4、9bc91aa。明确先后关系、定时准备后入锅及打蛋后混液缺少直接或传递路径时提示 explicit_dependency_missing。仅复核，不自动改边。direct 与 layered 都在 validate_candidate 检查，T12 计入失败，T20 本地服务转人工。未更改 DeepSeek 解析器。
+
+删除示例 T07 番茄炒蛋的翻炒前置后，两路线原先仍通过，现在进入复核。初版仅显式分句检查，在真实回放未命中。增加跨步检查后，按 receipt 用 parse_result 解析 App 输出，调用 missing_explicit_edges(用户消息, recipe)，2000+16 教师样本未提示，0.6B 可解析 14 条命中第 4 条，0.8B 可解析 12 条命中第 1、4 条。样本已用于开发，非独立泛化证据。焯水等其他隐含关系仍可能遗漏，T09-APP-EDGE-002 保持开放。独立 31 项与主仓联合 150 项通过，后者有 1 条 Starlette 弃用警告。
+
+### 2026-12-23 t09-1.3 焯水和后续用料
+
+DEV fb1af76、3bab6ae，集成 7c0791d、28f3af8。原文和任务都支持同一食材焯水后炒或拌时核对依赖可达性。独立 33 项，联合 152 项通过，1 条 Starlette 弃用警告。教师 2016 条无提示。独立复核第 13 条鲜贝柱在第 180 秒开始炒，准备至 480 秒才结束。第 8 条年糕本次顺序碰巧正确，但缺少约束。第 14 条粉丝已依赖过凉水，缺炒肉丝动作，另记 T09-APP-OMISSION-004。
+
+[本地接口回放](../../../finetuning/reports/app-2k-api-replay-v13.json)逐条按 receipt 连接原始验证消息与两套 LoRA 预测，严格解码、parse_result、missing_explicit_edges 后，将无提示的 Request 以默认厨房送入 TestClient 的 /api/v1/plans/generate，核验返回任务 ID 集及每条声明的依赖时间。0.6B 解析失败 2、复核 3、409 冲突 1、排程 10；0.8B 分别 4、2、2、8。仅离线预测回放，未调用在线识别或生产后端。案例参与开发，不能外推准确率。
+
+### 2026-12-23 t09-1.4 明示炒制漏步与排程回放
+
+DEV 2c99755、563532a、a8d6552。原文先提及食材、后明确下锅炒制时，检查任务名和备注是否保留动作。direct 和 layered 均将缺失转复核，不自动补写。可选、否定和替代做法跳过，“即可出锅”保留为必做。单次出现、同义词及长句仍可能漏报。第 14 条炒肉丝已被拦下，模型本身仍遗漏动作。
+
+在仓库根目录使用未占用的输出路径运行下列命令。将预测文件换为 finetuning/artifacts/app-2k-q35-lora-v1/base.jsonl 可回放 0.8B。
+
+```bash
+PYTHONPATH=backend:finetuning/src .venv/bin/python finetuning/scripts/replay_app_schedule.py \
+  --validation finetuning/data/app-2k-v1/pack-v1/validation.jsonl \
+  --predictions finetuning/artifacts/app-2k-merge-v1/reloaded.jsonl \
+  --output /tmp/replay-06.json
+```
+
+脚本按 receipt 关联，重复或缺失即停止。输出包含输入哈希、行号、复核原因及证据位置。脚本直接调用 schedule，另以 TestClient [回放接口](../../../finetuning/reports/app-2k-api-replay-v14.json)，32 条分类逐行一致。联合 160 项通过，后端 169 项通过，均有 Starlette 弃用警告。新增规则在 2000 条训练和 16 条验证教师答案上均未触发。存量预测参与开发，不作为正式盲测。
+
+独立 QA 在 a8d6552 上通过 41 项。交换预测行顺序不影响按收据关联。若直接篡改两个有效收据的归属，集合检测无法发现。存量文件每行只有 receipt 和 prediction，需对照可信生成记录中的整文件哈希，不能据此证明单行归属。
+
+2026-12-23 T09 集成 f7b8c3f、f121ee9、e4c159e、d7c0079。第 14 条漏炒肉丝转复核。32 条回放中 17 条排程、6 条复核、6 条解析失败、3 条冲突。f169446 独立复测 5 项通过，后端全量 174 项通过，训练环境仅收集 1385 项。关闭 005、006，004 仍需改善模型。

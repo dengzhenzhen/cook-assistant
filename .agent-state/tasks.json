@@ -3,7 +3,7 @@
   "goal": "docs/RECIPE_DISTILLATION_PLAN.md",
   "integration_branch": "main",
   "initial_commit": "5364f13",
-  "current_task": "T10",
+  "current_task": "T23",
   "tasks": [
     {
       "id": "T01",
@@ -139,7 +139,8 @@
       ],
       "qa_commit": "c45faed",
       "integration_commit": "6ea2390",
-      "engineering_report": "finetuning/reports/app-2k-v1.md"
+      "engineering_report": "finetuning/reports/app-2k-v1.md",
+      "expanded_collection": "finetuning/reports/app-expanded-collection-v1.json"
     },
     {
       "id": "T09",
@@ -158,7 +159,27 @@
       ],
       "qa_commit": "9e6c3b5",
       "integration_commit": "a505ac0",
-      "engineering_report": "finetuning/reports/app-2k-v1.md"
+      "engineering_report": "finetuning/reports/app-2k-v1.md",
+      "missing_edge_review": {
+        "commit": "9bc91aa",
+        "qa": "58d9289",
+        "tests": 150,
+        "scope": "partial",
+        "qwen3": [
+          4
+        ],
+        "qwen35": [
+          1,
+          4
+        ]
+      },
+      "app_replay_v14": {
+        "integration": "d7c0079",
+        "qa": "f169446",
+        "backend_passed": 174,
+        "training_collected_only": 1385,
+        "report": "finetuning/reports/app-2k-api-replay-v14.json"
+      }
     },
     {
       "id": "T10",
@@ -174,8 +195,7 @@
       "qa": "TOOLS_PASSED_HUMAN_GOLD_BLOCKED",
       "commit": "0ffcef4",
       "blockers": [
-        "首批 193/194 字段有判断，完整正式签署 0。新导出待同步。",
-        "Gold 0，缺少 300–500 条及至少 20% 双人独立审核与仲裁"
+        "v11 已完成 AI 工程初审，正式 Gold 0，待 300–500 条真人签收、至少 20% 独立双审与仲裁"
       ],
       "qa_commit": "4363bab",
       "integration_commit": "f472f92",
@@ -194,13 +214,9 @@
         "real_signed": 0
       },
       "ai_review": {
-        "model": "gpt-6-luna",
-        "priority": 28,
-        "check": 35,
-        "no_obvious_issue": 15,
-        "human_signoffs": 0,
-        "report": "finetuning/data/t08-app-deepseek-initial/luna-review-78.csv",
-        "sha256": "704ec1c46f0c6b0b776ac781e0b5b24b2542c7cf5fcb628e98e8480b975a73c9"
+        "report": "finetuning/reports/app-2k-ai-review-v11.json",
+        "signed": false,
+        "fields": 156
       },
       "candidate_preparation": {
         "commit": "d92989e",
@@ -214,6 +230,20 @@
         "audit_commit": "f9a894b",
         "blank_fields": 156,
         "submitted_fields": 0
+      },
+      "reserve_audit": {
+        "dev": "13b45c3",
+        "integration": "ec33a45",
+        "qa_tests": 3,
+        "quarantined": 18,
+        "gold_credit": 0
+      },
+      "local_review_page": {
+        "dev": "e2c253f",
+        "integration": "bc4fff7",
+        "path": "finetuning/data/reviews/t10-review-v11.html",
+        "fields": 156,
+        "groups": 6
       }
     },
     {
@@ -254,7 +284,9 @@
       ],
       "qa_commit": "3210b3e",
       "integration_commit": "db63ab4",
-      "engineering_report": "finetuning/reports/app-2k-v1.md"
+      "engineering_report": "finetuning/reports/app-2k-v1.md",
+      "strict_json": "09968e1",
+      "coverage_baseline": "finetuning/reports/app-action-coverage-2k-v1.json"
     },
     {
       "id": "T13",
@@ -303,8 +335,8 @@
         "T12"
       ],
       "scope": "首版",
-      "development": "PARTIAL_RUNNER_FIXES_IN_PROGRESS",
-      "qa": "EXECUTOR_TOOLS_PASSED_REAL_TRAINING_BLOCKED",
+      "development": "PARTIAL_ENGINEERING_RUN_COMPLETE",
+      "qa": "ENGINEERING_REPLAY_PASSED_FORMAL_BLOCKED",
       "commit": "d5d3d39",
       "blockers": [
         "工程 LoRA 完成 250 步，首段显存超目标；正式 Gold、T01 预算及正式基线未就绪。"
@@ -350,7 +382,23 @@
         "returncode": 0,
         "elapsed_seconds": 365.38
       },
-      "engineering_report": "finetuning/reports/app-2k-v1.md"
+      "engineering_report": "finetuning/reports/app-2k-v1.md",
+      "mask_replay": {
+        "dev": "99d3ae5",
+        "integration": "102f683",
+        "tests": 6,
+        "matched_steps": 250,
+        "report": "finetuning/reports/app-2k-v1-masks.json"
+      },
+      "expanded": {
+        "commit": "6438d17",
+        "train": 3136,
+        "validation": 16,
+        "steps": 392,
+        "status": "COMPLETED_ENGINEERING_REGRESSION",
+        "metrics": "finetuning/artifacts/app-expanded-v1/metrics.json",
+        "report": "finetuning/reports/app-expanded-results-v1.json"
+      }
     },
     {
       "id": "T16",
@@ -417,7 +465,19 @@
       "blockers": [
         "已有工程适配器，仍缺 T16 正式冻结候选和精度回归前置。"
       ],
-      "engineering_report": "finetuning/reports/app-2k-v1.md"
+      "engineering_report": "finetuning/reports/app-2k-v1.md",
+      "engineering_merge": {
+        "commit": "4d6d835",
+        "report": "finetuning/reports/app-2k-merge-v1.json",
+        "conversion_approved": false
+      },
+      "app_gguf": {
+        "scope": "engineering_only",
+        "path": "finetuning/artifacts/app-q35-gguf-v1",
+        "hf": "finetuning/artifacts/app-q35-hf48-v1",
+        "hf_equal": 44,
+        "rows": 48
+      }
     },
     {
       "id": "T18",
@@ -435,7 +495,20 @@
       "commit": "88bede8d11e56a1021496102b0557161e46521ff",
       "blockers": [
         "正式压测尚缺 T17 通过质量门槛的候选、目标机器和 T01 冻结预算"
-      ]
+      ],
+      "app_cpu": {
+        "status": "COMPLETED_ENGINEERING_ONLY",
+        "threads": 2,
+        "parallel": 1,
+        "stages": [
+          "f16",
+          "q8_0",
+          "q5_k_m",
+          "q4_k_m"
+        ],
+        "report": "finetuning/reports/app-gguf-48-v1.json",
+        "parallel_probe": "finetuning/reports/app-q35-sensitivity-v1.json"
+      }
     },
     {
       "id": "T19",
@@ -474,7 +547,13 @@
       "commit": "a68171b",
       "blockers": [
         "正式启用需要通过 T16/T18 的候选、目标 CPU 和冻结预算"
-      ]
+      ],
+      "strict_completion": {
+        "dev": "11ae119",
+        "integration": "a4aebc9",
+        "qa": 23,
+        "backend": 169
+      }
     },
     {
       "id": "T21",
@@ -527,10 +606,54 @@
         "正式候选、目标 CPU、实测成本和选型待确认"
       ],
       "qa_commit": "d709500",
-      "integration_commit": "5bc10ec"
+      "integration_commit": "5bc10ec",
+      "engineering_lengths": {
+        "dev": "3f5a7bb",
+        "integration": "0fa334f",
+        "qa_tests": 8,
+        "paired": 2016,
+        "report": "finetuning/reports/app-2k-v1-lengths.json"
+      },
+      "engineering_generation": {
+        "integration": "8a63bd8",
+        "qa_commit": "0b1b823",
+        "count": 16,
+        "report": "finetuning/reports/app-2k-q35-v1.json",
+        "formal": false
+      },
+      "engineering_repeat": {
+        "dev": "b394921",
+        "integration": "195dc4c",
+        "tests": 9,
+        "paired": 48,
+        "text_identical": 48,
+        "strict_objects_identical": 36,
+        "report": "finetuning/reports/app-2k-stability-v1.json"
+      },
+      "app_training": {
+        "commit": "1cc4b98",
+        "resumed_from": 10,
+        "verified_tensors": 372,
+        "limit_seconds": null,
+        "steps": 250,
+        "status": "COMPLETED_ENGINEERING_ONLY",
+        "metrics": "finetuning/artifacts/app-2k-train35-v1/metrics.json",
+        "completed_steps": 250,
+        "report": "finetuning/reports/app-2k-lora-pair-v1.json"
+      },
+      "expanded_q35": {
+        "status": "COMPLETED_ENGINEERING_ONLY",
+        "metrics": "finetuning/artifacts/app-expanded-q35-v1/metrics.json",
+        "training": "f1f9b86",
+        "evaluation": "a575c58",
+        "steps": 392,
+        "report": "finetuning/reports/app-expanded-q35-pair-v1.json",
+        "qa": "642f222"
+      },
+      "expanded_gguf": "finetuning/reports/app-gguf-48-v1.md"
     }
   ],
-  "next_action": "补齐独立来源、正式标签、各分层人工审核及双审证据。禁止将 16 条工程验证结果回流。",
+  "next_action": "针对资源占用与引用错误改进并增加真实独立样本，保持正式 T16/T17/T18 门槛",
   "environment_blockers": [
     "目标生产CPU、性能/质量及预算目标尚未冻结",
     "真实人工审核/Gold未建立；351公开正文候选仍不具训练资格",

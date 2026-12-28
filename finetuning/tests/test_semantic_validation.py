@@ -250,7 +250,7 @@ def test_queue_tracks_mismatched_source_and_unsupported_candidate_version(tmp_pa
 def test_repeated_actions_and_overlap_require_review():
     from recipe_distillation.semantic_validation import RULE_VERSION, _relation_status
 
-    assert RULE_VERSION == "t09-1.1"
+    assert RULE_VERSION == "t09-1.4"
     for quote, before, after in [
         ("煮汤再煮一会", "煮", "煮"),
         ("煮好再煮", "煮好", "煮"),
@@ -263,3 +263,188 @@ def test_repeated_actions_and_overlap_require_review():
         assert _relation_status([{"quote": quote}], before, after) == "uncertain"
     assert _relation_status([{"quote": "切片装盘"}], "切片", "装盘") == "supported"
     assert _relation_status([{"quote": "切片装盘"}], "装盘", "切片") == "contradicted"
+
+
+def test_explicit_missing_edge_reviews_both_routes_without_mutation():
+    text = PAIR["source_text"]
+    for route in ("direct", "layered"):
+        for keep in (0, 1):
+            output = copy.deepcopy(PAIR[route])
+            if route == "direct":
+                output["recipe"]["tasks"][2]["dependencies"] = ["cut"][:keep]
+                output["claims"] = [c for c in output["claims"] if ".dependencies" not in c["path"]
+                                    or keep and c["path"].endswith("dependencies[0]")]
+            else:
+                step = output["steps"][2]
+                step["dependencies"] = step["dependencies"][:keep]
+            envelope = candidate(text, output, route)
+            original = copy.deepcopy(envelope)
+            result = validate_candidate(text, envelope)
+            assert result["status"] == "review_required"
+            issue, = [x for x in result["issues"] if x["code"] == "explicit_dependency_missing"]
+            assert issue["field_path"] == ("tasks" if route == "direct" else "steps") + "[2].dependencies"
+            assert issue["evidence"] == [span(text, "切好番茄、打好鸡蛋后，立即用炒锅翻炒2分钟")]
+            assert envelope == original
+
+
+def test_explicit_edges_allow_transitive_paths_and_skip_ambiguous_clauses():
+    from types import SimpleNamespace
+
+    from recipe_distillation.semantic_validation import missing_explicit_edges
+
+    def task(name, dependencies=()):
+        return SimpleNamespace(id=name, name=name, dependencies=dependencies)
+
+    recipe = SimpleNamespace(name="煎鱼", tasks=[task("腌制"), task("沥干", ["腌制"]), task("煎制")])
+    text = "腌制完成后再煎制"
+    assert missing_explicit_edges(text, recipe)[0]["evidence"] == [span(text, text)]
+    for sentence in ("腌制。煎制。", "同时腌制完成后再煎制", "分别腌制完成后再煎制",
+                     "不要腌制完成后再煎制", "腌制、腌制完成后再煎制", "菜名：腌制完成后再煎制"):
+        assert not missing_explicit_edges(sentence, recipe)
+    recipe.tasks[-1].dependencies = ["沥干"]
+    assert not missing_explicit_edges(text, recipe)
+    recipe.tasks[-1].dependencies = []
+    recipe.name = text
+    assert not missing_explicit_edges(text, recipe)
+    recipe.name = "煎鱼"
+    recipe.tasks.append(task("腌制好"))
+    assert not missing_explicit_edges(text, recipe)
+
+
+def test_source_confirmed_preparation_edges_need_unique_actions_and_matching_notes():
+    from types import SimpleNamespace
+
+    from recipe_distillation.semantic_validation import missing_explicit_edges
+
+    def task(name, notes=""):
+        return SimpleNamespace(id=name, name=name, notes=notes, dependencies=[])
+
+    for text, before, after in [
+        ("腌制一小时。\n3. 入电饭煲，按下按键。", task("腌制"), task("启动电饭煲", "把腌制好的食材放入电饭煲")),
+        ("浸泡15分钟后下锅。", task("浸泡"), task("下锅", "浸泡过的豆子下锅")),
+        ("加入少许盐（也可以不加）把鸡蛋打散。加入温水搅拌均匀。", task("打散鸡蛋"), task("混合蛋液与温水")),
+        ("将鸡蛋打散至起泡。\n2. 加入温水，搅拌均匀。", task("打散鸡蛋"), task("混合蛋液与温水")),
+    ]:
+        recipe = SimpleNamespace(name="测试", tasks=[before, after])
+        issue, = missing_explicit_edges(text, recipe)
+        evidence, = issue["evidence"]
+        assert text[evidence["start"]:evidence["end"]] == evidence["quote"]
+        assert issue["field_path"] == "tasks[1].dependencies"
+        assert not missing_explicit_edges("同时" + text, recipe)
+        assert not missing_explicit_edges("不要" + text, recipe)
+        recipe.tasks.append(copy.deepcopy(before))
+        assert not missing_explicit_edges(text, recipe)
+        recipe.tasks.pop()
+        after.dependencies = [before.id]
+        assert not missing_explicit_edges(text, recipe)
+    recipe.tasks = [task("腌制"), task("启动电饭煲", "另取大米煮饭")]
+    assert not missing_explicit_edges("腌制一小时。启动电饭煲。", recipe)
+
+
+def test_timed_preparation_and_literal_appliance_action_without_repeated_notes():
+    from types import SimpleNamespace
+
+    from recipe_distillation.semantic_validation import missing_explicit_edges
+
+    prep = SimpleNamespace(id="a", name="腌制一小时", notes="", duration_seconds=3600, dependencies=[])
+    cook = SimpleNamespace(id="b", name="入电饭煲并启动", notes="将鸡放入电饭煲", dependencies=[])
+    recipe = SimpleNamespace(name="测试", tasks=[prep, cook])
+    text = "腌制一小时。\n3. 入电饭煲，按下煲饭按键。"
+    assert missing_explicit_edges(text, recipe)[0]["field_path"] == "tasks[1].dependencies"
+    assert not missing_explicit_edges("腌制一小时。同时将大米放入电饭煲。", recipe)
+    assert not missing_explicit_edges("腌制半小时后入电饭煲。", recipe)
+    cook.notes = "另取大米放入电饭煲"
+    assert not missing_explicit_edges(text, recipe)
+    cook.notes = ""
+    cook.dependencies = ["a"]
+    assert not missing_explicit_edges(text, recipe)
+
+
+def test_blanching_requires_unambiguous_source_and_task_ingredient_and_no_existing_path():
+    from types import SimpleNamespace
+
+    from recipe_distillation.semantic_validation import missing_explicit_edges
+
+    def task(name, notes=""):
+        return SimpleNamespace(name=name, id=name, notes=notes, dependencies=[])
+
+    prep = task("鲜笋洗净过水")
+    cook = task("炒鲜笋", "放入鲜笋翻炒均匀")
+    recipe = SimpleNamespace(name="测试", ingredients=[SimpleNamespace(name="鲜笋")], tasks=[prep, cook])
+    text = "鲜笋洗净过水沥干。放入鲜笋翻炒均匀。"
+    issue, = missing_explicit_edges(text, recipe, "layered")
+    assert issue["field_path"] == "steps[1].dependencies"
+    evidence, = issue["evidence"]
+    assert text[evidence["start"]:evidence["end"]] == evidence["quote"]
+    for other in ("不要" + text, "同时" + text, text.replace("放入", "不再放入"),
+                  text.replace("放入鲜笋", "放入肉丝"), text + text):
+        assert not missing_explicit_edges(other, recipe)
+    recipe.tasks.append(task("再炒鲜笋"))
+    assert not missing_explicit_edges(text, recipe)
+    recipe.tasks.pop()
+    drain = task("沥干")
+    drain.dependencies = [prep.id]
+    recipe.tasks.append(drain)
+    cook.dependencies = [drain.id]
+    assert not missing_explicit_edges(text, recipe)
+
+
+def test_blanching_explicitly_reused_ingredient_and_unique_short_name():
+    from types import SimpleNamespace as NS
+
+    from recipe_distillation.semantic_validation import missing_explicit_edges
+
+    prep = NS(name="焯鲜豆角", notes="", id="a", dependencies=[])
+    cook = NS(name="拌蔬菜", notes="放入焯好的鲜豆角拌匀", id="b", dependencies=[])
+    recipe = NS(name="测试", ingredients=[NS(name="鲜豆角")], tasks=[prep, cook])
+    text = "鲜豆角用水焯一下。放入焯好的豆角拌匀。"
+    assert missing_explicit_edges(text, recipe)
+    recipe.ingredients.append(NS(name="干豆角"))
+    assert not missing_explicit_edges(text, recipe)
+    recipe.ingredients.pop()
+    cook.notes = "放入焯好的白菜拌匀"
+    assert not missing_explicit_edges(text, recipe)
+    cook.notes = "全部材料一拌"
+    assert not missing_explicit_edges("鲜豆角用水焯一下。下锅炒肉丝。全部材料一拌。", recipe)
+
+
+def test_omitted_pan_action_absent_from_both_candidate_ingredients_and_steps():
+    text = PAIR["source_text"] + "切点肉丝，稍微腌一下，下锅炒肉丝。"
+    for route, field in (("direct", "tasks"), ("layered", "steps")):
+        result = validate_candidate(text, candidate(text, route=route))
+        assert result["status"] == "review_required"
+        assert result["training_eligible"] is False
+        assert {"code": "explicit_step_missing", "field_path": field,
+                "evidence": [span(text, "下锅炒肉丝")]} in result["issues"]
+
+
+def test_omitted_pan_action_respects_combined_tasks_and_optional_instructions():
+    from types import SimpleNamespace
+
+    from recipe_distillation.semantic_validation import missing_explicit_steps
+
+    task = SimpleNamespace(name="切洋葱", notes="准备炒锅")
+    recipe = SimpleNamespace(name="测试", tasks=[task], ingredients=[])
+    text = "洋葱切丝。将洋葱下锅翻炒至变软。"
+    assert missing_explicit_steps(text, recipe)
+    for clause in ("不必下锅炒洋葱", "可选，下锅炒洋葱", "下锅炒洋葱或改用蒸制",
+                   "如果喜欢，下锅炒洋葱", "也可将洋葱下锅翻炒", "下锅炒至变软"):
+        assert not missing_explicit_steps("洋葱切丝。" + clause + "。", recipe)
+    task.notes = "切丝后放入锅内翻炒至变软"
+    assert not missing_explicit_steps(text, recipe)
+    task.name, task.notes = "切配并炒洋葱", ""
+    assert not missing_explicit_steps(text, recipe)
+
+
+def test_pan_action_completion_suffix_is_not_an_optional_instruction():
+    from types import SimpleNamespace
+
+    from recipe_distillation.semantic_validation import missing_explicit_steps
+
+    recipe = SimpleNamespace(name="测试", tasks=[])
+    for suffix in ("即可出锅", "至熟", "后出锅", "，即可出锅"):
+        text = "肉丝。下锅炒肉丝" + suffix + "。"
+        issue, = missing_explicit_steps(text, recipe)
+        assert issue["evidence"] == [span(text, "下锅炒肉丝")]
+    for prefix in ("可以", "不必", "可选，", "也可"):
+        assert not missing_explicit_steps("肉丝。" + prefix + "下锅炒肉丝即可出锅。", recipe)

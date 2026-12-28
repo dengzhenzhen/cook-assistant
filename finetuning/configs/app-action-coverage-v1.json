@@ -1,0 +1,772 @@
+[
+  {
+    "receipt": "2d0ad5da75c1310d99df650ef8624b403f9798e325635704a3a45beeac9593a3",
+    "actions": [
+      {
+        "start": 76,
+        "end": 80,
+        "food_regex": "蛋",
+        "action_regex": "打散|打匀|打蛋"
+      },
+      {
+        "start": 102,
+        "end": 110,
+        "food_regex": "温水|水",
+        "action_regex": "加|兑|倒"
+      },
+      {
+        "start": 130,
+        "end": 134,
+        "food_regex": "蛋|水",
+        "action_regex": "搅|拌匀|打匀"
+      },
+      {
+        "start": 144,
+        "end": 148,
+        "food_regex": "蛋|筛|滤",
+        "action_regex": "过滤|过筛"
+      },
+      {
+        "start": 162,
+        "end": 166,
+        "food_regex": "盖|膜",
+        "action_regex": "盖|覆"
+      },
+      {
+        "start": 168,
+        "end": 171,
+        "food_regex": "蛋|碗",
+        "action_regex": "蒸"
+      },
+      {
+        "start": 180,
+        "end": 184,
+        "food_regex": "蛋|锅",
+        "action_regex": "焖|闷"
+      },
+      {
+        "start": 218,
+        "end": 221,
+        "food_regex": "蛋|格",
+        "action_regex": "划|切格"
+      },
+      {
+        "start": 222,
+        "end": 226,
+        "food_regex": "香油|生抽|葱花",
+        "action_regex": "加|淋|撒|调味"
+      }
+    ]
+  },
+  {
+    "receipt": "6ff6d6a70b037db50de5c91000e01aa5d7a897ad06466c341885d1f5405e4865",
+    "actions": [
+      {
+        "start": 46,
+        "end": 53,
+        "food_regex": "肉",
+        "action_regex": "搅|剁|绞|打成"
+      },
+      {
+        "start": 54,
+        "end": 64,
+        "food_regex": "肉|馅|鸡蛋",
+        "action_regex": "搅|拌"
+      },
+      {
+        "start": 69,
+        "end": 75,
+        "food_regex": "韭菜",
+        "action_regex": "搅|拌"
+      },
+      {
+        "start": 88,
+        "end": 92,
+        "food_regex": "饺皮|水",
+        "action_regex": "粘|沾|蘸|抹"
+      },
+      {
+        "start": 93,
+        "end": 96,
+        "food_regex": "饺|馅",
+        "action_regex": "包"
+      },
+      {
+        "start": 101,
+        "end": 105,
+        "food_regex": "饺",
+        "action_regex": "下锅|煮|下入"
+      },
+      {
+        "start": 109,
+        "end": 114,
+        "food_regex": "水",
+        "action_regex": "点水|加水|放水|添水"
+      }
+    ]
+  },
+  {
+    "receipt": "8451e5bfcde49e5f4f6c0670b0661e3f806c424f23b6c5cc1c73d4f8c072cb45",
+    "actions": [
+      {
+        "start": 42,
+        "end": 46,
+        "food_regex": "蛋",
+        "action_regex": "煎"
+      },
+      {
+        "start": 69,
+        "end": 72,
+        "food_regex": "蒜",
+        "action_regex": "切|改刀"
+      },
+      {
+        "start": 80,
+        "end": 88,
+        "food_regex": "肠粉",
+        "action_regex": "蒸"
+      },
+      {
+        "start": 104,
+        "end": 108,
+        "food_regex": "蚝油",
+        "action_regex": "兑|调|混合|拌"
+      },
+      {
+        "start": 128,
+        "end": 132,
+        "food_regex": "肠粉|鸡蛋",
+        "action_regex": "炒"
+      },
+      {
+        "start": 152,
+        "end": 156,
+        "food_regex": "蚝油|酱汁|料汁",
+        "action_regex": "煮|烧开"
+      },
+      {
+        "start": 157,
+        "end": 162,
+        "food_regex": "肠粉|酱汁|蚝油",
+        "action_regex": "淋|浇"
+      }
+    ]
+  },
+  {
+    "receipt": "3330b385eb4248ce07e4705d63aea56ebb173e0282e8ff39ebf06d254d72164f",
+    "actions": [
+      {
+        "start": 53,
+        "end": 60,
+        "food_regex": "鸡",
+        "action_regex": "洗"
+      },
+      {
+        "start": 61,
+        "end": 65,
+        "food_regex": "鸡",
+        "action_regex": "沥|控干"
+      },
+      {
+        "start": 75,
+        "end": 82,
+        "food_regex": "鸡|豉油",
+        "action_regex": "抹|涂|按摩"
+      },
+      {
+        "start": 104,
+        "end": 109,
+        "food_regex": "鸡",
+        "action_regex": "腌"
+      },
+      {
+        "start": 114,
+        "end": 118,
+        "food_regex": "鸡|电饭",
+        "action_regex": "煲饭|煮饭|焖|煮|按下"
+      },
+      {
+        "start": 137,
+        "end": 141,
+        "food_regex": "豉油",
+        "action_regex": "烧开|煮开|煮沸"
+      }
+    ]
+  },
+  {
+    "receipt": "95649e3edf4e364792499054b70620daae4b2d838eef74052c7005d04df4504a",
+    "actions": [
+      {
+        "start": 56,
+        "end": 60,
+        "food_regex": "丝瓜",
+        "action_regex": "去皮|削皮|刨"
+      },
+      {
+        "start": 91,
+        "end": 103,
+        "food_regex": "香菇",
+        "action_regex": "浸|泡"
+      },
+      {
+        "start": 94,
+        "end": 103,
+        "food_regex": "腐竹",
+        "action_regex": "浸|泡"
+      },
+      {
+        "start": 106,
+        "end": 112,
+        "food_regex": "腐竹",
+        "action_regex": "切"
+      },
+      {
+        "start": 114,
+        "end": 120,
+        "food_regex": "香菇",
+        "action_regex": "划|切"
+      }
+    ]
+  },
+  {
+    "receipt": "c1ebed4e4c051ba41feeb943d37d77539443e29e9d3222c65cbc2c51cc1a5392",
+    "actions": [
+      {
+        "start": 63,
+        "end": 68,
+        "food_regex": "胡萝卜",
+        "action_regex": "擦|刨|切丝"
+      },
+      {
+        "start": 91,
+        "end": 95,
+        "food_regex": "面|粉|鸡蛋",
+        "action_regex": "搅|拌|调糊"
+      },
+      {
+        "start": 128,
+        "end": 133,
+        "food_regex": "葱",
+        "action_regex": "切"
+      },
+      {
+        "start": 151,
+        "end": 158,
+        "food_regex": "奶",
+        "action_regex": "加|倒|混合"
+      },
+      {
+        "start": 168,
+        "end": 173,
+        "food_regex": "锅|油",
+        "action_regex": "刷|抹|倒|加油|热锅"
+      },
+      {
+        "start": 188,
+        "end": 191,
+        "food_regex": "面糊|饼",
+        "action_regex": "舀|倒|摊|煎"
+      },
+      {
+        "start": 223,
+        "end": 225,
+        "food_regex": "饼|面糊",
+        "action_regex": "翻"
+      }
+    ]
+  },
+  {
+    "receipt": "cb613043ae9fa0876fa4ab247e9f755b89ab53c5d0d2edadc0fdb14b4c3898d0",
+    "actions": [
+      {
+        "start": 58,
+        "end": 66,
+        "food_regex": "酱",
+        "action_regex": "炒"
+      },
+      {
+        "start": 71,
+        "end": 77,
+        "food_regex": "面",
+        "action_regex": "和匀|和面|揉|拌"
+      },
+      {
+        "start": 78,
+        "end": 83,
+        "food_regex": "面",
+        "action_regex": "醒|饧|静置"
+      },
+      {
+        "start": 84,
+        "end": 89,
+        "food_regex": "面",
+        "action_regex": "擀"
+      },
+      {
+        "start": 90,
+        "end": 94,
+        "food_regex": "面|饼",
+        "action_regex": "烙|煎"
+      },
+      {
+        "start": 94,
+        "end": 97,
+        "food_regex": "面|饼",
+        "action_regex": "翻"
+      },
+      {
+        "start": 97,
+        "end": 103,
+        "food_regex": "酱",
+        "action_regex": "刷|抹"
+      },
+      {
+        "start": 104,
+        "end": 110,
+        "food_regex": "葱|芝麻",
+        "action_regex": "撒"
+      }
+    ]
+  },
+  {
+    "receipt": "3b0f78909a9914906806bc0dd8ec2b37a9c78807c3cdb5fe2d27a8ea9caa5ef7",
+    "actions": [
+      {
+        "start": 75,
+        "end": 81,
+        "food_regex": "年糕",
+        "action_regex": "焯|过水"
+      },
+      {
+        "start": 84,
+        "end": 88,
+        "food_regex": "香肠",
+        "action_regex": "切"
+      },
+      {
+        "start": 114,
+        "end": 121,
+        "food_regex": "葱|姜",
+        "action_regex": "炒|爆香|煸"
+      },
+      {
+        "start": 124,
+        "end": 130,
+        "food_regex": "酱|糖",
+        "action_regex": "加|放|倒"
+      },
+      {
+        "start": 139,
+        "end": 145,
+        "food_regex": "洋葱",
+        "action_regex": "炒"
+      },
+      {
+        "start": 151,
+        "end": 161,
+        "food_regex": "年糕",
+        "action_regex": "炒"
+      },
+      {
+        "start": 155,
+        "end": 161,
+        "food_regex": "香肠",
+        "action_regex": "炒"
+      }
+    ]
+  },
+  {
+    "receipt": "bd5b006761ba65cf6eee7b131eb40d0b2435a7685be33b42d67bd63091977179",
+    "actions": [
+      {
+        "start": 61,
+        "end": 76,
+        "food_regex": "土豆",
+        "action_regex": "擦|切|刨"
+      },
+      {
+        "start": 64,
+        "end": 76,
+        "food_regex": "地瓜|红薯",
+        "action_regex": "擦|切|刨"
+      },
+      {
+        "start": 67,
+        "end": 76,
+        "food_regex": "胡萝卜",
+        "action_regex": "擦|切|刨"
+      },
+      {
+        "start": 71,
+        "end": 79,
+        "food_regex": "洋葱",
+        "action_regex": "擦|切|刨"
+      },
+      {
+        "start": 93,
+        "end": 101,
+        "food_regex": "面|粉|水|奶",
+        "action_regex": "拌|搅"
+      },
+      {
+        "start": 109,
+        "end": 117,
+        "food_regex": "饼|土豆|面糊",
+        "action_regex": "煎"
+      }
+    ]
+  },
+  {
+    "receipt": "f6bc81d129781caa27f169fb578ddb55d5c1e14d23d600ea651b77c21e07f30f",
+    "actions": [
+      {
+        "start": 49,
+        "end": 51,
+        "food_regex": "米",
+        "action_regex": "泡|浸"
+      },
+      {
+        "start": 61,
+        "end": 68,
+        "food_regex": "米|粥",
+        "action_regex": "煮|熬"
+      },
+      {
+        "start": 74,
+        "end": 83,
+        "food_regex": "蘑菇|红枣",
+        "action_regex": "煮|熬"
+      },
+      {
+        "start": 86,
+        "end": 92,
+        "food_regex": "牛肉",
+        "action_regex": "煮|熬"
+      },
+      {
+        "start": 93,
+        "end": 97,
+        "food_regex": "芹菜",
+        "action_regex": "加|放|撒"
+      }
+    ]
+  },
+  {
+    "receipt": "9922138228dc159897fe910ef55dbfa9a5644558eeed4fd87edd61f9e2c85076",
+    "actions": [
+      {
+        "start": 43,
+        "end": 54,
+        "food_regex": "桃",
+        "action_regex": "压|捣"
+      },
+      {
+        "start": 60,
+        "end": 64,
+        "food_regex": "冰",
+        "action_regex": "加|放|倒"
+      },
+      {
+        "start": 68,
+        "end": 75,
+        "food_regex": "雪碧",
+        "action_regex": "倒|加|注"
+      },
+      {
+        "start": 82,
+        "end": 87,
+        "food_regex": "鸡尾酒",
+        "action_regex": "倒|加|注"
+      }
+    ]
+  },
+  {
+    "receipt": "65c4e50f65d7fbf8607cd1f735af03d45babc6a194e4ef400eebee8c92ffc3c4",
+    "actions": [
+      {
+        "start": 81,
+        "end": 86,
+        "food_regex": "西兰花",
+        "action_regex": "蒸"
+      },
+      {
+        "start": 91,
+        "end": 106,
+        "food_regex": "金针菇",
+        "action_regex": "煮|焯"
+      },
+      {
+        "start": 94,
+        "end": 106,
+        "food_regex": "魔芋",
+        "action_regex": "煮|焯"
+      },
+      {
+        "start": 98,
+        "end": 106,
+        "food_regex": "丸",
+        "action_regex": "煮"
+      },
+      {
+        "start": 153,
+        "end": 156,
+        "food_regex": "麻酱",
+        "action_regex": "调|拌|混合|搅"
+      }
+    ]
+  },
+  {
+    "receipt": "ee0665d472cc88539c17e50f9fa7646711bf5c93023768e3dab4ef6a5cb43e4a",
+    "actions": [
+      {
+        "start": 72,
+        "end": 77,
+        "food_regex": "韭菜",
+        "action_regex": "摘|择"
+      },
+      {
+        "start": 78,
+        "end": 82,
+        "food_regex": "韭菜",
+        "action_regex": "洗|冲"
+      },
+      {
+        "start": 83,
+        "end": 90,
+        "food_regex": "贝柱",
+        "action_regex": "洗|冲"
+      },
+      {
+        "start": 90,
+        "end": 94,
+        "food_regex": "贝柱",
+        "action_regex": "焯|过水|汆|抄"
+      },
+      {
+        "start": 92,
+        "end": 96,
+        "food_regex": "贝柱",
+        "action_regex": "沥|控干"
+      },
+      {
+        "start": 97,
+        "end": 101,
+        "food_regex": "姜",
+        "action_regex": "切丝|切成丝"
+      },
+      {
+        "start": 103,
+        "end": 107,
+        "food_regex": "姜",
+        "action_regex": "丁|末"
+      },
+      {
+        "start": 125,
+        "end": 131,
+        "food_regex": "酱",
+        "action_regex": "加|放|炒|倒"
+      },
+      {
+        "start": 134,
+        "end": 138,
+        "food_regex": "贝柱",
+        "action_regex": "炒"
+      },
+      {
+        "start": 143,
+        "end": 147,
+        "food_regex": "料酒",
+        "action_regex": "加|倒|烹|放"
+      },
+      {
+        "start": 151,
+        "end": 155,
+        "food_regex": "韭菜",
+        "action_regex": "炒"
+      },
+      {
+        "start": 161,
+        "end": 164,
+        "food_regex": "盐",
+        "action_regex": "加|放|撒|调味"
+      }
+    ]
+  },
+  {
+    "receipt": "e31a947554fc17bfc8feb48bfc789744da45e8baef977d71719b4092dca170fe",
+    "actions": [
+      {
+        "start": 54,
+        "end": 62,
+        "food_regex": "白菜",
+        "action_regex": "切"
+      },
+      {
+        "start": 79,
+        "end": 87,
+        "food_regex": "胡萝卜",
+        "action_regex": "切"
+      },
+      {
+        "start": 109,
+        "end": 115,
+        "food_regex": "粉丝",
+        "action_regex": "焯|煮"
+      },
+      {
+        "start": 119,
+        "end": 124,
+        "food_regex": "粉丝",
+        "action_regex": "过凉|过冷|冲凉|冷却"
+      },
+      {
+        "start": 129,
+        "end": 132,
+        "food_regex": "蒜",
+        "action_regex": "拍|切|剁"
+      },
+      {
+        "start": 147,
+        "end": 151,
+        "food_regex": "肉",
+        "action_regex": "切"
+      },
+      {
+        "start": 155,
+        "end": 163,
+        "food_regex": "肉",
+        "action_regex": "腌"
+      },
+      {
+        "start": 164,
+        "end": 169,
+        "food_regex": "肉",
+        "action_regex": "炒(?!锅)"
+      },
+      {
+        "start": 186,
+        "end": 189,
+        "food_regex": "盐|生抽|醋",
+        "action_regex": "调味|加|放"
+      },
+      {
+        "start": 198,
+        "end": 202,
+        "food_regex": "葱",
+        "action_regex": "切"
+      },
+      {
+        "start": 206,
+        "end": 211,
+        "food_regex": "花椒油",
+        "action_regex": "烧|热|熬"
+      },
+      {
+        "start": 212,
+        "end": 216,
+        "food_regex": "葱|油",
+        "action_regex": "浇|淋"
+      },
+      {
+        "start": 217,
+        "end": 219,
+        "food_regex": "拌",
+        "action_regex": "拌"
+      }
+    ]
+  },
+  {
+    "receipt": "bf70ee61fbb0c0225e555d9e2214eca5ad1d91b2939130044af44fcc6cd6fd58",
+    "actions": [
+      {
+        "start": 50,
+        "end": 56,
+        "food_regex": "瓜皮",
+        "action_regex": "洗"
+      },
+      {
+        "start": 58,
+        "end": 61,
+        "food_regex": "瓜皮",
+        "action_regex": "掰|撕"
+      },
+      {
+        "start": 92,
+        "end": 98,
+        "food_regex": "瓜皮|生抽",
+        "action_regex": "翻|拌|炒"
+      },
+      {
+        "start": 100,
+        "end": 105,
+        "food_regex": "瓜皮",
+        "action_regex": "煮|焖"
+      },
+      {
+        "start": 110,
+        "end": 116,
+        "food_regex": "盐",
+        "action_regex": "加|放|撒|调味"
+      }
+    ]
+  },
+  {
+    "receipt": "a868c426abb3684476f2e36c5eaeb9067b09ddb2bae78334136b596bc3ec3922",
+    "actions": [
+      {
+        "start": 39,
+        "end": 47,
+        "food_regex": "馒头",
+        "action_regex": "切"
+      },
+      {
+        "start": 55,
+        "end": 59,
+        "food_regex": "蛋",
+        "action_regex": "搅|打散|打匀"
+      },
+      {
+        "start": 60,
+        "end": 66,
+        "food_regex": "盐",
+        "action_regex": "加|放|撒|调味"
+      },
+      {
+        "start": 79,
+        "end": 83,
+        "food_regex": "馒头|蛋液",
+        "action_regex": "蘸|沾|裹"
+      },
+      {
+        "start": 90,
+        "end": 93,
+        "food_regex": "油",
+        "action_regex": "热|烧"
+      },
+      {
+        "start": 107,
+        "end": 110,
+        "food_regex": "火",
+        "action_regex": "调小|转小|小火"
+      },
+      {
+        "start": 118,
+        "end": 127,
+        "food_regex": "馒头",
+        "action_regex": "炸"
+      },
+      {
+        "start": 157,
+        "end": 168,
+        "food_regex": "蒜|酱",
+        "action_regex": "刷|抹"
+      },
+      {
+        "start": 170,
+        "end": 175,
+        "food_regex": "孜然",
+        "action_regex": "撒"
+      }
+    ]
+  }
+]

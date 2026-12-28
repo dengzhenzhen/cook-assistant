@@ -187,7 +187,7 @@ def write_rows(path, rows):
     return dict(count=len(rows), sha256=_file_sha(path))
 
 
-def pack(args, tokenizer, info):
+def eligible(args, tokenizer):
     sources = {}
     with args.inputs.open(encoding="utf8") as stream:
         for line in stream:
@@ -235,6 +235,11 @@ def pack(args, tokenizer, info):
             except ValueError as exc:
                 reasons[str(exc) if str(exc).isidentifier() else "invalid_value"] += 1
     rows.sort(key=lambda x: sha(x["group"]))
+    return rows, reasons, digest.hexdigest()
+
+
+def pack(args, tokenizer, info):
+    rows, reasons, records_hash = eligible(args, tokenizer)
     args.output.mkdir(parents=True, exist_ok=False, mode=0o700)
     need = 2000 + args.validation
     report = dict(
@@ -245,7 +250,7 @@ def pack(args, tokenizer, info):
         shortfall=max(0, need - len(rows)),
         rejected=dict(reasons),
         inputs_sha256=_file_sha(args.inputs),
-        records_sha256=digest.hexdigest(),
+        records_sha256=records_hash,
         system_sha256=sha(SYSTEM),
         tokenizer=info,
         engineering_only=True,

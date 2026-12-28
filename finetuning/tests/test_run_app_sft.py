@@ -110,3 +110,152 @@ def test_switch_after_legacy_step_ten_preserves_dropout_and_gradients(sft):
     reference = step(False)
     actual = step(True)
     torch.testing.assert_close(actual, reference, rtol=0, atol=0)
+
+
+def test_comparison_budget_accumulates_and_stops_across_resume(sft, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    config = SimpleNamespace(max_runtime_seconds=3600, max_gpu_memory_bytes=16_000_000_000)
+    clock = iter([0.0, 1000.0, 5000.0, 7599.0, 7600.0])
+    monkeypatch.setattr(sft["time"], "monotonic", lambda: next(clock))
+    budget = sft["Budget"](tmp_path, {}, config, False)
+    assert budget.record(100) == (1000, False)
+    resumed = sft["Budget"](tmp_path, {}, config, True)
+    assert resumed.record(50) == (3599, False)
+    assert resumed.peak == 100
+    assert resumed.record(100) == (3600, True)
+    with pytest.raises(ValueError, match="exhausted"):
+        sft["Budget"](tmp_path, {}, config, True)
+
+
+def test_comparison_budget_binding_and_memory(sft, tmp_path):
+    from types import SimpleNamespace
+
+    config = SimpleNamespace(max_runtime_seconds=3600, max_gpu_memory_bytes=16_000_000_000)
+    budget = sft["Budget"](tmp_path, {"manifest": "a"}, config, False)
+    budget.record(10)
+    with pytest.raises(ValueError, match="Invalid"):
+        sft["Budget"](tmp_path, {"manifest": "b"}, config, True)
+    assert budget.record(config.max_gpu_memory_bytes)[1]
+    with pytest.raises(ValueError, match="exhausted"):
+        sft["Budget"](tmp_path, {"manifest": "a"}, config, True)
+
+
+def test_comparison_rejects_unpinned_pack(sft, tmp_path):
+    make_data(tmp_path)
+    config = sft["PilotConfig"].model_validate_json(sft["CONFIG"].read_bytes())
+    with pytest.raises(ValueError, match="fixed App"):
+        sft["check_comparison"](tmp_path, [{}] * 16, config)
+
+
+def test_step_budget_migrates_non_exhausted_legacy_and_continues_past_hour(sft, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    config = SimpleNamespace(max_runtime_seconds=3600, max_gpu_memory_bytes=16_000_000_000)
+    clock = iter([100.0, 1100.0, 1200.0, 4000.0, 4100.0, 4200.0, 4300.0])
+    monkeypatch.setattr(sft["time"], "monotonic", lambda: next(clock))
+    prior = sft["Budget"](tmp_path, {}, config, False)
+    assert prior.record(100) == (1000, False)
+    migrated = sft["Budget"](tmp_path, {}, config, True, step_based=True)
+    assert migrated.record(50) == (3800, False)
+    assert migrated.policy["original_seconds"] == 3600
+    assert migrated.policy["limit_seconds"] is None
+    assert migrated.policy["changed_at_elapsed"] == 1000
+    resumed = sft["Budget"](tmp_path, {}, config, True, step_based=True)
+    assert resumed.policy == migrated.policy
+    assert resumed.record(80) == (3900, False)
+    assert resumed.peak == 100
+    assert resumed.record(config.max_gpu_memory_bytes)[1]
+    with pytest.raises(ValueError, match="exhausted"):
+        sft["Budget"](tmp_path, {}, config, True, step_based=True)
+
+
+@pytest.mark.parametrize(("elapsed", "exhausted"), [(3601, False), (3590, True)])
+def test_step_budget_does_not_revive_legacy_stops(sft, tmp_path, elapsed, exhausted):
+    from types import SimpleNamespace
+
+    config = SimpleNamespace(max_runtime_seconds=3600, max_gpu_memory_bytes=16_000_000_000)
+    (tmp_path / "budget.json").write_text(json.dumps(dict(
+        binding={}, elapsed=elapsed, peak_bytes=100, exhausted=exhausted,
+    )))
+    with pytest.raises(ValueError, match="exhausted"):
+        sft["Budget"](tmp_path, {}, config, True, step_based=True)
+
+
+def test_expanded_pack_opt_in_and_holdout_identity(sft, tmp_path, monkeypatch):
+    dataset = sft["dataset"]
+    system = hashlib.sha256(b"prompt").hexdigest()
+    monkeypatch.setitem(dataset.__globals__, "SYSTEM_SHA", system)
+    manifest = {"engineering_only": True, "system_sha256": system, "files": {}}
+
+    def write(name, rows):
+        raw = "".join(json.dumps(r) + "\n" for r in rows).encode()
+        (tmp_path / name).write_bytes(raw)
+        manifest["files"][name] = dict(count=len(rows), sha256=hashlib.sha256(raw).hexdigest())
+        (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+
+    def row(n):
+        return dict(receipt=str(n), group=str(n), source_id=str(n), source_url=str(n), name=str(n),
+                    scope="engineering_only", mode="extract_text",
+                    messages=[dict(role="system", content="prompt"), dict(role="user", content=str(n)),
+                              dict(role="assistant", content="answer" + str(n))])
+
+    train = [row(i) for i in range(2008)]
+    holdouts = [row(i) for i in range(2008, 2024)]
+    write("validation.jsonl", holdouts)
+    write("train.jsonl", train)
+    with pytest.raises(ValueError):
+        dataset(tmp_path, True)
+    monkeypatch.setitem(dataset.__globals__, "VALIDATION_SHA", manifest["files"]["validation.jsonl"]["sha256"])
+    assert list(map(len, dataset(tmp_path, True))) == [2008, 16]
+    with pytest.raises(ValueError):
+        dataset(tmp_path)
+    write("train.jsonl", train[:-1])
+    with pytest.raises(ValueError):
+        dataset(tmp_path, True)
+    for field in ("source_id", "source_url", "name", "messages", "receipt", "group"):
+        write("train.jsonl", [dict(train[0], **{field: holdouts[0][field]}), *train[1:]])
+        with pytest.raises(ValueError):
+            dataset(tmp_path, True)
+    write("validation.jsonl", holdouts[:-1])
+    with pytest.raises(ValueError, match="holdouts"):
+        dataset(tmp_path, True)
+
+
+def test_expanded_qwen35_budget_and_resume_are_bound_to_392_steps(sft, tmp_path):
+    config = sft["PilotConfig"].model_validate_json(sft["CONFIG"].read_bytes())
+    identity = dict(manifest=sft["EXPANDED_PACK"])
+    budget = sft["Budget"](tmp_path, identity, config, False, step_based=True)
+    assert budget.policy["steps"] == 392 and budget.policy["limit_seconds"] is None
+    budget.start -= 4000
+    assert not budget.record(123)[1]
+    resumed = sft["Budget"](tmp_path, identity, config, True, step_based=True)
+    assert resumed.previous >= 4000 and resumed.peak == 123
+    for policy in (None, dict(budget.policy, steps=250)):
+        with pytest.raises(ValueError):
+            sft["verify_runtime_policy"](policy, config, resumed.previous, 392)
+    assert resumed.record(config.max_gpu_memory_bytes)[1]
+    with pytest.raises(ValueError, match="exhausted"):
+        sft["Budget"](tmp_path, identity, config, True, step_based=True)
+
+
+def test_qwen35_rejects_wrong_manifest_before_creating_output(sft, tmp_path):
+    from types import SimpleNamespace
+
+    make_data(tmp_path)
+    args = SimpleNamespace(data=tmp_path, output=tmp_path / "out", qwen35=True, expanded_pack=True)
+    with pytest.raises(ValueError, match="manifest"):
+        sft["run"](args, [])
+    assert not args.output.exists()
+
+
+def test_balance_pack_policy_and_resume(sft, tmp_path):
+    config = sft["PilotConfig"].model_validate_json(sft["CONFIG"].read_bytes())
+    identity = dict(manifest=sft["BALANCE_PACK"])
+    budget = sft["Budget"](tmp_path, identity, config, False, step_based=True)
+    assert budget.policy["steps"] == 687 and budget.policy["limit_seconds"] is None
+    budget.record(123)
+    resumed = sft["Budget"](tmp_path, identity, config, True, step_based=True)
+    assert resumed.policy == budget.policy
+    with pytest.raises(ValueError):
+        sft["Budget"](tmp_path, dict(manifest=sft["EXPANDED_PACK"]), config, True, step_based=True)

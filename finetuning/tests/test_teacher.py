@@ -715,3 +715,39 @@ def test_duration_without_source_wording_is_missing_and_never_invented():
     step["duration_state"] = "unknown"
     with pytest.raises(ValueError, match="state/value/evidence/reason conflict"):
         require_coupled_fields(wire, "layered")
+
+
+@pytest.mark.parametrize("fragment", [
+    '"recipe":{}', '"extra":{"x":1,"x":2}', '"extra":NaN', '"extra":Infinity',
+    '"extra":-Infinity', '"extra":1e9999', '"extra":' + "[" * 2000 + "0" + "]" * 2000,
+], ids=["duplicate", "nested", "nan", "infinity", "negative", "overflow", "deep"])
+def test_t08_invalid_wire_preserves_attempt_and_usage(tmp_path, fragment):
+    db = prepared_store(tmp_path)
+    wire = "{" + fragment + "," + json.dumps(PAIR["direct"], ensure_ascii=False)[1:]
+    config = TeacherConfig("deepseek", "deepseek-flash", "fixture", "direct", max_repairs=0)
+    client = TeacherClient(config, httpx.MockTransport(lambda request: response(wire)))
+    try:
+        result = TeacherPipeline(db, client, CallBudget(1, 0.002, simulated=True)).run("self-authored")
+        assert result["status"] == "failed"
+        attempt, = db.connection.execute("SELECT * FROM teacher_attempts").fetchall()
+        assert attempt["answer_content"] == wire
+        assert json.loads(attempt["usage_json"]) == {"prompt_tokens": 100, "completion_tokens": 50}
+        assert attempt["estimated_cost_usd"] == pytest.approx(0.00009)
+    finally:
+        client.close()
+        db.close()
+
+
+def test_t08_duplicate_outer_response_is_logged(tmp_path):
+    db = prepared_store(tmp_path)
+    raw = b'{"choices":[],' + response(json.dumps(PAIR["direct"])).content[1:]
+    config = TeacherConfig("deepseek", "deepseek-flash", "fixture", "direct", max_repairs=0)
+    client = TeacherClient(config, httpx.MockTransport(lambda request: httpx.Response(200, content=raw)))
+    try:
+        result = TeacherPipeline(db, client, CallBudget(1, 0.002, simulated=True)).run("self-authored")
+        assert result["status"] == "failed"
+        attempt, = db.connection.execute("SELECT * FROM teacher_attempts").fetchall()
+        assert attempt["error_code"] == "invalid_response_shape"
+    finally:
+        client.close()
+        db.close()

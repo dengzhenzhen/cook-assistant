@@ -16,12 +16,16 @@ from recipe_distillation.split_pack import load_pinned_tokenizer
 def verify_adapter(checkpoint, weights, binding, metrics):
     import torch
 
-    check_resume(checkpoint, binding, 250)
+    expanded = binding.get("expanded_pack", False)
+    steps = binding["steps"] if expanded else 250
+    check_resume(checkpoint, binding, steps)
+    if expanded and (steps <= 250 or metrics["steps"] != steps or metrics["train_count"] != steps * 8):
+        raise ValueError("Expanded training count mismatch")
     if (
         metrics["binding"] != binding
         or metrics["status"] != "completed"
-        or metrics["step"] != 250
-        or checkpoint["step"] != 250
+        or metrics["step"] != steps
+        or checkpoint["step"] != steps
         or metrics["history"] != checkpoint["history"]
         or metrics["validation_count"] != 16
     ):
@@ -53,6 +57,9 @@ def verify(args):
     binding = dict(
         manifest=_file_sha(args.data / "manifest.json"), config=_file_sha(CONFIG), student=pins
     )
+    if getattr(args, "expanded_pack", False):
+        rows, _ = dataset(args.data, True)
+        binding.update(expanded_pack=True, steps=len(rows) // 8)
     adapter = train / "adapter"
     config = json.loads((adapter / "adapter_config.json").read_bytes())
     if (
@@ -133,7 +140,7 @@ def run(args):
     from peft import PeftModel
     from transformers import AutoModelForCausalLM
 
-    _, rows = dataset(args.data)
+    _, rows = dataset(args.data, getattr(args, "expanded_pack", False))
     binding = verify(args)
     tokenizer, _ = load_pinned_tokenizer(MODEL, ENV)
     model = None
@@ -184,5 +191,6 @@ if __name__ == "__main__":
     for name in ("data", "training", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--batch-size", type=int, default=4, choices=range(1, 17))
+    parser.add_argument("--expanded-pack", action="store_true", help="Verify an expanded Qwen3 training pack")
     parser.add_argument("--resume", action="store_true")
     run(parser.parse_args())

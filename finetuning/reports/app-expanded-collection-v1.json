@@ -1,0 +1,68 @@
+{
+  "pack": {
+    "engineering_only": true,
+    "parent_sha256": "86aa39ebcbd55b6e38cde1598f459fadae4d5e82788ee6440108fb54029b188c",
+    "system_sha256": "6216d9bf66fddbe714a1ce7e300b45f470ecf2d19ce2185f49a913bd5daf6275",
+    "tokenizer": {
+      "repo": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+    },
+    "files": {
+      "train.jsonl": {
+        "count": 3136,
+        "sha256": "289f2ffd81e66a235d70d548b4a6829e4137393253c9ba577bca9dc879e44352"
+      },
+      "validation.jsonl": {
+        "count": 16,
+        "sha256": "a2a28419f3ec4b7cee398b2173b760e5bcbe471004935b2a19ee1dc3b0ed9397"
+      }
+    },
+    "inputs_sha256": "c355de3c110177d53fa76e4f13ea2af92a86b98fab23e25ee37761f4012d8994",
+    "records_sha256": "e48e567e06233977895c0c093011809d1f4ab9b4f20b39760fc8231cb8257941",
+    "added": 1136,
+    "rejected": {
+      "collector_validation": 96,
+      "app_validation": 18,
+      "invalid_estimates": 1,
+      "unknown_resource": 4,
+      "malformed": 5,
+      "incomplete_recipe": 2,
+      "duplicate_key": 6,
+      "explicit_servings": 4,
+      "incomplete": 1,
+      "ingredient_answer_has_non_app_fields": 1
+    },
+    "excluded": {
+      "batch_remainder": 3
+    },
+    "rule_version": "t09-1.4",
+    "normalize_optional": true,
+    "app_defaults": true
+  },
+  "manifest_sha256": "175bd2d45c3534bc64c8df651a0129db0e88955f1c493df96820e35475efbeb6",
+  "calls": 1277,
+  "prompt_tokens": 1243460,
+  "completion_tokens": 1476952,
+  "estimated_micro_cny": 6198464,
+  "observed_account_delta_cny": 4.15,
+  "source_pattern_counts_old_and_new": {
+    "肉丝": [
+      23,
+      19
+    ],
+    "腌.{0,35}炒": [
+      19,
+      27
+    ],
+    "肉丝.{0,35}腌.{0,35}炒": [
+      0,
+      0
+    ],
+    "下锅炒肉丝": [
+      0,
+      0
+    ]
+  }
+}

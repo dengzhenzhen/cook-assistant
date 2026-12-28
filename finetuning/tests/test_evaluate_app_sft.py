@@ -43,3 +43,22 @@ def test_adapter():
         target.verify_adapter(checkpoint, {"q": torch.zeros(1)}, binding, metrics)
     with pytest.raises(ValueError):
         target.verify_adapter(checkpoint, weights, {}, metrics)
+
+
+def test_expanded_adapter_requires_manifest_step_count_and_contiguous_history():
+    import torch
+
+    binding = dict(manifest="expanded", expanded_pack=True, steps=251)
+    weights = {"q": torch.ones(1)}
+    history = [{"step": n} for n in range(1, 252)]
+    checkpoint = dict(binding=binding, step=251, history=history, adapter=weights)
+    metrics = dict(checkpoint, steps=251, train_count=2008, status="completed", validation_count=16)
+    target.verify_adapter(checkpoint, weights, binding, metrics)
+    for bad in (dict(metrics, train_count=2000), dict(metrics, steps=250), dict(metrics, step=250)):
+        with pytest.raises(ValueError):
+            target.verify_adapter(checkpoint, weights, binding, bad)
+    with pytest.raises(ValueError):
+        target.verify_adapter(dict(checkpoint, step=250, history=history[:-1]), weights, binding, metrics)
+    history[3]["step"] = 2
+    with pytest.raises(ValueError):
+        target.verify_adapter(checkpoint, weights, binding, metrics)

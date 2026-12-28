@@ -273,3 +273,46 @@ def test_injected_local_mock_transport_records_usage_and_timeout():
                            OpenAICompatibleRunner(config, client))
     assert seen[0]["model"] == "fixture" and seen[0]["seed"] == 1
     assert row["usage"] == {"prompt_tokens": 4, "completion_tokens": 1}
+
+
+@pytest.mark.parametrize("bad", [
+    '{"status":"success","status":"failed"}',
+    r'{"tasks":[{"id":"a","\u0069d":"b"}]}',
+    '{"x":NaN}', '{"x":Infinity}', '{"x":-Infinity}', '{"x":1e9999}',
+    '[]', 'null', '"str"', '{"x":' + "[" * 2000 + "1" + "]" * 2000 + "}",
+], ids=["duplicate", "nested", "nan", "inf", "negative_inf", "overflow", "array", "null",
+        "string", "deep"])
+def test_strict_t12_answer_errors_remain_in_denominator(bad):
+    row = evaluate_one(gold_positive(), PAIR["source_text"], "direct",
+                       lambda *_: {"content": bad})
+    assert not row["raw_parseable"] and not row["raw_schema_valid"]
+    assert row["raw_object"] is None and row["error_class"] == "invalid_json"
+    assert row["final_result"]["error_code"] == "validation_failed"
+    overall = summarize([row], dataset_version="fixture", config={})["overall"]
+    assert overall["population"] == {"N": 1, "E": 1, "A": 0, "F": 0}
+    assert overall["raw"]["json_parseability"]["denominator"] == 1
+
+
+@pytest.mark.parametrize("fragment", [
+    '"model":"other"', '"metadata":{"a":1,"a":2}', '"latency":NaN',
+    '"latency":-1e9999', '"nested":' + "[" * 2000 + "1" + "]" * 2000,
+], ids=["duplicate", "nested", "nan", "overflow", "deep"])
+def test_strict_t12_outer_ambiguous_response_is_inference_failure(fragment):
+    body = '{' + fragment + ',"model":"fixture","choices":[{"message":{"content":"{}"}}]}'
+    config = BaselineConfig(model="fixture", model_revision="fixture", seed=1,
+                            endpoint="http://127.0.0.1:9999/v1")
+    transport = httpx.MockTransport(lambda req: httpx.Response(200, content=body))
+    with httpx.Client(transport=transport, trust_env=False) as client:
+        row = evaluate_one(gold_positive(), PAIR["source_text"], "direct",
+                           OpenAICompatibleRunner(config, client))
+    assert row["error_class"] == "inference_failed" and row["raw_content"] is None
+    assert row["final_result"]["error_code"] == "inference_failed"
+
+
+def test_t12_completion_provenance_and_valid_json():
+    from recipe_distillation.metrics_provenance import rules_provenance
+
+    assert "backend/service/completion_json.py" in rules_provenance()["files"]
+    row = evaluate_one(gold_positive(), PAIR["source_text"], "direct",
+                       lambda *_: {"content": json.dumps(PAIR["direct"])})
+    assert row["raw_parseable"] and row["raw_schema_valid"]

@@ -2,14 +2,14 @@
 
 [返回总方案](../../RECIPE_DISTILLATION_PLAN.md#10-任务索引与执行顺序)
 
-- 状态：离线预检、掩码和训练配置工具阶段；真实训练 `NOT_RUN / BLOCKED`。
+- 状态：Qwen3-0.6B 工程训练完成 250 步，首段显存超过目标。正式训练待预算、冻结数据与基线。
 - 范围：首版。
 - 前置任务：[T02](./environment-lock.md)、[T11](./split-augment.md)、[T12](./evaluation-harness.md)。
 - 执行前填写：负责人、开始日期、产物版本与实际验证命令。
 
 ## App DeepSeek 替代训练入口
 
-T15 现有预检固定校验 T11 的结构化请求提示词和答案 Schema。App 替代数据需有独立的训练协议标识，绑定 App 的系统提示词、实际请求文本、答案校验代码指纹、来源版本和分组切分清单。预检应按协议逐条匹配消息和答案，复用已有 tokenizer、assistant-only 掩码、预算及断点恢复。切分隔离和基线证据仍需通过原有关卡。真实样本首批验证与模型训练状态待记录。
+T15 现有预检固定校验 T11 的结构化请求提示词和答案 Schema。App 替代数据需有独立的训练协议标识，绑定 App 的系统提示词、实际请求文本、答案校验代码指纹、来源版本和分组切分清单。预检应按协议逐条匹配消息和答案，复用已有 tokenizer、assistant-only 掩码、预算及断点恢复。切分隔离和基线证据仍需通过原有关卡。工程批结果见 [App 训练报告](../../../finetuning/reports/app-2k-v1.md)。
 
 ## 任务描述
 
@@ -118,3 +118,43 @@ OMP_NUM_THREADS=2 finetuning/.venv/bin/python finetuning/scripts/run_app_sft.py 
 第 1–10 步未使用激活重计算，峰值 19,154,770,432 字节超过配置 16 GB，不能记为预算通过。第 10 步读取 checkpoint.pt 核对 392 个适配器张量、非空优化器、历史和清单摘要，再中断原进程。DEV b264175、集成 090f14c，QA 12 项通过。使用上面的训练命令加 --resume --gradient-checkpointing，保留随机状态，真实恢复至第 13 步，第二段当时峰值 3,712,012,288 字节。后续每次恢复需重复这两个选项。新训练建议从第一步加 --gradient-checkpointing。保留第一段 metrics-before-recompute.json。
 
 真实训练完成 250/250 步。独立 QA 在 e4c241a 核对 2,000+16 条隔离、最终权重和检查点逐张量一致。验证损失 0.969391 → 0.329337。T15-APP-DAG-001 开放，首段超预算。仅工程试验完成，[详细报告](../../../finetuning/reports/app-2k-v1.md)。
+
+### 2026-12-21 工程批事后掩码审计
+
+DEV 99d3ae5，独立 QA 6 项通过，集成 102f683 后 6 项通过。两处均重放 2,000 条训练和 16 条验证，250 步计数匹配。训练回答 1,402,142 token，另计 2,000 个 EOS，忽略前缀与模板尾部。[分段及汇总](../../../finetuning/reports/app-2k-v1-masks.json)。仅验证事后重建，不能证明历史梯度或补签训练前可视化。
+
+```bash
+PYTHONPATH=backend:finetuning/src finetuning/.venv/bin/python finetuning/scripts/audit_app_masks.py --data finetuning/data/app-2k-v1/pack-v1 --training finetuning/artifacts/app-2k-v1
+```
+
+### 2026-12-23 工程断点恢复
+
+按 Decision-034，Qwen3.5 App 工程训练 1cc4b98 从第 10 步恢复，runtime_policy.limit_seconds 为 null，250 步终止。首段 932.8 秒和 5,133,687,296 字节峰值已继承。旧检查点保留在 finetuning/artifacts/app-2k-train35-v1/step-10，372 个张量通过回读。第 11 步已完成。命令见 T23，尚未完成整轮。
+
+2026-12-23 T23 工程双 LoRA 对照完成，51c3e78 验证 0.8B 已完成 250 步，16 条中 0.6B 与 0.8B 分别解析 14、12 条，可排程 13、10 条。详见 finetuning/reports/app-2k-lora-pair-v1.json。正式选型仍待验收。
+
+### 2026-12-23 扩充工程训练
+
+开发 6a6c97c、060a610，独立测试 038d432，集成 d54d9e5、0ed5981。首 100 条新回执打包实测新增 88 条，独立测试 35 项通过，旧检查点无法冒充扩充模型。保持原 2000 条与 16 条验证，追加通过来源、请求和响应、费用、App 合同、掩码、重复及 T09 明示动作检查的训练样本。按组哈希排序，末尾不足 8 条暂存原回执。0.6B 从相同基础权重训练一轮，步数等于训练数除以 8，无固定时限。仅恢复同包时单独运行训练行并追加 --resume。首次在仓库根目录运行以下离线流程，先确保采集已结束，输出路径均未使用。
+
+```bash
+set -eu
+export PYTHONPATH=backend:finetuning/src OMP_NUM_THREADS=2 COOK_DEEPSEEK_API_KEY='' HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+d=finetuning/data/app-expanded-v1
+out=finetuning/artifacts/app-expanded-v1
+py=finetuning/.venv/bin/python
+scripts=finetuning/scripts
+$py "$scripts/extend_app_pack.py" --original finetuning/data/app-2k-v1/pack-v1 --inputs "$d/inputs.jsonl" --records "$d/live/records.jsonl" --output "$d/pack-v1"
+$py "$scripts/run_app_sft.py" --data "$d/pack-v1" --output "$out" --expanded-pack --gradient-checkpointing
+$py "$scripts/evaluate_app_sft.py" --data "$d/pack-v1" --training "$out" --output "$out-eval" --expanded-pack
+.venv/bin/python "$scripts/score_app_action_coverage.py" --reference finetuning/configs/app-action-coverage-v1.json --validation "$d/pack-v1/validation.jsonl" --predictions "$out-eval/adapter.jsonl" --output "$out-eval/coverage.json"
+.venv/bin/python "$scripts/replay_app_schedule.py" --validation "$d/pack-v1/validation.jsonl" --predictions "$out-eval/adapter.jsonl" --output "$out-eval/schedule.json"
+```
+
+2026-12-23 T08/T12/T15 工程扩充至 6438d17。DeepSeek 1277 份新回执全部 HTTP 200，919 份初检通过，按原可选字段规则复核后 1139 份合格，1136 份加入训练，3 份不足整批留存。项目估价 6.198464 元，同期账户余额下降 4.15 元，余额差不能代替逐笔账单。详见 finetuning/reports/app-expanded-collection-v1.json。旧 2000 条前缀及 16 条验证均字节一致。基线 95/115，整菜 9/16。0.6B 扩充训练已启动，目标 3136 条、392 步，正式验收未完成。
+
+2026-12-23 6438d17 工程重训完成 392/392 步，耗时 4217 秒，峰值 4.02 GB，验证损失 0.969391 → 0.313397。适配器位于 finetuning/artifacts/app-expanded-v1/adapter。独立 QA 20bba55 核验权重及数据绑定，复测完整率和排程报告字节一致。微调全量 1390 项通过，另 5 项在指定模型环境补测通过。动作 75/115，整菜 9/16，解析 12/16，低于原版动作覆盖和解析表现。T15-APP-REPEAT-007 开放，不升级候选，详见 finetuning/reports/app-expanded-results-v1.json。
+
+2026-12-23 T23 f1f9b86、a575c58，0.8B 已启动与 0.6B 同包重训，3152 条掩码检查通过，完成后核对 392 步适配器和 16 条配对结果。
+
+2026-12-24 T23 扩充包 0.8B 完成 392 步，累计约 33607 秒，显存峰值 5.78 GB。独立 642f222 验证 372 个张量，完整率与排程复算一致。相同 3136+16 数据上，0.6B → 0.8B 解析 12 → 16，动作 75 → 109（共 115），整菜 9 → 10，默认排程 10 → 13。详见 finetuning/reports/app-expanded-q35-pair-v1.json。仅工程对照，未完成目标 CPU 验收。

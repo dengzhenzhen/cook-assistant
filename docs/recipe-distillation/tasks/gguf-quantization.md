@@ -63,3 +63,17 @@
 - 主分支首次全树回归遇到 QA 夹具导入顺序问题。独立修复 `f6d0b5c` 后，QA 单文件 9 项通过，全树收集 673 项。[收集修复验证](../../../finetuning/reports/qa/t17-qa-fixture-import-retest.md)
 
 - 主分支集成回归 663 项通过、退出码 0。T15 的 2,000 行预检使用此前独立批次，T23 依赖临时 0.8B 模型和重放的两项未纳入。本地收据 `finetuning/artifacts/qa-t17-integration.xml`。
+
+### 2026-12-23 App 0.6B 工程合并验证
+
+DEV 1d715ad 初版仅复用历史合并预测，QA 要求重新生成。23291d8 修复 T17-QA-RELOAD-001，集成 819aafc、4d6d835。独立与主仓各 18 项通过。主仓 GPU 实测命令如下，复跑使用新目录。
+
+```bash
+PYTHONPATH=backend:finetuning/src OMP_NUM_THREADS=2 finetuning/.venv/bin/python finetuning/scripts/compare_app_merge.py --data finetuning/data/app-2k-v1/pack-v1 --training finetuning/artifacts/app-2k-v1 --evaluation finetuning/artifacts/app-2k-eval-v1 --output finetuning/artifacts/app-2k-merge-v1
+```
+
+[汇总和哈希](../../../finetuning/reports/app-2k-merge-v1.json)。merged-hf 重载 311 个权重张量完全一致。未合并与重载各生成 16 条，3 条文本改变，逐条 assess 结果均一致，解析 14、排程 13。重载预测与历史合并文本 16 条一致。Transformers 提示 Mistral 正则兼容风险，未修改锁定分词器。两套 load_pinned_tokenizer 对 2016 条完整消息逐条执行 mask_assistant_answer，结果完全一致，未验证其他输入。仅限本地工程，正式转换仍待 T16 冻结与阶段批准。
+
+2026-12-24 0.8B 工程实验 c9a4589、41c496a、823ac4b、64ace22、d75da18。独立副本 d244940 定向 13 项通过，另有合成报告和新增案例测试。48 条合并前后 44 条文本相同，均解析 47 条，动作 298/322。已导出 F16、Q8_0、Q5_K_M、Q4_K_M，双线程 CPU 实测中。可复现命令见 finetuning/evaluation/app-independent-v1/README.md，非正式 Gold。
+
+2026-12-24 T17/T18/T23 工程对照完成。d75da18 四档 192 次完整生成及 96 次限长并发探针，QA 656dbcc 独立重算主报告一致。首轮根环境缺 Torch，25 通过、3 失败，切分到微调与后端各自环境后 22+6 项通过。全组 F16/Q8/Q5/Q4 动作覆盖 91.61%、85.40%、72.36%、85.71%。Q4 独立31为 96.52%，旧16仅 66.09%，T23-APP-Q4-009 开放。详细结果 finetuning/reports/app-gguf-48-v1.md。未签收正式 Gold、目标机容量或上线。

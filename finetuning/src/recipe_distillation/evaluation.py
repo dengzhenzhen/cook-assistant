@@ -16,6 +16,7 @@ from urllib.parse import quote
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from service.completion_json import strict_completion_json
 
 from .contract import TaskResult
 from .gold_review import FinalReview
@@ -85,7 +86,7 @@ class OpenAICompatibleRunner:
             response = self.client.post(self.config.endpoint.rstrip("/") + "/chat/completions",
                                         json=payload, timeout=self.config.timeout_seconds)
             response.raise_for_status()
-            body = response.json()
+            body = strict_completion_json(response.content)
             content = body["choices"][0]["message"]["content"]
             if not isinstance(content, str):
                 raise ValueError("missing model response content")
@@ -99,7 +100,7 @@ class OpenAICompatibleRunner:
         except httpx.TimeoutException as exc:
             return {"error": "timeout", "error_detail": str(exc)[:300],
                     "latency_ms": round((time.monotonic() - start) * 1000, 3)}
-        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, RecursionError) as exc:
             return {"error": "inference_failed", "error_detail": str(exc)[:300],
                     "latency_ms": round((time.monotonic() - start) * 1000, 3)}
 
@@ -248,9 +249,9 @@ def evaluate_one(gold: dict, source_text: str | None, route: str,
     error_class = error
     if isinstance(raw_content, str) and error is None:
         try:
-            raw_json = json.loads(raw_content)
+            raw_json = strict_completion_json(raw_content)
             raw_parseable = isinstance(raw_json, dict)
-        except (json.JSONDecodeError, TypeError):
+        except (ValueError, TypeError, RecursionError):
             validation_error = "invalid_json"
             error_class = "invalid_json"
         if raw_parseable:

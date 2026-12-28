@@ -1,0 +1,36 @@
+{
+  "scope": "AI_review_only",
+  "signed": false,
+  "gold_eligible": false,
+  "training_eligible": false,
+  "worksheet_sha256": "6ba125cb4aac290a34fab3a1509fa871fa340925596eb8b05e3df48c1f222d36",
+  "decisions": {
+    "正确": 139,
+    "需修改": 13,
+    "不确定": 4
+  },
+  "dependency": "filter_egg -> steam_egg",
+  "receipt": "2d0ad5da75c1310d99df650ef8624b403f9798e325635704a3a45beeac9593a3",
+  "original": {
+    "json": 16,
+    "parse_result": 14,
+    "name_match": 14,
+    "default_kitchen": 13
+  },
+  "human_copy": {
+    "json": 16,
+    "parse_result": 15,
+    "name_match": 14,
+    "default_kitchen": 14
+  },
+  "ai_copy": {
+    "json": 16,
+    "parse_result": 16,
+    "name_match": 14,
+    "default_kitchen": 15
+  },
+  "hashes": {
+    "input": "fab6fa8fbc4a10078e7da6ebfde798a31f9860e6f6e4a253bc94409d751d8716",
+    "output": "089494764b5ee288750ef7c23e7920d210063b0718b32f9ba2dc14e15545cb7b"
+  }
+}

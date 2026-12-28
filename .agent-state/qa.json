@@ -1,11 +1,11 @@
 {
   "role": "QA",
   "branch": "detached",
-  "worktree": "独立临时归档",
-  "current_task": "T10",
-  "status": "T10 复核表读回及身份时间回归通过，正式审核待提交",
-  "last_successful_commit": "f9a894b",
+  "worktree": "只读复核 /tmp/gguf-reports-dev 与主仓产物",
+  "current_task": "T23",
+  "status": "工程报告重放完成，四档共 192 条，未上线",
+  "last_successful_commit": "656dbcc",
   "agent": "packqa",
   "commit_message_policy": "简述具体修改，必要时关联任务/Bug ID",
-  "tested_commit": "19c8fde"
+  "tested_commit": "656dbcc"
 }

@@ -2,7 +2,7 @@
 
 [返回总方案](../../RECIPE_DISTILLATION_PLAN.md#10-任务索引与执行顺序)
 
-- 状态：来源审计及评测工具已独立QA通过并集成；真实Gold/来源审签/模型基线0，整项BLOCKED。
+- 状态：工具通过。16 条工程对照的基座与微调解析分别为 4 和 14 条，正式基线仍待 Gold。
 - 范围：首版。
 - 前置任务：[T02](./environment-lock.md)、[T07](./output-contract.md)、[T10](./gold-review.md)。
 - 执行前填写：负责人、开始日期、产物版本与实际验证命令。
@@ -98,3 +98,42 @@ PYTHONPATH=backend:finetuning/src OMP_NUM_THREADS=2 finetuning/.venv/bin/python 
 ```
 
 真实生成完成，16 条中基座、微调和入选教师答案分别通过 App 解析 4、14、16 条。默认厨房可排程 4、13、14 条。未使用真人 Gold。[试验报告](../../../finetuning/reports/app-2k-v1.md)。
+
+### 2026-12-23 T12-QA-DUPKEY-001
+
+DEV 93adf6e，集成 09968e1，独立评测文件 31 项通过，主仓后端与 T12 联合 230 项通过，1 条 Starlette 弃用警告。与 T20 共用 service.completion_json，纳入规则指纹。外层响应异常计 inference_failed，答案重复键、非有限数、非对象或过深嵌套计 invalid_json，保留固定分母。历史 App 工程成绩不追溯重写，旧规则报告不可与新规则混作同一基线。
+
+### 2026-12-23 App 必做动作完整率
+
+开发 ccf0b42，参考与工具独立复测 20bba55，集成 448d45e、6438d17。QA 从原文提取候选后，MAIN 排除明确未用的黄瓜、可选动作，将切肉、腌肉、炒肉等拆开。冻结 16 道工程验证菜的 115 项规则，记录原文字符位置，索引从 0 开始、右端不含。每项要求同一任务的名称和备注同时提供食材与动作证据，允许多项共用一个任务，过滤否定片段。整菜完整要求全部命中。主指标将 JSON 或 App 解析失败计为该菜全部缺失，诊断指标另看任务文本。规则可能被同义表达、跨分句共现及省略主语干扰，未判顺序、用量和虚构内容，不能替代依赖校验或正式 Gold。参考仅供本地可信规则使用。
+
+独立 43 项通过。原 2000 条训练的 0.6B adapter [基线](../../../finetuning/reports/app-action-coverage-2k-v1.json)覆盖 95/115，整菜 9/16，纯任务文本 109/115、11/16。第 14 行缺 #7、#8。以下命令在根目录运行，输出需为新文件。
+
+```bash
+PYTHONPATH=backend .venv/bin/python finetuning/scripts/score_app_action_coverage.py \
+  --reference finetuning/configs/app-action-coverage-v1.json \
+  --validation finetuning/data/app-2k-v1/pack-v1/validation.jsonl \
+  --predictions finetuning/artifacts/app-2k-eval-v1/adapter.jsonl --output /tmp/coverage-baseline.json
+```
+
+### 2026-12-23 扩充版与 2k 对照
+
+两次未微调原模型生成文件 SHA-256 相同。两次 adapter 都使用 4 条一批、贪心解码、最多生成 2048 token。结果见 [扩充版明细](../../../finetuning/reports/app-expanded-results-v1.json)。
+
+| 工程指标 | 2000 条 | 3136 条 |
+|---|---:|---:|
+| App 解析 | 14/16 | 12/16 |
+| 必做动作覆盖 | 95/115 | 75/115 |
+| 整菜完整 | 9/16 | 9/16 |
+| 仅任务文本动作 | 109/115 | 99/115 |
+| 仅任务文本整菜 | 11/16 | 12/16 |
+| 默认厨房直接排程 | 13/16 | 10/16 |
+| 经 T09 复核筛选后成功排程 | 9/16 | 10/16 |
+
+两种排程的分母都包含失败样本。旧版有 4 条转复核，新版没有触发该复核，不能解释为新版无漏步。新模型解析通过的 12 条覆盖 75/78，另 4 条解析失败使 37 个动作在主指标中全部失分，不能通过删掉失败条目提升分数。第 8、13 条重复任务 ID，第 12 条碗的占用从调酱开始、到其前置任务结束，第 14 条重复拍蒜、JSON 未闭合，已生成的前缀中未见腌炒动作。仅 16 条工程样本，不外推整体准确率。
+
+2026-12-24 T23 扩充包 0.8B 完成 392 步，累计约 33607 秒，显存峰值 5.78 GB。独立 642f222 验证 372 个张量，完整率与排程复算一致。相同 3136+16 数据上，0.6B → 0.8B 解析 12 → 16，动作 75 → 109（共 115），整菜 9 → 10，默认排程 10 → 13。详见 finetuning/reports/app-expanded-q35-pair-v1.json。仅工程对照，未完成目标 CPU 验收。
+
+2026-12-24 0.8B 工程实验 c9a4589、41c496a、823ac4b、64ace22、d75da18。独立副本 d244940 定向 13 项通过，另有合成报告和新增案例测试。48 条合并前后 44 条文本相同，均解析 47 条，动作 298/322。已导出 F16、Q8_0、Q5_K_M、Q4_K_M，双线程 CPU 实测中。可复现命令见 finetuning/evaluation/app-independent-v1/README.md，非正式 Gold。
+
+2026-12-24 T17/T18/T23 工程对照完成。d75da18 四档 192 次完整生成及 96 次限长并发探针，QA 656dbcc 独立重算主报告一致。首轮根环境缺 Torch，25 通过、3 失败，切分到微调与后端各自环境后 22+6 项通过。全组 F16/Q8/Q5/Q4 动作覆盖 91.61%、85.40%、72.36%、85.71%。Q4 独立31为 96.52%，旧16仅 66.09%，T23-APP-Q4-009 开放。详细结果 finetuning/reports/app-gguf-48-v1.md。未签收正式 Gold、目标机容量或上线。

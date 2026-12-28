@@ -394,3 +394,35 @@ def test_training_resources_keep_configured_rate_separate_from_invoice(tmp_path)
     final_file.write_text(json.dumps(final))
     with pytest.raises(ValueError, match="ineligible"):
         reconcile_training(final_file, state_file)
+
+
+@pytest.mark.parametrize("fragment", [
+    '"recipe":{}', '"extra":{"x":1,"x":2}', '"extra":NaN', '"extra":1e9999',
+    '"extra":' + "[" * 2000 + "0" + "]" * 2000,
+], ids=["duplicate", "nested", "nan", "overflow", "deep"])
+def test_strict_live_answer_replay_keeps_unconverted_ledger_line(tmp_path, fragment):
+    from recipe_distillation.cost_ledger import _answer_matches
+    from recipe_distillation.gold_review import SourceRef, _live_attempt_matches
+
+    database, card, answer, task = _line_candidate_fixture(tmp_path)
+    wire = "{" + fragment + "," + answer[1:]
+    with sqlite3.connect(database) as db:
+        db.row_factory = sqlite3.Row
+        stage = json.loads(db.execute(
+            "SELECT payload_json FROM stages WHERE task_id=? AND layer='labeled'", (task,)
+        ).fetchone()[0])
+        label = stage["label"]
+        ref = SourceRef(source_id=label["source_id"], source_version=label["source_version"],
+                        family_id="self-authored", mode="retrieve_by_name",
+                        raw_hash=label["raw_hash"], clean_hash=label["clean_hash"])
+        assert _live_attempt_matches(db, task, ref, label)
+        db.execute("UPDATE teacher_attempts SET answer_content=?,answer_sha256=?",
+                   (wire, hashlib.sha256(wire.encode()).hexdigest()))
+        assert not _live_attempt_matches(db, task, ref, label)
+        attempt = dict(db.execute("SELECT * FROM teacher_attempts").fetchone())
+        source = db.execute("SELECT raw_text FROM sources").fetchone()[0]
+        assert not _answer_matches(attempt, label, source)
+    report = reconcile(database, card)
+    assert report["summary"]["live_candidates"] == 0
+    assert report["lines"][0]["status"] == "answer_unconverted"
+    assert report["lines"][0]["usage"] == {"prompt_tokens": 100, "completion_tokens": 50}

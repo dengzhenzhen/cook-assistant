@@ -12,6 +12,8 @@ from datetime import date
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
+from service.completion_json import strict_completion_json
+
 from .teacher_line_evidence import (
     require_coupled_fields,
     require_evidence_arrays,
@@ -80,7 +82,7 @@ def _answer_matches(row: dict, label: dict, raw_text: str | None) -> bool:
     if not isinstance(answer, str) or _sha(answer.encode()) != row["answer_sha256"]:
         return False
     try:
-        parsed = json.loads(answer)
+        parsed = strict_completion_json(answer)
         if label.get("evidence_protocol") == "line_quote_v1":
             if (row.get("prompt_version") not in {
                     "t08-1.2-line", "t08-1.3-line-schema", "t08-1.4-line-evidence",
@@ -99,7 +101,7 @@ def _answer_matches(row: dict, label: dict, raw_text: str | None) -> bool:
                   "t08-1.5-line-coupled", "t08-1.6-line-duration-guide"}):
             return False
         return parsed == label.get("output")
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         return False
 
 

@@ -134,3 +134,143 @@ finetuning/comparison/.venv/bin/python finetuning/comparison/smoke_qwen35_text.p
 ## 2026-12-15 App 输入预检
 
 78 条 App 回执以固定版本分词器做完整消息和答案掩码预检，4096 token 内两模型共同容纳 67 条，9 条均超限，烤鱼和水煮肉片仅 0.6B 超限。未截断、未训练。0.8B 最长 5592 token。使用本地固定权重目录和比较环境重跑 T23 的模板、权重清单及 RAG 上限测试，5 项通过。长度覆盖率不能用于判断模型质量。本地报告见 `finetuning/data/t08-app-deepseek-initial/paired-mask-preflight-78.json`。
+
+### 2026-12-21 工程包全量长度预检
+
+DEV 3f5a7bb，独立 QA 8 项通过，集成 0fa334f，联合回归 17 项通过。QA 初次缺比较环境及模型链接，补齐固定路径后 DEV、QA、MAIN 逐样本报告相同。两个环境分别使用各自文本模板，逐条按 receipt 和切分配对，未截断。[汇总及明细哈希](../../../finetuning/reports/app-2k-v1-lengths.json)。
+
+| 模型 | 训练总 token | 验证总 token | 最长完整消息 | 最长回答含 EOS |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3-0.6B | 3252497 | 24892 | 2525 | 1498 |
+| Qwen3.5-0.8B | 3140981 | 24121 | 2456 | 1468 |
+
+两者在 2000+16 条上均通过回答掩码检查，完整消息不超过 4096、参考答案含 EOS 不超过 2048。此批优先短菜谱，不能外推到长文本。未生成预测、训练 0.8B 或判定优胜模型。使用新输出路径复现。
+
+```bash
+PYTHONPATH=backend:finetuning/src finetuning/.venv/bin/python finetuning/scripts/compare_app_lengths.py --data finetuning/data/app-2k-v1/pack-v1 --output finetuning/data/reviews/t23-length-3f5a7bb.json
+```
+
+### 2026-12-21 双原模型工程推理
+
+DEV 8f90d20 集成 425db5f，独立与集成各 2 项通过。固定 0.8B 纯文本模型在本地 RTX 2080 Ti 运行，FP16、每批 4 条、贪心、4096 上下文、最多生成 2048 token。只输入答案前缀前的提示，采用各模型自己的模板与停止符。缺少可选加速库，使用 PyTorch 实现。首批 4 条正常结束，原始预测在 finetuning/artifacts/app-2k-q35-v1。评分开发版 08d85d4 发现 T23-QA-PREFIX-001，待修复复测后集成。
+
+#### 完整结果与复现
+
+16 条生成结束。评分器 08d85d4 和修复 0b1b823 在修复版本独立验证后一起集成至 36f5b7e、8a63bd8。T23-QA-PREFIX-001 已关闭，评分重建 16 条提示词的实际 token 序列，核对整体摘要及每条长度。独立评分测试 8 项，集成联合回归 27 项通过。独立 QA 与主仓报告逐字节一致，另逐条调用 assess 复算一致。[汇总及预测摘要](../../../finetuning/reports/app-2k-q35-v1.json)。
+
+| 同一组 16 条 | 合法 JSON | App 解析 | 菜名匹配 | 默认厨房可排 |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3-0.6B 原模型 | 16 | 4 | 14 | 4 |
+| Qwen3.5-0.8B 原模型 | 14 | 0 | 13 | 0 |
+| Qwen3-0.6B LoRA（另列） | 16 | 14 | 14 | 13 |
+
+两基座共同解析失败 12 条，仅 0.6B 通过 4 条。0.8B 第 5、8 条达到 2048 token 上限，JSON 不完整。其余 14 条正常结束，其中 3 条误判为只有菜名，缺 tasks。11 条完整结构尝试均带多余 name_only=false，其中 8 条 estimated_fields 为对象、2 条列表含对象，均不符合字符串列表要求。未改写输出或放宽 App 规则。只评估短文本工程包，不代表线上正确率，不用于冻结模型。0.8B 尚未同数据微调，正式 Gold、重复稳定性和双路线对照未完成。
+
+以下命令首次运行使用全新目录，断点续生成时追加 --resume，复评分用新输出文件。
+
+```bash
+export PYTHONPATH=backend:finetuning/src
+D=finetuning/data/app-2k-v1/pack-v1
+O=finetuning/artifacts/app-2k-q35-v1
+finetuning/comparison/.venv/bin/python finetuning/scripts/evaluate_app_qwen35.py --data "$D" --output "$O"
+finetuning/.venv/bin/python finetuning/scripts/score_app_qwen35.py --data "$D" --qwen3 finetuning/artifacts/app-2k-eval-v1 --qwen35 "$O" --output "$O/report.json"
+```
+
+2026-12-21 稳定性工具 b394921 集成 195dc4c，独立和主仓各 9 项通过。两轮预测分别存入原目录与 app-2k-q35-repeat-v1、app-2k-eval-repeat-v1，完整性检查通过前不计算稳定性。
+
+两轮本地 GPU 运行完成。按上文生成命令使用新的 app-2k-q35-repeat-v1 目录，0.6B 使用 evaluate_app_sft.py、原训练目录和 app-2k-eval-repeat-v1。两轮均未使用断点或沿用预测。执行以下命令时指定新的输出文件。
+
+```bash
+PYTHONPATH=backend:finetuning/src finetuning/.venv/bin/python finetuning/scripts/audit_app_stability.py --root finetuning --output finetuning/reports/app-2k-stability-v1.json
+```
+
+[重复运行报告](../../../finetuning/reports/app-2k-stability-v1.json)显示三组各 16 对预测文件哈希相同，各项通过判定一致。严格 JSON 对象可比较且相同的条数分别为 0.6B 基座 6、LoRA 16、0.8B 基座 14。另 12 条两次同样不可比较。0.8B 有 2 条截断。0.6B 基座重复 continuous_groups 的为第 3、4、10 条，重复 estimated_fields 的为第 5、6、7、8、11、12、15 条。原 App 解析接受其中第 4 条，若额外要求键唯一，0.6B 基座解析由 4/16 降至 3/16。历史成绩保持原规则，T20 本地服务另查。结果仅限同机、同软件及同批次顺序下的两次贪心生成。
+
+### 2026-12-23 本地 App 工程训练
+
+DEV 21bb75e 集成 ecc2870，独立与集成各 15 项通过。固定同一份 pack-v1、seed 20261120、FP16、rank 16、学习率 0.0001、每 8 条更新一次，强制激活重计算。RTX 2080 Ti 单机运行，预检命令如下。独立检查点工具 73d884b 和按步数结束的策略 ef5a0a2 集成至 27a1098 和 1cc4b98，独立与集成各 30 项通过。
+
+```bash
+export PYTHONPATH=backend:finetuning/src OMP_NUM_THREADS=2
+P=finetuning/comparison/.venv/bin/python
+D=finetuning/data/app-2k-v1/pack-v1
+O=finetuning/artifacts/app-2k-train35-v1
+$P finetuning/scripts/run_app_sft.py --qwen35 --data "$D" --output "$O" --stop-after 10
+$P finetuning/scripts/evaluate_app_qwen35_checkpoint.py --data "$D" --training "$O" --verify-only
+$P finetuning/scripts/run_app_sft.py --qwen35 --data "$D" --output "$O" --resume
+```
+
+新任务可省略 --stop-after 10 直接完成一轮。原未耗尽账本续训时迁移，保留原始用时和峰值。按 Decision-034 不设置训练时长上限，正式对照仍未验收。
+
+最终评测 DEV d90caaa，集成 ffac7e0。独立 4 项、集成训练及检查点 22 项通过。comparison 环境第 10 步副本 372 个张量通过只读复验，默认环境版本不匹配被拒绝。第 250 步完成后使用上文环境执行下列命令，核对导出适配器并对比同一批 16 条的两套 LoRA。最终权重及生成结果尚未验证。
+
+```bash
+$P finetuning/scripts/evaluate_app_qwen35_checkpoint.py --data "$D" --training "$O" --output finetuning/artifacts/app-2k-q35-lora-v1
+```
+
+### 2026-12-23 两套 LoRA 工程对照完成
+
+主仓 51c3e78，Qwen3.5 从第 10 步恢复至第 250 步。累计 16446.98 秒，显存峰值 5500245504 字节，可训练参数 10822656，验证损失 0.679497 → 0.299372。固定 372 个张量经检查点、导出和回读核对，内存合并后按相同 16 份验证提示贪心生成。[汇总和原始报告摘要](../../../finetuning/reports/app-2k-lora-pair-v1.json)。
+
+| LoRA | JSON | App 解析 | 菜名 | 默认厨房 |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3-0.6B | 16 | 14 | 14 | 13 |
+| Qwen3.5-0.8B | 16 | 12 | 15 | 10 |
+
+0.8B 第 5 条任务 ID 重复，第 8、12、14 条资源释放顺序无效，第 3、10 条厨房不可排。两者 10 条共同解析成功，4 条仅 0.6B 成功，2 条仅 0.8B 成功。按原始预测计分，无人工补边。工程链路优先保留 0.6B，未冻结正式候选。短文本样本少，未覆盖正式 Gold、双路线和 RAG，也未执行生产切换。
+
+MAIN 在独立副本 51c3e78 使用 comparison 环境 CPU verify-only 复核最终 372 个张量。QA 按 receipt 复算两组共 32 条预测，与报告逐项一致。0.8B 合并后结果沿用 app-2k-q35-lora-v1/base.jsonl 文件名，0.6B 使用 app-2k-eval-v1/adapter.jsonl。
+
+### 2026-12-23 0.8B 对照扩充包
+
+开发 9874674、642f222，集成 f1f9b86、a575c58。独立测试训练相关 37 项，评估相关 30 项（部分重叠），原 250 步 372 个张量仍能只读验证。真实 3152 条使用 0.8B 固定 tokenizer 和 assistant-only mask 预检，最大 2605 tokens，未溢出。固定与 0.6B 相同的 3136 训练和 16 验证样本、随机种子、4096 上下文、392 步、rank 16、FP16、学习率和生成上限。使用各自原生文本模板及 LoRA 目标。仅比较工程输出；跨分词器损失不作为排名指标。
+
+首次从根目录执行，训练中断时仅给训练命令追加 --resume，评估中断时只恢复评估。所有输出使用独立新目录。
+
+```bash
+export PYTHONPATH=backend:finetuning/src OMP_NUM_THREADS=2 COOK_DEEPSEEK_API_KEY='' HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+D=finetuning/data/app-expanded-v1/pack-v1
+O=finetuning/artifacts/app-expanded-q35-v1
+E=finetuning/artifacts/app-expanded-q35-eval-v1
+P=finetuning/comparison/.venv/bin/python
+$P finetuning/scripts/run_app_sft.py --qwen35 --expanded-pack --data "$D" --output "$O"
+$P finetuning/scripts/evaluate_app_qwen35_checkpoint.py --expanded-pack --data "$D" --training "$O" --output "$E"
+.venv/bin/python finetuning/scripts/score_app_action_coverage.py --reference finetuning/configs/app-action-coverage-v1.json --validation "$D/validation.jsonl" --predictions "$E/base.jsonl" --output "$E/coverage.json"
+.venv/bin/python finetuning/scripts/replay_app_schedule.py --validation "$D/validation.jsonl" --predictions "$E/base.jsonl" --output "$E/schedule.json"
+```
+
+2026-12-24 T23 扩充包 0.8B 完成 392 步，累计约 33607 秒，显存峰值 5.78 GB。独立 642f222 验证 372 个张量，完整率与排程复算一致。相同 3136+16 数据上，0.6B → 0.8B 解析 12 → 16，动作 75 → 109（共 115），整菜 9 → 10，默认排程 10 → 13。详见 finetuning/reports/app-expanded-q35-pair-v1.json。仅工程对照，未完成目标 CPU 验收。
+
+预测文件沿用 base.jsonl 文件名，实际来自第 392 步适配器合并后的文本模型。核验以 binding.json、适配器摘要和报告为准。第 1、3、12 行默认缺蒸锅，临时仅将 steamer 改为 1 后这三条均通过任务集合和依赖时间检查，默认配置未改动。
+
+固定动作规则未命中第 1、3、6、9、14、15 行各一项。第 1 行“混合温水”、第 9 行“小火煎”、第 15 行“中火煮制”有表达或省略主语导致的匹配局限，保持原评分不改。第 14 行切肉、腌制、炒制、合拌依赖正确，切葱花缺失且黄瓜被错误列为必需，记录 T23-APP-NEGATION-008。评测不等价于人工逐项验收。
+
+### 2026-12-24 RTX 2080 Ti 加速兼容性
+
+SM 7.5、CUDA 12.4、Python 3.10.12、torch 2.5.1+cu124、Triton 3.1.0、Transformers 5.3.0。只在临时 PYTHONPATH 目录使用 fla-core 和 flash-linear-attention 0.3.2、einops 0.8.2、setuptools 75.8.0、官方 causal-conv1d 1.5.0.post8（cu12torch2.5、ABI FALSE、cp310、Linux x86_64）。原环境未安装这些加速库。独立卷积和 Gated Delta Rule 前反向结果有限，Transformers 快速路径实际启用。
+
+同一扩充训练首行（1722 输入 token），原生 0.8B FP16、rank 16、激活重计算、LoRA 初始化种子 20261120、每次前向种子 123，损失乘 16 反向，无优化器更新。两路径串行各跑三次，剔除首次。原版 10.928、10.570 秒，快速版 1.196、1.194 秒，均值比约 9.0。损失分别 0.58105659 和 0.58105677，缩放梯度范数 36.4431 和 36.4332。初次编译耗时数分钟，旧版 FLA 提示推荐 Python 3.11 和 Triton 3.2。仅单样本工程检查，不证明完整训练、推理、数值等价或长期稳定。未改变既有权重或正式环境。
+
+### 2026-12-24 在 0.8B 专用环境默认启用 GPU 加速
+
+Linux x86_64、CPython 3.10、Torch 2.5.1+cu124、C++11 ABI FALSE。comparison 锁定 flash-linear-attention 和 fla-core 0.3.2、causal-conv1d 1.5.0.post8 的官方 CUDA wheel。原 82 个包版本不变，新增 9 个包，uv lock --check 与 uv pip check 通过。仓库根目录重建及检查如下。
+
+```bash
+uv sync --project finetuning/comparison --locked
+finetuning/comparison/.venv/bin/python -c 'from transformers.models.qwen3_5 import modeling_qwen3_5 as q; assert q.is_fast_path_available'
+```
+
+仅在可见 CUDA 的环境检查快速路径。CPU --verify-only 主动隐藏 GPU，提示回退属预期。Triton 3.1、Python 3.10 低于 FLA 推荐版本。需要原实现做对照时，可使用独立目录恢复启用前的环境，避免更换现有训练环境。
+
+```bash
+old=$(mktemp -d)
+git show 35d102d:finetuning/comparison/pyproject.toml > "$old/pyproject.toml"
+git show 35d102d:finetuning/comparison/uv.lock > "$old/uv.lock"
+uv sync --project "$old" --locked
+```
+
+[10 步实测](../../../finetuning/reports/app-q35-fast-smoke-v1.json)使用上述扩充训练命令，输出改为 finetuning/artifacts/app-expanded-q35-fast-smoke-v1 并追加 --stop-after 10。与历史训练前 10 步绑定及逐步 token 数一致。步耗时中位数 91.73 → 26.89 秒，含首步编译的 10 步耗时之和 913.15 → 647.39 秒，不含进程启动和初始评估。第 10 步 loss 0.369412 → 0.369314，梯度有限，检查点只读复验 372 个张量。未覆盖完整 392 步加速重训或生成质量。独立 QA 工具回归 58 项通过、2 项跳过。
+
+2026-12-24 0.8B 工程实验 c9a4589、41c496a、823ac4b、64ace22、d75da18。独立副本 d244940 定向 13 项通过，另有合成报告和新增案例测试。48 条合并前后 44 条文本相同，均解析 47 条，动作 298/322。已导出 F16、Q8_0、Q5_K_M、Q4_K_M，双线程 CPU 实测中。可复现命令见 finetuning/evaluation/app-independent-v1/README.md，非正式 Gold。
+
+2026-12-24 T17/T18/T23 工程对照完成。d75da18 四档 192 次完整生成及 96 次限长并发探针，QA 656dbcc 独立重算主报告一致。首轮根环境缺 Torch，25 通过、3 失败，切分到微调与后端各自环境后 22+6 项通过。全组 F16/Q8/Q5/Q4 动作覆盖 91.61%、85.40%、72.36%、85.71%。Q4 独立31为 96.52%，旧16仅 66.09%，T23-APP-Q4-009 开放。详细结果 finetuning/reports/app-gguf-48-v1.md。未签收正式 Gold、目标机容量或上线。

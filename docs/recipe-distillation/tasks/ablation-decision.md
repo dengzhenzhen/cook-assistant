@@ -46,3 +46,18 @@
 执行使用固定本地 native text runner；HTTP 后端、只写 manifest 的 adapter 声明不能取得 T16 合格记录。fine-tuned 变体分别加载 T15 **direct** 和 **layered** 完整试点的 LoRA adapter，核对 pilot route、模型版本、adapter safetensors/config SHA，实际通过 PEFT 加载后才写每路线 provenance。无 RAG 与 RAG 的同一路线共享该 adapter；矩阵要求 fine-tuned 两组的逐路线 adapter SHA 相同。成功模型调用保留实际输入执行记录，失败仍保留分母。`run_ablation.py --help` 列出全部路径参数；模板配置与矩阵命令见上方。现在没有真实合格 T11/Gold/T15 产物，故未调用本入口，不存在真实消融结果。
 
 T16-WIRING-QA-001/002 修复：final 在 Gold 访问前先核冻结模型 revision，Gold 与索引快照读完后、tokenizer 和 runner 加载前再重算冻结矩阵的四组解码、profile、prompt、索引及逐路线 adapter 文件/pilot SHA，并计算真实 Gold case ID 与冻结 validation case ID 的交集。validation direct/layered 的 Recipe 正例按各自 T07 route 转换后比较同一 canonical Recipe；非成功项比较完整拒答要素且拒绝夹带 output。此处只保证本地快照与运行配置的一致性，不认证外部真人身份；本轮仅自编格式 fixture 和 Toy runner 测试，真实 Gold/模型仍未运行。
+
+### 2026-12-23 工程决策：先修数据，暂不冻结
+
+08aabf0 上按 receipt 核对同一批 16 条短文本，逐条用 service.completion_json.strict_completion_json 检查原始预测，再用 score_app_smoke.assess 对照原菜名。下表每列均以 16 为分母，各列依次增加条件。输入取 artifacts/app-2k-eval-v1 的 base 与 adapter、app-2k-q35-v1 和 app-2k-q35-lora-v1 的 base。没有使用任何补边副本。
+
+| 组别 | 严格 JSON 对象 | 加 App 解析 | 加默认厨房排程 | 加菜名一致 |
+| --- | ---: | ---: | ---: | ---: |
+| 0.6B 原模型 | 6 | 3 | 3 | 3 |
+| 0.6B LoRA | 16 | 14 | 13 | 11 |
+| 0.8B 原模型 | 14 | 0 | 0 | 0 |
+| 0.8B LoRA | 16 | 12 | 10 | 9 |
+
+两套 LoRA 分别有 5 和 7 条未通过联合检查。即使通过也可能漏掉腌制、焯水等前置动作，不能据此统计真实自动通过率或回退率。0.6B 基座 10 条重复键，故与旧宽松 JSON 分数不同。保留 0.6B 用于本地合并验证，暂不扩大采集或上线。应在新训练资料中补足持有和释放资源、准备动作与主步骤的关系，避免将本验证集原文和补边结果回流训练。
+
+这里的四行是两个模型各自微调前后的工程比较。两条 RAG 分支、直接和分层路线的正式矩阵、冻结 Gold、食材与数量质量、无依据新增、资料不足识别、真实服务回退、延迟与目标机器预算均未验收。未批准正式 T17 转换。

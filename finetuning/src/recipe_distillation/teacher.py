@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Callable, Literal
 
 import httpx
+from service.completion_json import strict_completion_json
 
 from .calibration import calibration_counts
 from .collection import CallBudget, RequestFailure
@@ -382,7 +383,7 @@ class TeacherClient:
         response = self.http.get("/api/tags")
         if response.status_code != 200:
             raise ValueError("ollama_model_probe_failed")
-        models = response.json().get("models")
+        models = strict_completion_json(response.content).get("models")
         if (not isinstance(models, list) or not any(
                 isinstance(item, dict) and item.get("name") == self.config.model and
                 item.get("digest") == self.config.model_digest for item in models)):
@@ -453,7 +454,7 @@ class TeacherClient:
                     row["error_code"] = f"http_{response.status_code}"
                     retryable = response.status_code in {408, 429} or response.status_code >= 500
                 else:
-                    data = response.json()
+                    data = strict_completion_json(response.content)
                     choice = data if config.provider == "ollama" else data["choices"][0]
                     content = choice["message"]["content"]
                     if not isinstance(content, str):
@@ -492,7 +493,7 @@ class TeacherClient:
                     "usage_missing", "ollama_model_probe_failed", "ollama_model_digest_mismatch",
                 } else "invalid_response_shape")
                 retryable = False
-            except (KeyError, IndexError, TypeError):
+            except (KeyError, IndexError, TypeError, RecursionError):
                 row["error_code"] = "invalid_response_shape"
                 retryable = False
             row["latency_ms"] = round((time.monotonic() - started) * 1000, 3)
@@ -629,7 +630,7 @@ class TeacherPipeline:
                         break
                     continue
                 try:
-                    wire = json.loads(response["answer_content"])
+                    wire = strict_completion_json(response["answer_content"])
                     if config.prompt_version in {LINE_PROMPT_VERSION, DURATION_GUIDE_PROMPT_VERSION}:
                         require_coupled_fields(wire, config.route)
                     elif config.prompt_version == EVIDENCE_LINE_PROMPT_VERSION:
@@ -642,7 +643,7 @@ class TeacherPipeline:
                     else:
                         output = LayeredOutput.model_validate(parsed)
                         recipe = convert_layered(source["raw_text"], output)
-                except (ValueError, TypeError) as error:
+                except (ValueError, TypeError, RecursionError) as error:
                     errors.append(type(error).__name__ + ": " + str(error)[:300])
                     continue
                 evidence = _evidence_items(parsed)
