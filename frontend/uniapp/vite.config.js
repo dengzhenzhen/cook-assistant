@@ -6,8 +6,8 @@ const require = createRequire(import.meta.url)
 const uni = typeof uniPlugin === 'function' ? uniPlugin : uniPlugin.default
 export default defineConfig(({ mode }) => ({
   // Vite 5 includes Safari 14 in its web targets. Keep native ES2015
-  // destructuring in H5 and WeChat output instead of asking esbuild to lower it.
-  ...(['mp-weixin', 'h5'].includes(process.env.UNI_PLATFORM) && {
+  // destructuring in H5, WeChat and App output instead of asking esbuild to lower it.
+  ...(['mp-weixin', 'h5', 'app'].includes(process.env.UNI_PLATFORM) && {
     esbuild: { supported: { destructuring: true } }
   }),
   define: { __KAIFAN_API_BASE_URL__: JSON.stringify(process.env.VITE_API_BASE_URL || loadEnv(mode, process.cwd(), '').VITE_API_BASE_URL || '') },
