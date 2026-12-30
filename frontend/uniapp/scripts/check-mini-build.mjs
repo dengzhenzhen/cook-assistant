@@ -1,7 +1,7 @@
 // Validate compiled output: Node's core modules are unavailable in WeChat.
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { builtinModules } from 'node:module'
 import { checkWxmlAttributes } from './wxml-checks.mjs'
 const builtins = new Set(builtinModules.flatMap(name => [name, `node:${name}`]))
@@ -21,13 +21,29 @@ function check(directory) {
 }
 const root = 'dist/build/mp-weixin'
 const manifest = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'))
-for (const page of manifest.pages) {
+const checked = new Set()
+function verifyComponent(name) {
+  if (checked.has(name)) return
+  checked.add(name)
   for (const ext of ['wxml', 'js', 'json']) {
-    const file = join(root, page + '.' + ext)
-    assert.ok(readFileSync(file, 'utf8').trim(), 'Empty page file: ' + file)
+    const file = join(root, name + '.' + ext)
+    assert.ok(readFileSync(file, 'utf8').trim(), 'Empty page or component file: ' + file)
+  }
+  const config = JSON.parse(readFileSync(join(root, name + '.json'), 'utf8'))
+  for (const path of Object.values(config.usingComponents || {})) {
+    if (path.startsWith('plugin://')) continue
+    verifyComponent(path.startsWith('/') ? path.slice(1) : join(dirname(name), path))
   }
 }
+for (const page of manifest.pages) verifyComponent(page)
+const assets = readdirSync('src/static/art').filter(name => name.endsWith('.png')).map(name => 'static/art/' + name)
+for (const tab of manifest.tabBar.list) assets.push(tab.iconPath, tab.selectedIconPath)
+for (const file of assets) {
+  const source = readFileSync(join('src', file))
+  assert.ok(source.length && source.equals(readFileSync(join(root, file))), 'Missing or stale asset: ' + file)
+}
 console.log('Verified page files for ' + manifest.pages.length + ' registered pages.')
+console.log('Verified ' + (checked.size - manifest.pages.length) + ' components and ' + assets.length + ' bundled images.')
 check(root)
 const client = readFileSync('dist/build/mp-weixin/lib/client.js', 'utf8')
 assert.ok(!client.includes('import.meta'), 'Unresolved import.meta in mini-program client')

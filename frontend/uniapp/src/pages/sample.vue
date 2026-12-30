@@ -1,4 +1,7 @@
 <script setup>
+import FoodArt from '../components/FoodArt.vue'
+import { dishArt } from '../lib/art.js'
+import CountStepper from '../components/CountStepper.vue'
 import { ref, computed } from 'vue'
 import { onLoad, onShow, onUnload } from '@dcloudio/uni-app'
 import sample from '../lib/sample-meal.json'
@@ -74,29 +77,46 @@ async function confirm() {
 
 <template>
   <view class="page">
+    <text class="eyebrow">示例菜单 · 两菜一汤</text>
+    <text class="title">{{ saveOnly ? '保存两菜一汤' : '用我的厨房做' }}</text>
+    <view class="card dishes">
+      <view v-for="(name, id) in sample.recipes" :key="id" class="dish">
+        <view class="dish-art"><FoodArt :kind="dishArt(name)" /></view>
+        <text>{{ name }}</text>
+      </view>
+    </view>
+    <text class="subtitle">这三道菜会加入当前账号，已有副本保留你的修改。</text>
     <template v-if="saveOnly">
-      <text class="title">保存两菜一汤</text>
-      <text class="subtitle">冬瓜海带汤、番茄炒蛋、清炒小白菜 · 2 人份</text>
-      <text class="subtitle">菜谱会加入当前账号，保留已修改的版本。菜单组合保存在本机「我的」，不会上传体验记录或替换当前选菜。</text>
+      <view class="card">
+        <text class="caption">2 人份 · 仅保存菜单</text>
+        <text class="subtitle">菜单组合保存在本机「我的」，不会上传体验记录或替换当前选菜。</text>
+      </view>
       <text v-if="error" class="error">{{ error }}</text>
       <button class="primary" :disabled="busy" @click="saveMenu">确认保存菜单</button>
-      <button class="secondary" :disabled="busy" @click="tab('recipes')">返回首页</button>
+      <button class="text-action" :disabled="busy" @click="tab('recipes')">返回首页</button>
     </template>
     <template v-else>
-    <text class="title">用我的厨房做</text>
-    <text class="subtitle">冬瓜海带汤、番茄炒蛋、清炒小白菜。确认后加入菜谱，已有副本保留你的修改。</text>
-    <label class="field">就餐人数<input v-model="diners" class="input" type="number" /></label>
-    <view v-if="kitchen" class="card">
-      <text>{{ kitchen.cook_count }} 人做饭 · {{ kitchen.capacities.burner || 0 }} 个灶眼</text>
-      <text class="subtitle">至少需要一个灶眼、炒锅、汤锅、菜刀、菜板和小碗。</text>
-      <text v-if="missing" class="error">缺少{{ missing }}，请换菜或调整厨房。</text>
-    </view>
-    <text class="muted">仅为这三道菜重新排程，保留原有 {{ existing }} 道选菜和当前烹饪会话。</text>
-    <text v-if="error" class="error">{{ error }}</text>
-    <button v-if="!kitchen" class="secondary" @click="load">重新读取厨房</button>
-    <button class="primary" :disabled="busy || !kitchen || !!missing" @click="confirm">{{ busy ? '正在排程…' : '确认加入并生成计划' }}</button>
-    <button class="secondary" :disabled="busy" @click="go('kitchen')">调整厨房</button>
-    <button class="secondary" :disabled="busy" @click="tab('recipes')">返回菜谱换菜</button>
+      <view class="card row">
+        <text class="caption">就餐人数</text>
+        <CountStepper :value="diners" label="就餐人数" @change="diners += $event" />
+      </view>
+      <view v-if="kitchen" class="card">
+        <view class="row"><text class="caption">{{ kitchen.cook_count }} 人做饭 · {{ kitchen.capacities.burner || 0 }} 个灶眼</text><text class="link" @click="go('kitchen')">调整厨房 ›</text></view>
+        <text class="subtitle">至少需要一个灶眼、炒锅、汤锅、菜刀、菜板和小碗。</text>
+        <text v-if="missing" class="error">缺少{{ missing }}，请换菜或调整厨房。</text>
+      </view>
+      <text class="muted">仅为这三道菜重新排程，保留原有 {{ existing }} 道选菜和当前烹饪会话。</text>
+      <text v-if="error" class="error">{{ error }}</text>
+      <button v-if="!kitchen" class="secondary" @click="load">重新读取厨房</button>
+      <button class="primary" :disabled="busy || !kitchen || !!missing" @click="confirm">{{ busy ? '正在排程…' : '确认加入并生成计划' }}</button>
+      <button class="text-action" :disabled="busy" @click="tab('recipes')">返回菜谱换菜</button>
     </template>
   </view>
 </template>
+
+<style scoped>
+.dishes { display: flex; justify-content: space-around; gap: 12rpx; padding: 24rpx 12rpx; }
+.dish { flex: 1; text-align: center; font-size: 14px; font-weight: 600; }
+.dish-art { height: 154rpx; margin: 0 6rpx 14rpx; }
+.card .subtitle { margin-top: 12rpx; }
+</style>

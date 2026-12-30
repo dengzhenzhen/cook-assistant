@@ -5,10 +5,13 @@ import { api, auth } from '../lib/client.js'
 import { storage, getAccount } from '../lib/storage.js'
 import TimerAlerts from "../components/TimerAlerts.vue"
 import { deadline, dueAlerts, extendTimer, tick, startTask, completeTask, readyToStart, elapsed, finished, needsWatching, buildReplan, applyReplan, automatic, hasCountdown, executionStatus, upcoming } from '../lib/session.js'
-import { uid, errorText, formatSeconds, go, tab, toast } from '../utils.js'
+import { uid, errorText, go, tab, toast } from '../utils.js'
 import MealIngredients from '../components/MealIngredients.vue'
 import MenuAssessment from '../components/MenuAssessment.vue'
-import HoldToComplete from '../components/HoldToComplete.vue'
+import CookingProgress from '../components/CookingProgress.vue'
+import CookingTask from '../components/CookingTask.vue'
+import CookingQueue from '../components/CookingQueue.vue'
+import FoodArt from '../components/FoodArt.vue'
 
 import { completedMeal } from '../lib/meal.js'
 const feedback = ref('')
@@ -45,7 +48,7 @@ async function extend(id, minutes) {
   save()
   await replan()
 }
-const upcomingRows = computed(() => session.value ? upcoming(session.value).map(row => ({ ...row, task: tasks.value.find(t => t.id === row.task_id) })).filter(row => row.task) : [])
+const upcomingRows = computed(() => session.value ? upcoming(session.value).map(row => ({ ...row, ready: ready(row.task_id), task: tasks.value.find(t => t.id === row.task_id) })).filter(row => row.task) : [])
 const completed = computed(() => tasks.value.filter(t => session.value?.states?.[t.id]?.status === 'completed').length)
 const activity = computed(() => session.value ? executionStatus(session.value, new Date(now.value)) : null)
 
@@ -274,7 +277,7 @@ async function exitPlan() {
 }
 function remaining(task) {
   const state = session.value?.states?.[task.id]
-  return formatSeconds(state ? deadline(session.value, task) - elapsed(session.value, new Date(now.value)) : 0)
+  return state ? deadline(session.value, task) - elapsed(session.value, new Date(now.value)) : 0
 }
 function ready(id) { return session.value && readyToStart(session.value, id, new Date(now.value), true) }
 function recipeName(task) { return session.value?.snapshot?.recipes?.[task.recipe_id] || '' }
@@ -282,49 +285,41 @@ function recipeName(task) { return session.value?.snapshot?.recipes?.[task.recip
 
 <template>
   <view class="page">
-    <text class="title">正在烹饪</text>
     <view v-if="!session" class="card"><text class="subtitle">本机没有正在执行的计划。</text><button class="secondary" :disabled="restoring" @click="restore">恢复云端会话</button><button class="secondary" @click="go('timeline')">查看上次计划</button></view>
     <template v-else>
-      <text class="subtitle">已完成 {{ completed }} / {{ tasks.length }} 步 · {{ activity.title }}</text>
+      <CookingProgress :completed="completed" :total="tasks.length" :paused="session.paused"
+        :disabled="advancing || replanning || exiting" @pause="togglePause" />
       <view v-if="finishedNames" class="row" @click="finishedNames = ''">
         <text class="error">{{ finishedNames }} 已到时，请检查</text><text class="chip">知道了</text>
       </view>
       <text v-if="session.needs_replan" class="error">进度已保留，预计时间待更新。联网后请重新安排剩余步骤。</text>
-      <text v-if="needsWatching(session)" class="error">明火或手动步骤正在进行，请留意锅灶。</text>
+      <text v-if="needsWatching(session)" class="watch-note">明火或手动步骤进行中，请留意锅灶。</text>
       <view v-if="conflict" class="card"><text class="error">{{ message }}</text><button class="secondary" @click="resolveConflict('cloud')">恢复云端进度</button><button class="secondary" @click="resolveConflict('separate')">保留本机为独立会话</button></view>
-      <text v-else-if="message" class="muted">{{ message }}</text>
-      <view v-if="finished(session)" class="card"><text class="section">开饭啦！</text><text class="subtitle">全部步骤已完成。</text><text class="muted">这餐的节奏如何？（可跳过）</text>
+      <text v-else-if="message && message !== '进度已同步'" class="subtitle">{{ message }}</text>
+      <view v-if="finished(session)" class="card">
+        <view class="finish-art"><FoodArt kind="rice" /></view>
+        <text class="section">开饭啦！</text><text class="subtitle">全部步骤已完成。</text><text class="muted">这餐的节奏如何？（可跳过）</text>
         <text v-for="choice in ['时间合适','太赶','太慢']" :key="choice" class="chip" :class="{active: feedback === choice}" @click="feedback = feedback === choice ? '' : choice">{{ choice }}</text>
         <button class="primary" @click="finishAndExit">完成并返回菜谱</button></view>
       <template v-else>
-        <view v-if="activity.description" class="card"><view class="row status-row"><text class="section">{{ activity.title }}</text><button v-if="activity.kind === 'paused'" class="secondary resume-button" :disabled="advancing || replanning || exiting" @click="togglePause">恢复安排新步骤</button></view><text class="subtitle">{{ activity.description }}</text></view>
-        <text class="section">正在进行</text>
-        <view v-for="task in running" :key="task.id" class="card">
-          <view class="row"><text class="step-name">{{ task.name }}</text><text class="muted">{{ recipeName(task) }}</text></view>
-          <text v-if="task.notes" class="subtitle">{{ task.notes }}</text>
-          <view v-if="hasCountdown(task)" class="row">
-            <text class="timer">{{ remaining(task) === '00:00' ? '已到时' : remaining(task) }}</text>
-            <button class="extend" :disabled="advancing || replanning || exiting" @click="extend(task.id, 1)">+1 分钟</button>
-            <button class="extend" :disabled="advancing || replanning || exiting" @click="extend(task.id, 3)">+3 分钟</button>
-          </view>
-          <text class="muted">{{ automatic(session, task) ? '设备自动运行，结束后 60 秒自动确认' : '请完成操作后手动确认' }}</text>
-          <HoldToComplete :disabled="!visible || exiting || advancing || replanning" @complete="complete(task)" />
+        <view v-if="activity.description && !session.paused && !running.length" class="status">
+          <text class="caption">{{ activity.title }}</text>
+          <text class="subtitle">{{ activity.description }}</text>
         </view>
-        <view v-if="!running.length" class="card muted">当前没有运行中的步骤。</view>
-        <text class="section">接下来</text>
-        <view v-for="row in upcomingRows" :key="row.task_id" class="card">
-          <view class="row"><text class="step-name">{{ row.task.name }}</text><text class="muted">计划 {{ formatSeconds(row.start_seconds) }}</text></view>
-          <text v-if="row.task.notes" class="subtitle">{{ row.task.notes }}</text>
-          <button v-if="ready(row.task_id)" class="secondary" :disabled="exiting || advancing || replanning" @click="start(row.task_id)">{{ hasCountdown(row.task) ? '开始并计时' : '开始这一步' }}</button>
-        </view>
-        <TimerAlerts ref="alerts" :enabled="visible" />
-        <button v-if="!session.paused" class="secondary" :disabled="exiting || advancing || replanning" @click="togglePause">暂停安排新步骤</button>
-        <button class="secondary" :disabled="advancing || replanning" @click="replan">{{ replanning ? '正在重新安排…' : '重新安排剩余步骤' }}</button>
+        <CookingTask v-for="task in running" :key="task.id" :task="task" :recipe="recipeName(task)"
+          :left="remaining(task)" :automatic="automatic(session, task)" :disabled="!visible || exiting || advancing || replanning"
+          @extend="extend(task.id, $event)" @complete="complete(task)" />
+        <CookingQueue :rows="upcomingRows" :session="session" :disabled="exiting || advancing || replanning" @start="start" />
       </template>
       <MealIngredients :snapshots="session.snapshot.recipe_snapshots" :meal-id="session.snapshot.origin || session.id" />
       <MenuAssessment :assessment="session.snapshot.menu_assessment" />
+      <template v-if="!finished(session)">
+        <TimerAlerts ref="alerts" :enabled="visible" />
+        <button class="secondary" :disabled="advancing || replanning" @click="replan">{{ replanning ? '正在重新安排…' : '重新安排剩余步骤' }}</button>
+      </template>
+      <text v-if="message === '进度已同步'" class="subtitle">{{ message }}</text>
       <button class="secondary" :disabled="exiting || advancing || syncing" @click="sync">立即同步进度</button>
-      <button v-if="!finished(session)" class="secondary" :disabled="exiting || syncing || replanning || advancing" @click="exitPlan">{{ exiting ? '正在退出…' : '退出本次烹饪计划' }}</button>
+      <button v-if="!finished(session)" class="danger exit-plan" :disabled="exiting || syncing || replanning || advancing" @click="exitPlan">{{ exiting ? '正在退出…' : '退出本次烹饪计划' }}</button>
       <text class="muted">小程序退到后台时不保证系统提醒；返回页面会根据实际时间恢复计时。</text>
     </template>
     <view v-if="advancing" class="busy-overlay"><view class="busy-card"><view class="spinner" /><text>正在同步进度并更新安排…</text></view></view>
@@ -332,11 +327,10 @@ function recipeName(task) { return session.value?.snapshot?.recipes?.[task.recip
 </template>
 
 <style scoped>
-.extend { margin: 0; padding: 0 15rpx; font-size: 26rpx; color: #34573b; }
-.step-name { font-size: 40rpx; font-weight: 650; }
-.timer { display: block; font-size: 50rpx; margin: 20rpx 0; color: #bd5231; font-weight: 700; }
-.status-row .section { margin: 0; }
-.resume-button { margin: 0; font-size: 24rpx; flex-shrink: 0; }
+.watch-note { color: #8b361d; font-size: 13px; display: block; }
+.finish-art { width: 300rpx; height: 220rpx; margin: 0 auto; }
+.status { margin: 18rpx 0; }
+.exit-plan { margin: 24rpx 0; background: transparent; min-height: 44px; }
 .busy-overlay { position: fixed; bottom: 8rpx; left: 0; right: 0; pointer-events: none; z-index: 99; display: flex; align-items: center; justify-content: center; background: rgba(38, 51, 40, .24); }
 .busy-card { display: flex; align-items: center; gap: 20rpx; padding: 28rpx 34rpx; border-radius: 20rpx; background: #fffefa; color: #34573b; font-size: 27rpx; box-shadow: 0 12rpx 40rpx rgba(38, 51, 40, .14); }
 .spinner { width: 34rpx; height: 34rpx; border: 5rpx solid #d9e4d3; border-top-color: #4e704d; border-radius: 50%; animation: spin .8s linear infinite; }

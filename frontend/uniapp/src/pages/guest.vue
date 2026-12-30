@@ -4,8 +4,11 @@ import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
 import { advanceGuest, guestTime, loadGuest, saveGuest, startGuest } from '../lib/guest.js'
 import { completeTask, deadline, elapsed, extendTimer, finished, hasCountdown, needsWatching, readyToStart, startTask, upcoming } from '../lib/session.js'
 import { getAccount } from '../lib/storage.js'
-import { formatSeconds, go, tab, toast } from '../utils.js'
-import HoldToComplete from '../components/HoldToComplete.vue'
+import { go, tab, toast } from '../utils.js'
+import CookingProgress from '../components/CookingProgress.vue'
+import CookingTask from '../components/CookingTask.vue'
+import CookingQueue from '../components/CookingQueue.vue'
+import FoodArt from '../components/FoodArt.vue'
 import MealIngredients from '../components/MealIngredients.vue'
 import TimerAlerts from '../components/TimerAlerts.vue'
 
@@ -20,7 +23,8 @@ const done = computed(() => session.value && finished(session.value))
 const count = computed(() => tasks.value.filter(task => session.value.states[task.id]?.status === 'completed').length)
 const seconds = computed(() => elapsed(session.value, time.value))
 const running = computed(() => tasks.value.filter(task => session.value.states[task.id]?.status === 'running')
-  .sort((a, b) => Number(hasCountdown(b)) - Number(hasCountdown(a))))
+  .sort((a, b) => priority(a) - priority(b)))
+function priority(task) { return !hasCountdown(task) ? 0 : left(task) <= 0 ? -1 : 1 }
 const next = computed(() => upcoming(session.value))
 const pendingTimer = computed(() => tasks.value.find(task => hasCountdown(task) && readyToStart(session.value, task.id, time.value, true)))
 function left(task) { return deadline(session.value, task) - seconds.value }
@@ -96,47 +100,30 @@ function saveMenu() { go(getAccount() ? 'sample' : 'login', '?saveSample=1') }
       <view v-if="demo" class="banner">24 倍速自动演示 · 不可用于真实做饭</view>
       <text v-else class="subtitle">真实时间 · 仅保存在本机 · 每步需长按确认</text>
       <template v-if="done">
+        <view class="finish-art"><FoodArt kind="rice" /></view>
         <text class="title">{{ demo ? '演示结束' : '两菜一汤做好了' }}</text>
         <button class="primary" @click="saveMenu">登录并保存菜单</button>
         <button class="secondary" @click="enter(startGuest(session.mode))">再来一次</button>
         <button class="secondary" @click="back">返回示例</button>
       </template>
       <template v-else>
-        <view class="row">
-          <text>已完成 {{ count }} / {{ tasks.length }} 步</text>
-          <text class="chip" @click="pause">{{ session.paused ? '恢复安排新步骤' : '暂停安排新步骤' }}</text>
-        </view>
-        <text v-if="session.paused" class="error">计时仍在继续，已暂停安排新步骤。</text>
-        <text v-if="needsWatching(session)" class="error">请留意正在使用的锅灶与厨具。</text>
+        <CookingProgress :completed="count" :total="tasks.length" :paused="session.paused" @pause="pause" />
+        <text v-if="needsWatching(session) && !demo" class="watch-note">请留意正在使用的锅灶与厨具。</text>
         <view v-if="pendingTimer" class="card">
-          <text class="action">{{ pendingTimer.name }}</text>
+          <view class="row">
+            <view class="start-art"><FoodArt kind="soup" /></view>
+            <text class="caption grow">{{ pendingTimer.name }}</text>
+          </view>
           <button class="primary" @click="begin(pendingTimer.id)">已转小火，开始计时</button>
         </view>
-        <view v-for="task in running" :key="task.id" class="card">
-          <text class="muted">{{ session.snapshot.recipes[task.recipe_id] }}</text>
-          <text class="action">{{ task.name }}</text>
-          <template v-if="hasCountdown(task)">
-            <text :class="left(task) <= 0 ? 'error' : 'action'">{{ left(task) <= 0 ? '计时已到，请检查并确认' : '剩余 ' + formatSeconds(left(task)) }}</text>
-            <view>
-              <text class="chip" @click="extend(task.id, 1)">加 1 分钟</text>
-              <text class="chip" @click="extend(task.id, 3)">加 3 分钟</text>
-            </view>
-          </template>
-          <text v-else class="muted">{{ demo ? '演示剩余 ' + formatSeconds(left(task)) : '参考时长 ' + formatSeconds(task.duration_seconds) }}</text>
-          <HoldToComplete :disabled="!visible" @complete="complete(task.id)" />
-        </view>
-        <text class="subtitle">时间按当前进度在本机调整。{{ demo ? '显示演示时间，演示 1 分钟相当于实际 2.5 秒。' : '计时结束后请检查火候再确认。' }}</text>
-        <view v-if="next.length" class="card">
-          <text class="action">接下来</text>
-          <view v-for="row in next" :key="row.task_id" class="future">
-            <text class="muted">{{ row.start_seconds <= seconds ? '待开始' : '约 ' + formatSeconds(row.start_seconds - seconds) + ' 后' }}</text>
-            <text>{{ row.name }}</text>
-          </view>
-        </view>
+        <CookingTask v-for="task in running" :key="task.id" :task="task" :recipe="session.snapshot.recipes[task.recipe_id]"
+          :left="left(task)" :demo="demo" :disabled="!visible" @complete="complete(task.id)" @extend="extend(task.id, $event)" />
+        <CookingQueue guest :rows="next" :session="session" :seconds="seconds" />
+        <text class="subtitle">时间按当前进度在本机调整。{{ demo ? '演示 1 分钟相当于实际 2.5 秒。' : '计时结束后请检查火候再确认。' }}</text>
         <MealIngredients guest :snapshots="session.snapshot.recipe_snapshots" />
         <TimerAlerts ref="alerts" guest :enabled="visible" />
         <button class="secondary" @click="back">保留进度并返回</button>
-        <button class="secondary danger" @click="abandon">放弃本次体验</button>
+        <button class="danger abandon" @click="abandon">放弃本次体验</button>
       </template>
     </template>
   </view>
@@ -144,6 +131,9 @@ function saveMenu() { go(getAccount() ? 'sample' : 'login', '?saveSample=1') }
 
 <style scoped>
 .banner { position: sticky; top: var(--window-top, 0px); z-index: 5; padding: 22rpx; margin: 0 -10rpx 16rpx; text-align: center; background: #863015; color: white; border-radius: 14rpx; font-weight: 650; font-size: 28rpx; }
-.action { display: block; margin: 12rpx 0; font-size: 34rpx; font-weight: 650; }
-.future { display: flex; flex-direction: column; gap: 6rpx; margin-top: 18rpx; font-size: 27rpx; }
+.watch-note { color: #8b361d; font-size: 13px; display: block; }
+.start-art { width: 172rpx; height: 132rpx; }
+.finish-art { width: 360rpx; height: 290rpx; margin: 36rpx auto; }
+.banner + .progress-head, .subtitle + .progress-head { margin-top: 12rpx; }
+.abandon { margin-top: 24rpx; background: transparent; min-height: 44px; }
 </style>

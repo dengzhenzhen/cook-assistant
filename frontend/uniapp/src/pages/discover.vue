@@ -1,6 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
+import PageHeading from '../components/PageHeading.vue'
+import CountStepper from '../components/CountStepper.vue'
+import FoodArt from '../components/FoodArt.vue'
+import { dishArt } from '../lib/art.js'
+import { onLoad, onShow, onHide, onUnload } from '@dcloudio/uni-app'
 import { api, auth } from '../lib/client.js'
 import { storage, selected, getAccount } from '../lib/storage.js'
 import { flushEdits, pendingEdits } from '../lib/outbox.js'
@@ -8,15 +12,21 @@ import { reviewedRows, notAddedReason, candidateSummary, cleanName, editDish, me
 import { errorText, go, tab, toast, uid } from '../utils.js'
 
 const modes = [
-  { value: 'quick', label: '10分钟快手菜' },
-  { value: 'everyday', label: '普通一顿' },
+  { value: 'quick', label: '快手菜' },
+  { value: 'everyday', label: '家常菜' },
   { value: 'feast', label: '吃顿好的' },
 ]
 const effortOptions = [
   { value: 'low', label: '省事' },
   { value: 'medium', label: '适中' },
-  { value: 'high', label: '愿意多花功夫' },
+  { value: 'high', label: '多花功夫' },
 ]
+const byIngredients = ref(false)
+const editing = ref(false)
+onLoad(options => {
+  byIngredients.value = options.by === 'ingredients'
+  editing.value = byIngredients.value
+})
 const settings = ref(menuSettings())
 const dishes = ref([])
 const warnings = ref([])
@@ -122,6 +132,8 @@ async function generate() {
     if (getAccount() !== account || token !== visit) return
     dishes.value = withIds(normalizeDishes(result.dishes, settings.value.dish_count))
     warnings.value = Array.isArray(result.warnings) ? result.warnings : []
+    editing.value = false
+    uni.pageScrollTo({ scrollTop: 0, duration: 200 })
     save()
   } catch (cause) {
     if (getAccount() !== account || token !== visit) return
@@ -231,30 +243,47 @@ function startPolling() {
 </script>
 
 <template>
-  <view class="page">
-    <text class="title">今天吃什么？</text>
-    <text class="subtitle">选个节奏，先凑一桌菜单。菜谱和时间仍需确认。</text>
-
-    <view class="card">
-      <text class="section first-section">想吃哪种？</text>
-      <view class="choices" :class="{ locked: busy }"><text v-for="mode in modes" :key="mode.value" class="chip" :class="{ active: settings.mode === mode.value }" @click="setMode(mode.value)">{{ mode.label }}</text></view>
-      <view class="stepper row"><text>几人吃</text><view class="stepper-controls"><button class="small" :disabled="busy || settings.servings <= 1" @click="changeServings(-1)">−</button><text>{{ settings.servings }} 人</text><button class="small" :disabled="busy || settings.servings >= 20" @click="changeServings(1)">＋</button></view></view>
-      <view class="stepper row"><text>几道菜</text><view class="stepper-controls"><button class="small" :disabled="busy || settings.dish_count <= 1" @click="changeCount(-1)">−</button><text>{{ settings.dish_count }} 道</text><button class="small" :disabled="busy || settings.dish_count >= 6" @click="changeCount(1)">＋</button></view></view>
-      <view class="field"><text>希望多久做好</text><view class="choices" :class="{ locked: busy }"><text v-for="minutes in [10, 30, 60]" :key="minutes" class="chip" :class="{ active: settings.time_minutes === minutes }" @click="setTime(minutes)">{{ minutes }} 分钟</text></view><view class="custom-time"><input class="input time-input" type="number" :value="settings.time_minutes" :disabled="busy" @change="setTime($event.detail.value)" /><text class="muted">分钟，可自定 1–240</text></view></view>
-      <view class="field"><text>愿意花多少功夫</text><view class="choices" :class="{ locked: busy }"><text v-for="option in effortOptions" :key="option.value" class="chip" :class="{ active: settings.effort === option.value }" @click="setEffort(option.value)">{{ option.label }}</text></view></view>
-      <label class="field">手头已有食材（可选）<textarea class="textarea ingredients-input" :value="ingredientsText" :disabled="busy" maxlength="1300" placeholder="例如：番茄、鸡蛋、青椒；用逗号、顿号或换行分隔" @input="changeIngredients" /></label>
-      <text class="muted">最多 30 项，每项最多 40 字。推荐会优先考虑这些食材。</text>
+  <view class="page" :class="{ 'with-dock': !dishes.length }">
+    <PageHeading :title="byIngredients ? '冰箱里有什么？' : '搭配一桌菜'" :kind="byIngredients ? 'tomato' : 'basket'" hint="先选菜单，再核对菜谱和时间。" />
+    <view v-if="dishes.length" class="row summary" @click="editing = !editing">
+      <text class="grow">{{ settings.servings }} 人 · {{ settings.dish_count }} 道菜 · {{ settings.time_minutes }} 分钟</text>
+      <text class="link">{{ editing ? '收起条件' : '调整条件 ›' }}</text>
     </view>
-
-    <button class="primary" :disabled="busy" @click="generate">{{ generating ? '正在搭配菜单…' : dishes.length ? '换一批' : '推荐一桌菜' }}</button>
-    <text v-if="error" class="error">{{ error }}。菜单草稿已保留，可重试。</text>
+    <view v-if="editing || !dishes.length" class="card options">
+      <view class="ingredient-box" :class="{ first: byIngredients }">
+        <text class="caption">手头已有食材</text>
+        <textarea class="textarea ingredients-input" :value="ingredientsText" :disabled="busy" maxlength="1300" placeholder="选填，如番茄、鸡蛋、青椒" @input="changeIngredients" />
+        <text class="muted">优先用这些食材。用逗号、顿号或换行分隔，最多 30 项，每项不超过 40 字。</text>
+      </view>
+      <view>
+        <text class="caption">想吃哪种？</text>
+        <view class="choices" :class="{ locked: busy }">
+          <text v-for="mode in modes" :key="mode.value" class="chip" :class="{ active: settings.mode === mode.value }" @click="setMode(mode.value)">{{ mode.label }}</text>
+        </view>
+        <view class="stepper row"><text>几人吃</text><CountStepper label="就餐人数" :value="settings.servings" :disabled="busy" @change="changeServings" /></view>
+        <view class="stepper row"><text>几道菜</text><CountStepper label="菜品数量" :value="settings.dish_count" :max="6" :disabled="busy" @change="changeCount" /></view>
+        <view class="rule-row">
+          <view class="row"><text>希望多久做好</text><view class="custom-time"><input class="input time-input" type="number" :value="settings.time_minutes" :disabled="busy" @change="setTime($event.detail.value)" /><text class="muted">分钟</text></view></view>
+          <view class="choices" :class="{ locked: busy }"><text v-for="minutes in [10, 30, 60]" :key="minutes" class="chip" :class="{ active: settings.time_minutes === minutes }" @click="setTime(minutes)">{{ minutes }} 分钟</text></view>
+          <text class="muted">可输入 1–240 分钟</text>
+        </view>
+        <view class="rule-row">
+          <text>愿意花多少功夫</text>
+          <view class="choices" :class="{ locked: busy }"><text v-for="option in effortOptions" :key="option.value" class="chip" :class="{ active: settings.effort === option.value }" @click="setEffort(option.value)">{{ option.label }}</text></view>
+        </view>
+      </view>
+    </view>
+    <view :class="dishes.length ? 'regenerate' : 'dock'">
+      <text v-if="error" class="error">{{ error }} 菜单草稿已保留，可重试。</text>
+      <button :class="dishes.length ? 'secondary' : 'primary'" :disabled="busy" @click="generate">{{ generating ? '正在搭配菜单…' : dishes.length ? '换一批' : '推荐一桌菜' }}</button>
+    </view>
     <text v-for="(warning, index) in warnings" :key="index" class="muted warning">{{ warning }}</text>
 
     <view v-if="dishes.length" class="menu-section">
       <text class="section">菜单草稿</text>
       <text class="muted">可修改菜名。理由和时间是估计，完整菜谱后验证。</text>
       <view v-for="(dish, index) in dishes" :key="dish.row_id" class="card dish">
-        <view class="row"><text class="dish-number">{{ index + 1 }}.</text><input class="input dish-input" :value="dish.name" :disabled="busy" maxlength="80" placeholder="输入菜名" @input="changeName(index, $event)" @blur="tidyDishes" /><text class="remove" :class="{ locked: busy }" @click="removeDish(index)">移除</text></view>
+        <view class="row"><view class="dish-art"><FoodArt :kind="dishArt(dish.name)" /></view><input class="input dish-input" :value="dish.name" :disabled="busy" maxlength="80" placeholder="输入菜名" @input="changeName(index, $event)" @blur="tidyDishes" /><text class="remove" :class="{ locked: busy }" @click="removeDish(index)">移除</text></view>
         <text v-if="dish.reason" class="reason">{{ dish.reason }}</text>
         <text v-if="dish.estimated_minutes" class="muted estimate">约 {{ dish.estimated_minutes }} 分钟 · 估计，完整菜谱后验证</text>
         <view class="dish-actions">
@@ -279,24 +308,27 @@ function startPolling() {
 </template>
 
 <style scoped>
-.first-section { margin-top: 0; }
-.choices { display: flex; flex-wrap: wrap; }
-.stepper { margin-top: 26rpx; min-height: 70rpx; font-size: 28rpx; }
-.stepper-controls { display: flex; align-items: center; gap: 14rpx; }
-.stepper-controls text { min-width: 78rpx; text-align: center; }
-.small { width: 56rpx; height: 56rpx; line-height: 56rpx; padding: 0; margin: 0; font-size: 30rpx; background: #e8eee3; color: #34573b; }
-.custom-time { display: flex; align-items: center; gap: 14rpx; margin-top: 12rpx; }
-.time-input { width: 120rpx; height: 70rpx; min-height: 70rpx; margin: 0; }
+.summary { min-height: 44px; background: #e4edd9; padding: 10rpx 22rpx; border-radius: 22rpx; font-size: 14px; }
+.options { display: flex; flex-direction: column; font-size: 15px; }
+.ingredient-box { order: 1; border-top: 1px solid #e1e3d5; padding: 22rpx 0 0; }
+.ingredient-box.first { order: -1; border-top: 0; border-bottom: 1px solid #e1e3d5; margin-bottom: 24rpx; padding: 0 0 22rpx; }
+.choices { display: flex; gap: 10rpx; flex-wrap: wrap; margin: 14rpx 0; }
+.choices .chip { flex: 1; text-align: center; padding: 12rpx 4rpx; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.stepper { padding: 12rpx 0; }
+.custom-time { display: flex; align-items: center; gap: 14rpx; }
+.time-input { width: 120rpx; text-align: center; margin: 0; padding: 0; }
+.dock .error { margin-top: 0; max-height: 20vh; overflow: auto; }
 .warning { display: block; margin-top: 14rpx; }
 .menu-section { margin-top: 32rpx; }
 .dish .row { justify-content: flex-start; }
-.dish-number { font-weight: 650; }
+.dish-art { width: 86rpx; height: 86rpx; }
 .dish-input { flex: 1; width: 0; margin: 0; }
-.remove { color: #ad3d2b; font-size: 24rpx; white-space: nowrap; }
-.reason { display: block; margin-top: 16rpx; line-height: 1.5; font-size: 26rpx; }
+.remove { color: #ad3d2b; font-size: 14px; white-space: nowrap; min-width: 44px; text-align: center; line-height: 44px; }
+.reason { display: block; margin-top: 16rpx; line-height: 1.5; font-size: 14px; }
 .estimate { display: block; margin-top: 8rpx; }
 .dish-actions { margin-top: 12rpx; }
-.inline-button { display: inline-block; margin: 0; font-size: 24rpx; }
-.ingredients-input { height: 150rpx; min-height: 150rpx; }
+.inline-button { display: inline-block; margin: 0; font-size: 14px; }
+.dish-actions .chip { flex: 1 1 100%; padding: 12rpx 16rpx; text-align: left; justify-content: flex-start; }
+.ingredients-input { height: 150rpx; min-height: 72px; margin-bottom: 10rpx; }
 .locked { opacity: .55; }
 </style>

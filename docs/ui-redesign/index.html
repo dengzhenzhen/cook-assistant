@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开饭 · 12 页改版实拍</title>
+<style>
+*{box-sizing:border-box}
+html{background:#f8f5ed;color:#172f24;font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0}
+button,a{font:inherit;color:#184c35;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button{padding:10px 18px;min-height:44px;border:0;background:#e4edd9;border-radius:30px}
+button[aria-pressed=true]{color:#fff;background:#184c35}
+main{max-width:1360px;padding:34px clamp(18px,4vw,72px) 60px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}
+.brand{color:#a33d1e;font-size:14px;font-weight:650;letter-spacing:2px}
+h1{font-size:clamp(26px,3.4vw,46px);letter-spacing:1px;margin:8px 0 12px;line-height:1.25}
+p{margin:0;color:#586b5b}
+header img{width:clamp(100px,17vw,190px)}
+nav,.switch,.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between;padding:16px 0 22px;border-top:1px solid #d9dfcf}
+nav a{font-weight:600;font-size:15px;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:38px 26px}
+article{min-width:0}
+article button{display:block;width:100%;padding:0;background:none;border-radius:21px}
+article button:hover{transform:translateY(-3px);transition:transform .18s}
+.screen{display:block;width:100%;height:auto;border:1px solid #d6dacd;border-radius:21px;box-shadow:0 10px 28px #3c442410}
+h2{font-size:18px;margin:13px 0 4px}
+h2 span{color:#a33d1e;font-size:14px;margin-right:9px;font-variant-numeric:tabular-nums}
+article p,footer{font-size:14px}
+footer{padding:24px 0 0;border-top:1px solid #d9dfcf;margin-top:32px;color:#586b5b}
+dialog{background:#f8f5ed;border:0;border-radius:24px;color:inherit;max-width:96vw;max-height:96vh;padding:18px 24px}
+dialog::backdrop{background:#0a261ee0}
+.tools{justify-content:space-between;margin-bottom:14px}
+.tools button{font-size:14px;padding:8px 14px;min-height:40px}
+.pair{display:flex;justify-content:center;gap:20px}
+figure{margin:0}
+figure img{max-width:min(40vw,375px);max-height:72vh}
+figcaption{font-size:14px;color:#586b5b;text-align:center;margin:0 0 10px}
+.tip{margin:12px 0 0;text-align:center;font-size:14px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:750px){.grid{grid-template-columns:repeat(2,1fr);gap:24px 14px}header img{width:22vw}header{gap:6px}h2{font-size:16px}main{padding-top:18px}.screen{border-radius:14px}.pair{flex-direction:column;align-items:center}dialog{padding:12px;max-height:92vh}figure img{width:100%;max-width:76vw;max-height:none}.tools{position:sticky;top:-12px;background:#f8f5ed;padding:8px 0}.tip{display:none}.tools strong{width:100%}.tools button{padding:6px 11px}}
+@media print{nav,dialog,footer{display:none}.grid{grid-template-columns:repeat(4,1fr);gap:15px}article{break-inside:avoid}header img{width:88px}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><div class="brand">开饭　/　界面改版</div>
+      <h1>从挑菜到开饭</h1>
+      <p>12 个页面的 H5 实际截图。点开任意一屏，查看改版前后对照。</p>
+    </div>
+    <img src="../../frontend/uniapp/src/static/art/basket.png" alt="">
+  </header>
+  <nav>
+    <div class="switch"><button id="after" aria-pressed="true">改版后</button><button id="before" aria-pressed="false">改版前</button></div>
+    <div><a href="../cooking-ui-prototype.png">烹饪原型 ↗</a><a href="DESIGN.md">设计说明 ↗</a><a href="qa/README.md">验收记录 ↗</a></div>
+  </nav>
+  <section class="grid" id="grid"></section>
+  <footer>截图视口为 375 × 812，使用本地示例数据。倒计时会随截图时刻发生变化。微信小程序的原生导航、键盘和安全区以设备显示为准。</footer>
+</main>
+<dialog id="compare">
+  <div class="tools"><strong id="detail"></strong><button id="previous">上一页</button><button id="next">下一页</button><button id="close">关闭</button></div>
+  <div class="pair"><figure><figcaption>改版前</figcaption><img class="screen" id="old" alt="改版前"></figure><figure><figcaption>改版后</figcaption><img class="screen" id="new" alt="改版后"></figure></div>
+  <p class="tip">用左右方向键切换页面，按 Esc 关闭</p>
+</dialog>
+<script>
+const pages=[
+ ['login','欢迎与登录','免登录体验放在首屏，离开后可续做。'],
+ ['recipes','菜谱','优先继续上一餐，按菜名或食材搜索。'],
+ ['plan','做饭','统一设置人数，每道菜也能单独调。'],
+ ['execute','正在烹饪','当前操作、并行计时和下一步依次排列。'],
+ ['discover','菜单推荐','先选用餐节奏，也可优先使用现有食材。'],
+ ['import','导入菜谱','输入文字或选取图片，解析后核对草稿。'],
+ ['editor','编辑菜谱','分组检查食材、时长与步骤依赖。'],
+ ['kitchen','我的厨房','按人手、锅具、电器和餐具设置数量。'],
+ ['sample','确认示例菜单','核对三道菜、份量与厨房设备。'],
+ ['timeline','烹饪计划','各道菜共用一条时间刻度，斜纹标记等待。'],
+ ['guest','体验做饭','跟着真实计时操作，体验进度留在本机。'],
+ ['mine','我的','恢复烹饪、复用上次菜单、处理同步。']
+]
+const el=id=>document.getElementById(id)
+const src=(version,key)=>'qa/'+version+'-375-'+key+'.png'
+let index=0
+function switchView(version){
+  for(const [id,mode] of [['after','new'],['before','old']])el(id).setAttribute('aria-pressed',version===mode)
+  el('grid').replaceChildren()
+  pages.forEach(([key,name,description],i)=>{
+    const article=document.createElement('article')
+    article.innerHTML='<button aria-label="对比'+name+'"><img class="screen" src="'+src(version,key)+'" alt="'+name+'"></button><h2><span>'+String(i+1).padStart(2,'0')+'</span>'+name+'</h2>'+(version==='new'?'<p>'+description+'</p>':'')
+    article.querySelector('button').onclick=()=>show(i)
+    el('grid').append(article)
+  })
+}
+function show(i){
+  index=(i+pages.length)%pages.length
+  const [key,title]=pages[index]
+  el('detail').textContent=(index+1)+' / '+pages.length+'　'+title
+  for(const version of ['old','new'])el(version).src=src(version,key)
+  if(!el('compare').open)el('compare').showModal()
+  el('compare').scrollTop=0
+}
+el('after').onclick=()=>switchView('new')
+el('before').onclick=()=>switchView('old')
+el('previous').onclick=()=>show(index-1)
+el('next').onclick=()=>show(index+1)
+el('close').onclick=()=>el('compare').close()
+document.addEventListener('keydown',event=>{
+ if(!el('compare').open)return
+ if(event.key==='ArrowLeft')show(index-1)
+ if(event.key==='ArrowRight')show(index+1)
+})
+switchView('new')
+</script>
+</body>
+</html>

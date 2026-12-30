@@ -1,4 +1,5 @@
 <script setup>
+import FoodArt from './FoodArt.vue'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref, watch } from 'vue'
 import { shoppingRows } from '../lib/meal.js'
@@ -28,12 +29,19 @@ function toggle(key) {
 
 <template>
   <view v-if="recipes.length" class="card">
-    <view class="row" @click="expanded = !expanded"><text>本餐食材清单</text><text class="chip">{{ expanded ? '收起' : '展开' }}</text></view>
+    <view class="row list-heading" @click="expanded = !expanded">
+      <view class="list-art"><FoodArt kind="basket" /></view>
+      <view class="grow">
+        <text class="caption">本餐食材清单</text>
+        <text class="muted">{{ guest || mealId ? '已备好 ' + checked.length + ' / ' + rows.length + ' 项' : '共 ' + rows.length + ' 项 · 按本餐份量' }}</text>
+      </view>
+      <text class="link">{{ expanded ? '收起' : '展开' }}</text>
+    </view>
     <template v-if="expanded">
       <text class="section">整餐汇总</text>
       <text v-if="review" class="muted">用量可能有变化，请复核备料勾选和分菜提示。</text>
-      <view v-for="(row, i) in rows" :key="i" class="ingredient" @click="toggle(row.key)">
-        <view class="row"><text>{{ row.name }} · {{ row.quantity }} {{ row.unit }}</text>
+      <view v-for="(row, i) in rows" :key="i" class="ingredient" :class="{ prepared: checked.includes(row.key) }" @click="toggle(row.key)">
+        <view class="row"><text class="grow">{{ row.name }} · {{ row.quantity }} {{ row.unit }}</text>
           <text v-if="guest || mealId" class="chip" :class="{ active: checked.includes(row.key) }">{{ checked.includes(row.key) ? '✓ 已备好' : '待准备' }}</text>
         </view>
         <text class="muted">{{ row.sources.join('、') }}</text>
@@ -53,6 +61,11 @@ function toggle(key) {
 </template>
 
 <style scoped>
-.ingredient { margin: 18rpx 0; }
+.list-heading { min-height: 44px; }
+.list-art { width: 92rpx; height: 88rpx; }
+.ingredient { padding: 16rpx 0; border-top: 1px solid #e6e9df; }
+.prepared { color: #586b5b; }
+.ingredient .chip { margin: 0; }
+.ingredient .muted { margin-top: 6rpx; }
 .muted { display: block; line-height: 1.6; }
 </style>

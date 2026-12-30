@@ -4,6 +4,7 @@ import { storage } from '../lib/storage.js'
 
 const props = defineProps({ guest: Boolean, enabled: Boolean })
 const vibrate = ref(props.guest ? false : storage.get('timer_vibrate', false))
+const expanded = ref(false)
 const sound = ref(false)
 const awake = ref(false)
 const hint = ref('')
@@ -73,11 +74,23 @@ onUnmounted(() => { if (awake.value) keep(false); audio?.close?.() })
 defineExpose({ notify, release() { if (awake.value) keep(false) } })
 </script>
 <template>
-  <view class="card">
-    <text class="section">前台提醒</text>
-    <view class="row"><text>声音（开启试听）</text><switch :checked="sound" @change="toggleSound" /></view>
-    <view class="row"><text>振动</text><switch :checked="vibrate" @change="toggleVibrate" /></view>
-    <view class="row"><text>屏幕常亮</text><switch :checked="awake" @change="keep($event.detail.value)" /></view>
-    <text class="muted">{{ hint || '离开页面后无法保证提醒，返回后请检查计时和常亮设置。' }}</text>
+  <view class="card alerts">
+    <view class="row alert-head" @click="expanded = !expanded">
+      <text class="caption">前台提醒</text>
+      <text class="muted">{{ expanded ? '收起' : '声音、振动与常亮 ›' }}</text>
+    </view>
+    <template v-if="expanded">
+      <view class="row setting"><text>声音（开启试听）</text><switch color="#184c35" :checked="sound" @change="toggleSound" /></view>
+      <view class="row setting"><text>振动</text><switch color="#184c35" :checked="vibrate" @change="toggleVibrate" /></view>
+      <view class="row setting"><text>屏幕常亮</text><switch color="#184c35" :checked="awake" @change="keep($event.detail.value)" /></view>
+    </template>
+    <text v-if="hint" class="error">{{ hint }}</text>
+    <text class="muted">离开页面后无法保证提醒，返回后请检查计时和常亮设置。</text>
   </view>
 </template>
+
+<style scoped>
+.alerts { padding-top: 10rpx; }
+.alert-head, .setting { min-height: 44px; }
+.setting { padding: 8rpx 0; border-top: 1px solid #e1e3d5; font-size: 29rpx; }
+</style>
